@@ -55,7 +55,7 @@ Checks: the budget's `rawColours` count, `app/ui/themes.test.ts` for tokens that
   - A card's `h3`: `1.125rem` in tiles, points and logo cards. A large card that stands alone, such as an install option, uses `1.375rem`.
 - **A Lead** is `clamp(1.0625rem, 2vw, 1.1875rem)`. **Card text** is `0.96875rem` with a line height of 1.5.
 - **Small labels** above a group are `0.6875rem` to `0.75rem`, weight 600, uppercase, tracked `0.06em`.
-- **Shantell Sans,** `--hand`, is for Myra's bubbles and the From raw to ripe step names only. It is never body text.
+- **Shantell Sans,** `--hand`, is for Myra's bubbles and the From budding idea to harvest step names only. It is never body text.
 - **Monospace** is for commands, slash commands and code, at `0.9em`.
 
 Nothing checks these sizes; review does.
@@ -71,7 +71,7 @@ Nothing checks these sizes; review does.
   - Lead icons are `3rem` with `--pill-r` corners.
   - Logo tiles are `3.25rem` with `14px` corners, in `--logo-tile`.
   - Tile drawings sit in a box `6.5rem` tall with `16px` corners. It shrinks to `5.5rem`, and the drawing to 80%, under `34rem`.
-- **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From raw to ripe, keeps one small corner, `6px`, as its tail.
+- **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
 - **Filter chips and pills** are fully round, `999px`.
 - **Something not here yet** gets a dashed outline and no shadow, on solid paper, as with More to come in Connections.
 
@@ -126,6 +126,7 @@ The app's DESIGN.md describes who Myra is. On the site:
   - A demo renders on the server at its full size, and hides what needs JavaScript with `:root:not([data-js]) &`.
   - A list that filters keeps its size. Inside a box, it keeps the box the same height and fills it from the bottom, as the slash demo does. In a grid, every item stays in place and the ones that don't match fade, as the template gallery does. Only where the grid is one column, on a phone, do the matches move to the top, with no fade, since moving and fading at once flashes. Nothing checks this; review does.
   - A box whose rows move sets `overflow-anchor: none`.
+  - A bubble whose words change, as Myra's in the slash demo does with each reply, holds all her lines in the same spot, hidden but for the current one, so it is always as tall as the longest at that width. A new reply joins the list in `slash-demo.tsx` and needs nothing else. Nothing checks this; review measures it.
   - Measure in a browser before saying a layout holds still.
 
 ### Tile drawings in motion
@@ -134,7 +135,7 @@ The app's DESIGN.md describes who Myra is. On the site:
 - **`playOnSeen` in `app/ui/tile-art/base.ts` does the waiting.** `app/ui/public/tile-motion.tsx` marks a tile `data-seen` when its drawing should play: once 60% of the tile is on screen and its turn comes, at most one drawing starting every 0.9 s, and again after each 10 s rest while the tab is in front. It keeps the mark through an in-place navigation. Until the first play, once that island is watching, the drawing waits in its first frame. With reduced motion, without the island, or in print, it is the still drawing, and with reduced motion no timer runs.
 - **A key cap that names an action presses, then shows it,** and settles back on the key alone: + Add hands over a picture, a text file and a note, Undo springs two nudged cards back into place, and Ctrl+. stops a working indicator with a stop square. Other key caps only press.
 - **The icons of Yours, on your computer move by their own parts:** the slash draws across the wifi icon, a copy of the file slides out from behind it, the two small AI sparkles fade in turn, and the download arrow sinks into the tray and drops back in. Each icon is the pack's path split where its pieces begin, so the still icon is the pack's own. A drawing that paints in its tile's colour, as the slash's gap and the file's page do, takes the tone from the tile list in `home-tiles.tsx`, so the tone is written once.
-- **The four steps of From raw to ripe play the same way.** Each step's drawing box is a tile, not the whole step, since the berry's scroll-driven animation in the step's heading would otherwise count as the drawing still playing. Catch presses its key and a thought drops out of it, Sort lines the notes up as `/tidy` does and lets them drift back, Shape sketches the phone's screen in block by block, and Try sends a message to Myra, whose three dots work for a moment before the preview window grows in. The berries still ripen as the steps scroll in.
+- **The four steps of From budding idea to harvest play the same way.** Each step's drawing box is a tile, not the whole step, since the berry's scroll-driven animation in the step's heading would otherwise count as the drawing still playing. Catch presses its key and a thought drops out of it, Sort lines the notes up as `/tidy` does and lets them drift back, Shape sketches the phone's screen in block by block, and Try sends a message to Myra, whose three dots work for a moment before the preview window grows in. The berries still ripen as the steps scroll in.
 - **Every animation ends on the still drawing,** with fill-mode `both`, so after its motion a drawing looks exactly as it does with reduced motion or without JavaScript. Before it is seen, it may wait in a first frame that hides the parts it is about to draw, such as the pen lines on the paper.
 - **About 1.5 to 2.5 seconds,** eased, with nothing faster than the eye can follow. A drawing that shows work going on before its key stops it, as Ctrl+. does, runs to about 3.2 s.
 - **Only transforms, opacity and SVG stroke drawing move.** A moving part rides on a layer moved by `translate` or grows by `scale`, as the slider's handles and fills do, so nothing reflows.

@@ -146,7 +146,8 @@ export type SlashGroup = 'board' | 'make' | 'chat'
 
 export interface SlashCopy {
   lead: string
-  bubble: string
+  // Myra's welcomes: the page is built with the first, and the demo picks one at random when it starts
+  bubbles: readonly [string, ...string[]]
   myraAlt: string
   input: string
   hint: string
