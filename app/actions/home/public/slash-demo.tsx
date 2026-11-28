@@ -69,13 +69,17 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
   let text = '/'
   let selected = 0
   let reply = ''
+  let welcome = 0
 
+  // the welcome is picked here, in the browser, since the page is built once; the bubble becomes a live region in the
+  // same update, so a screen reader isn't told about the swap, and it holds every welcome, so the swap moves nothing
   handle.queueTask(() => {
+    welcome = Math.floor(Math.random() * handle.props.copy.bubbles.length)
     started = true
     handle.update()
   })
 
-  // she says Boing! only when a Myra really hopped: none does with reduced motion, or when none is on screen
+  // she says her hop line only when a Myra really hopped: none does with reduced motion, or when none is on screen
   let hop = () => {
     let event = new MyraMoveEvent('hop')
     document.dispatchEvent(event)
@@ -144,6 +148,8 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
   return () => {
     let { copy } = handle.props
     let shown = rows()
+    let replies = commands.flatMap((command) => (command.name === 'animate' ? [] : [copy.commands[command.name].reply]))
+    let lines = [...copy.bubbles, ...replies, copy.hop.line, copy.hop.still]
     let active = shown[Math.min(selected, shown.length - 1)]
     let last = ''
 
@@ -281,9 +287,15 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
             },
           })}
         >
+          {/* every line Myra can say sits in the same spot, hidden but for the current one, so the bubble is always as
+              tall as her longest line at this width and a reply never moves the list; screen readers hear only the
+              current line */}
           <p
-            aria-live="polite"
+            aria-live={started ? 'polite' : undefined}
             mix={css({
+              display: 'grid',
+              '& > *': { gridArea: '1 / 1' },
+              '& > [aria-hidden]': { visibility: 'hidden' },
               maxWidth: '16rem',
               padding: '0.625rem 1rem',
               borderRadius: '20px',
@@ -296,7 +308,12 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               boxShadow: '0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k)))',
             })}
           >
-            {reply || copy.bubble}
+            <span>{reply || copy.bubbles[welcome]}</span>
+            {lines.map((line, index) => (
+              <span key={index} aria-hidden="true" data-nosnippet="">
+                {line}
+              </span>
+            ))}
           </p>
           <Myra pose="hello" label={copy.myraAlt} size="clamp(4.25rem, 9vw, 7rem)" lazy />
         </div>
