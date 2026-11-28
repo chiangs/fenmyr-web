@@ -5,8 +5,9 @@ import { playOnSeen, soft, surface } from './base.ts'
 
 // Two motions, for the two places the phone is drawn. In a tile, the phone turns on its side and grows, then comes
 // back: a phone, a tablet and a desktop width, as the preview shows at any device width. The frame only turns and
-// scales, so its corners stay round and nothing reflows. In From raw to ripe, where the phone stands for sketching the
-// screens, the frame stays put and its blocks are drawn in one after another from the left, the way a hand would.
+// scales, so its corners stay round and nothing reflows. In From budding idea to harvest, where the phone stands for
+// sketching the screens, the frame stays put and its blocks are drawn in one after another from the left, the way a
+// hand would.
 const phoneMotion = css({
   '@keyframes tile-phone-turn': {
     '0%, 10%': { transform: 'none' },

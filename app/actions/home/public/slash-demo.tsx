@@ -278,6 +278,9 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               gridTemplateColumns: 'minmax(0, 1fr) auto',
               alignItems: 'center',
               justifyItems: 'start',
+              // above the list on a phone, the row keeps room for a three-line reply, so a shorter one doesn't pull
+              // the list up; Myra's replies stay within three lines
+              minHeight: '5.75rem',
             },
           })}
         >

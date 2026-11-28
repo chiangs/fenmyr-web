@@ -55,7 +55,7 @@ describe('root controller', () => {
     }
   })
 
-  it('GET / shows the four steps from raw to ripe, in order', async () => {
+  it('GET / shows the four steps from budding idea to harvest, in order', async () => {
     let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
     let start = html.indexOf('id="ripe"')
     let section = html.slice(start, html.indexOf('</section>', start))

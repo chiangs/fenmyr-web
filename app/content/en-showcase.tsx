@@ -43,9 +43,9 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
     },
   },
   ripe: {
-    title: 'From raw to ripe',
+    title: 'From budding idea to harvest',
     lead: 'Fenmyr is named for the northern bog where cloudberries grow, and only when the conditions are right. Ideas are the same.',
-    bubble: "Bring them raw. We'll ripen them together.",
+    bubble: 'Your buds, my basket.',
     myraAlt: 'Myra, a pixel cloudberry, beams beside her bubble',
     steps: {
       catch: {
@@ -130,24 +130,24 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   slash: {
     title: 'Type / for the quick things',
     lead: "Thirteen commands in Myra's chat that need no AI and no internet. They work even with her thinking switched off.",
-    bubble: 'Type / and I answer at once. Try /animate.',
+    bubble: "Type / and I'm your huckleberry… I mean, cloudberry.",
     myraAlt: 'Myra, a pixel cloudberry, beams beside the command list',
     input: "Type one of Myra's commands",
     hint: 'Enter runs it',
     empty: 'No command starts like that',
     groups: { board: 'On this board', make: 'Make something', chat: 'In this chat' },
     commands: {
-      find: { desc: 'Find cards that mention something', reply: "In Fenmyr I'd show you every card that mentions it." },
-      tag: { desc: 'Show the cards with a tag', reply: "In Fenmyr I'd show you the cards with that tag." },
-      tidy: { desc: 'Line the loose notes up in rows', reply: "In Fenmyr I'd line your loose notes up in rows." },
+      find: { desc: 'Find cards that mention something', reply: "In Fenmyr I'd show you every card that mentions it, even the ones you'd forgotten." },
+      tag: { desc: 'Show the cards with a tag', reply: "In Fenmyr I'd show you the cards with that tag, and nothing else." },
+      tidy: { desc: 'Line the loose notes up in rows', reply: "In Fenmyr I'd line your loose notes up in rows. They look better for it." },
       due: {
         desc: 'List what is overdue and coming up on every board',
-        reply: "In Fenmyr I'd list what's overdue and coming up, on every board.",
+        reply: "In Fenmyr I'd list what's overdue and coming up, on every board. Gently.",
       },
-      fit: { desc: 'Zoom to see everything', reply: "In Fenmyr I'd zoom out until you can see everything." },
+      fit: { desc: 'Zoom to see everything', reply: "In Fenmyr I'd zoom out until everything fits. It's a lot, in a good way." },
       timer: {
         desc: 'Start a timer, with an optional purpose',
-        reply: "In Fenmyr I'd start the clock and warn you two minutes before the end.",
+        reply: "In Fenmyr I'd start the clock and warn you two minutes before the end, no surprises.",
       },
       template: {
         desc: 'Add a template, or start a board from one',
@@ -157,16 +157,20 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
         desc: 'Start a project and choose how its first board begins',
         reply: "In Fenmyr I'd start a project and ask how its first board should begin.",
       },
-      folder: { desc: 'Add a folder to this project', reply: "In Fenmyr I'd add a folder to this project." },
-      board: { desc: 'Add a board to this folder and open it', reply: "In Fenmyr I'd add a board here and open it." },
+      folder: { desc: 'Add a folder to this project', reply: "In Fenmyr I'd add a folder to this project. Somewhere for things to live." },
+      board: { desc: 'Add a board to this folder and open it', reply: "In Fenmyr I'd add a board here and open it, ready for whatever's next." },
       animate: { desc: 'Make me hop' },
-      clear: { desc: 'Start a fresh chat', reply: "In Fenmyr I'd start us a fresh chat." },
+      clear: { desc: 'Start a fresh chat', reply: "In Fenmyr I'd start us a fresh chat. I won't take it personally." },
       help: {
         desc: 'What I can do without thinking',
-        reply: 'Here is what I can do right here, no thinking needed. Everything in this list.',
+        reply: 'Everything in this list works without me thinking. A nice break for us both.',
       },
     },
-    hop: { desc: 'A little jump', line: 'Boing!', still: "I'd hop, but I'm keeping still for you right now." },
+    hop: {
+      desc: 'A little jump',
+      line: "Boing. That's my whole routine.",
+      still: "I'd hop, but I'm keeping still for you. Imagine it was impressive.",
+    },
   },
   work: {
     title: 'Ideas and the work around them',

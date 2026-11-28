@@ -2,7 +2,7 @@ import { css } from 'remix/component'
 
 import { faint, line, playOnSeen, soft, surface } from './base.ts'
 
-// From idea to prototype's drawings; its phone is in phone.tsx, since From raw to ripe borrows it
+// From idea to prototype's drawings; its phone is in phone.tsx, since From budding idea to harvest borrows it
 
 // two controls above the preview. When the tile is seen, both handles slide as if someone were trying values, and the
 // fill follows, then they settle back. Each handle rides on a full-width layer moved by translate, and each fill
