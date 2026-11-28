@@ -75,7 +75,7 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
     handle.update()
   })
 
-  // she says Boing! only when a Myra really hopped: none does with reduced motion, or when none is on screen
+  // she says her hop line only when a Myra really hopped: none does with reduced motion, or when none is on screen
   let hop = () => {
     let event = new MyraMoveEvent('hop')
     document.dispatchEvent(event)
@@ -144,6 +144,8 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
   return () => {
     let { copy } = handle.props
     let shown = rows()
+    let replies = commands.flatMap((command) => (command.name === 'animate' ? [] : [copy.commands[command.name].reply]))
+    let lines = [copy.bubble, ...replies, copy.hop.line, copy.hop.still]
     let active = shown[Math.min(selected, shown.length - 1)]
     let last = ''
 
@@ -278,15 +280,18 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               gridTemplateColumns: 'minmax(0, 1fr) auto',
               alignItems: 'center',
               justifyItems: 'start',
-              // above the list on a phone, the row keeps room for a three-line reply, so a shorter one doesn't pull
-              // the list up; Myra's replies stay within three lines
-              minHeight: '5.75rem',
             },
           })}
         >
+          {/* every line Myra can say sits in the same spot, hidden but for the current one, so the bubble is always as
+              tall as her longest line at this width and a reply never moves the list; screen readers hear only the
+              current line */}
           <p
             aria-live="polite"
             mix={css({
+              display: 'grid',
+              '& > *': { gridArea: '1 / 1' },
+              '& > [aria-hidden]': { visibility: 'hidden' },
               maxWidth: '16rem',
               padding: '0.625rem 1rem',
               borderRadius: '20px',
@@ -299,7 +304,12 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               boxShadow: '0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k)))',
             })}
           >
-            {reply || copy.bubble}
+            <span>{reply || copy.bubble}</span>
+            {lines.map((line) => (
+              <span key={line} aria-hidden="true">
+                {line}
+              </span>
+            ))}
           </p>
           <Myra pose="hello" label={copy.myraAlt} size="clamp(4.25rem, 9vw, 7rem)" lazy />
         </div>

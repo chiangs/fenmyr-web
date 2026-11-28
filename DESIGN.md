@@ -126,6 +126,7 @@ The app's DESIGN.md describes who Myra is. On the site:
   - A demo renders on the server at its full size, and hides what needs JavaScript with `:root:not([data-js]) &`.
   - A list that filters keeps its size. Inside a box, it keeps the box the same height and fills it from the bottom, as the slash demo does. In a grid, every item stays in place and the ones that don't match fade, as the template gallery does. Only where the grid is one column, on a phone, do the matches move to the top, with no fade, since moving and fading at once flashes. Nothing checks this; review does.
   - A box whose rows move sets `overflow-anchor: none`.
+  - A bubble whose words change, as Myra's in the slash demo does with each reply, holds all her lines in the same spot, hidden but for the current one, so it is always as tall as the longest at that width. A new reply joins the list in `slash-demo.tsx` and needs nothing else. Nothing checks this; review measures it.
   - Measure in a browser before saying a layout holds still.
 
 ### Tile drawings in motion
