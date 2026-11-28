@@ -20,9 +20,10 @@ const tryMotion = css({
     '26%, 46%': { opacity: 1, transform: 'none' },
     '52%, 100%': { opacity: 0, transform: 'none' },
   },
+  // two hops each, the dots 0.1 s apart so they ripple as typing dots do, all done as the pill fades
   '@keyframes tile-try-dot': {
-    '0%, 26%, 36%, 46%, 100%': { transform: 'none' },
-    '31%, 41%': { transform: 'translateY(-3px)' },
+    '0%, 24%, 32%, 40%, 100%': { transform: 'none' },
+    '28%, 36%': { transform: 'translateY(-3px)' },
   },
   '@keyframes tile-try-window': {
     '0%, 44%': { opacity: 0, transform: windowRest },
@@ -64,7 +65,9 @@ export function Ask(handle: Handle<{ label: string }>) {
             fontSize: '0.75rem',
             fontWeight: 600,
             lineHeight: 1.25,
-            whiteSpace: 'nowrap',
+            // a long message, or a narrow box, wraps onto two balanced lines rather than being cut off
+            textWrap: 'balance',
+            textAlign: 'right',
             transformOrigin: 'bottom right',
             ...playOnSeen({ opacity: 0, transform: askRest }, 'tile-try-ask 2.4s ease-out both'),
           }),
@@ -82,7 +85,8 @@ export function Ask(handle: Handle<{ label: string }>) {
               display: 'grid',
               gridTemplateRows: '0.625rem 1fr',
               width: '7.5rem',
-              height: '4rem',
+              // short enough to leave the window's shadow room inside the box, with a two-line message too
+              height: '3.25rem',
               overflow: 'hidden',
               borderRadius: '10px',
               transformOrigin: 'left top',
@@ -100,7 +104,7 @@ export function Ask(handle: Handle<{ label: string }>) {
               '& b': { display: 'block', width: '50%', height: '6px', borderRadius: '3px', background: soft },
               '& i': { display: 'block', width: '80%', height: '4px', borderRadius: '2px', background: faint },
               '& span': { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', marginTop: '3px' },
-              '& u': { display: 'block', height: '14px', borderRadius: '3px', background: faint },
+              '& u': { display: 'block', height: '9px', borderRadius: '3px', background: faint },
             })}
           >
             <b />
@@ -131,7 +135,7 @@ export function Ask(handle: Handle<{ label: string }>) {
           ]}
         >
           {[0, 1, 2].map((index) => (
-            <span key={index} mix={dot(index * 0.05)} />
+            <span key={index} mix={dot(index * 0.1)} />
           ))}
         </span>
       </span>
