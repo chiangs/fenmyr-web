@@ -137,11 +137,14 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
     handle.update()
   }
 
+  // after a command runs, the list starts over at / with the command just run still highlighted, whether it was
+  // tapped, clicked or chosen with Enter; /animate hop is listed as /animate there
   function run(row: Row | undefined) {
     if (!row) return
     reply = row.run()
     text = '/'
-    selected = 0
+    let ran = row.key.split(' ')[0]
+    selected = Math.max(0, rows().findIndex((each) => each.key === ran))
     refresh()
   }
 
