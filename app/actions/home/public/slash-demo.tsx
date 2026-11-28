@@ -309,8 +309,8 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
             })}
           >
             <span>{reply || copy.bubbles[welcome]}</span>
-            {lines.map((line) => (
-              <span key={line} aria-hidden="true">
+            {lines.map((line, index) => (
+              <span key={index} aria-hidden="true" data-nosnippet="">
                 {line}
               </span>
             ))}

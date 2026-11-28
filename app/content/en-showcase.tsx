@@ -138,7 +138,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
     groups: { board: 'On this board', make: 'Make something', chat: 'In this chat' },
     commands: {
       find: { desc: 'Find cards that mention something', reply: "In Fenmyr I'd show you every card that mentions it, even the ones you'd forgotten." },
-      tag: { desc: 'Show the cards with a tag', reply: "In Fenmyr I'd show you the cards with that tag, and nothing else." },
+      tag: { desc: 'Show the cards with a tag', reply: "In Fenmyr I'd show you the cards with that tag, and dim the rest." },
       tidy: { desc: 'Line the loose notes up in rows', reply: "In Fenmyr I'd line your loose notes up in rows. They look better for it." },
       due: {
         desc: 'List what is overdue and coming up on every board',
