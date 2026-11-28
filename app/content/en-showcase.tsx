@@ -130,7 +130,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   slash: {
     title: 'Type / for the quick things',
     lead: "Thirteen commands in Myra's chat that need no AI and no internet. They work even with her thinking switched off.",
-    bubble: "Type / and I'm your huckleberry… I mean, cloudberry.",
+    bubbles: ["Type / and I'm your huckleberry… I mean, cloudberry.", 'Type / and I answer at once. Quick, for a berry.'],
     myraAlt: 'Myra, a pixel cloudberry, beams beside the command list',
     input: "Type one of Myra's commands",
     hint: 'Enter runs it',

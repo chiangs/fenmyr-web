@@ -69,8 +69,12 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
   let text = '/'
   let selected = 0
   let reply = ''
+  let welcome = 0
 
+  // the welcome is picked here, in the browser, since the page is built once; the bubble becomes a live region in the
+  // same update, so a screen reader isn't told about the swap, and it holds every welcome, so the swap moves nothing
   handle.queueTask(() => {
+    welcome = Math.floor(Math.random() * handle.props.copy.bubbles.length)
     started = true
     handle.update()
   })
@@ -145,7 +149,7 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
     let { copy } = handle.props
     let shown = rows()
     let replies = commands.flatMap((command) => (command.name === 'animate' ? [] : [copy.commands[command.name].reply]))
-    let lines = [copy.bubble, ...replies, copy.hop.line, copy.hop.still]
+    let lines = [...copy.bubbles, ...replies, copy.hop.line, copy.hop.still]
     let active = shown[Math.min(selected, shown.length - 1)]
     let last = ''
 
@@ -287,7 +291,7 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               tall as her longest line at this width and a reply never moves the list; screen readers hear only the
               current line */}
           <p
-            aria-live="polite"
+            aria-live={started ? 'polite' : undefined}
             mix={css({
               display: 'grid',
               '& > *': { gridArea: '1 / 1' },
@@ -304,7 +308,7 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               boxShadow: '0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k)))',
             })}
           >
-            <span>{reply || copy.bubble}</span>
+            <span>{reply || copy.bubbles[welcome]}</span>
             {lines.map((line) => (
               <span key={line} aria-hidden="true">
                 {line}
