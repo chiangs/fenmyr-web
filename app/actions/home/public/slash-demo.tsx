@@ -25,6 +25,8 @@ const commands: readonly { name: SlashCommand; arg: string; group: SlashGroup }[
 
 interface Row {
   key: string
+  // the command the row runs, which /animate's moves share
+  name: SlashCommand
   command: string
   arg: string
   desc: string
@@ -101,12 +103,13 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
     let move = /^\/animate(?:\s+(\S*))?\s*$/i.exec(text)
     if (name === 'animate' && /^\/animate\s/i.test(text))
       return move && 'hop'.startsWith((move[1] ?? '').toLowerCase())
-        ? [{ key: 'animate hop', command: '/animate hop', arg: '', desc: copy.hop.desc, run: hop }]
+        ? [{ key: 'animate hop', name: 'animate', command: '/animate hop', arg: '', desc: copy.hop.desc, run: hop }]
         : []
     return commands
       .filter((command) => command.name.startsWith(name))
       .map((command) => ({
         key: command.name,
+        name: command.name,
         command: `/${command.name}`,
         arg: command.arg,
         desc: copy.commands[command.name].desc,
@@ -137,11 +140,13 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
     handle.update()
   }
 
+  // after a command runs, the list starts over at / with the command just run still highlighted, whether it was
+  // tapped, clicked or chosen with Enter; /animate hop is listed as /animate there
   function run(row: Row | undefined) {
     if (!row) return
     reply = row.run()
     text = '/'
-    selected = 0
+    selected = Math.max(0, rows().findIndex((each) => each.name === row.name))
     refresh()
   }
 
