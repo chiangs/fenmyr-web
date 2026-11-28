@@ -45,7 +45,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   ripe: {
     title: 'From budding idea to harvest',
     lead: 'Fenmyr is named for the northern bog where cloudberries grow, and only when the conditions are right. Ideas are the same.',
-    bubble: 'Your buds, my basket.',
+    bubble: "Your berries. I'll carry the basket.",
     myraAlt: 'Myra, a pixel cloudberry, beams beside her bubble',
     steps: {
       catch: {
