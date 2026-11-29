@@ -25,7 +25,9 @@ type Head = readonly [x: number, y: number, dx: number, dy: number]
 // formatted is thicker and in the accent, to show a wire can have its own colour and thickness
 // With `draws`, as on the tile, the wire draws itself from its start when the tile plays, and its arrowheads arrive
 // as it ends. pathLength="1" lets the dash run the wire's length whatever its shape.
-// `dashed` draws the wire as an optional path. Its dash is in the path's own length, which pathLength sets to 1.
+// `dashed` draws the wire as an optional path, spaced as the app's dashed wires are: about 5 units on and 8 off on this
+// 45-unit wire, so a gap still shows past the round ends. The dash is in the path's own length, which pathLength sets
+// to 1. It isn't for a wire that `draws`, whose dash, set while it draws, would replace it.
 function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean; dashed?: boolean; draws?: boolean }>) {
   return () => (
     <g
@@ -38,7 +40,7 @@ function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: bo
       <path
         d={handle.props.d}
         pathLength={1}
-        strokeDasharray={handle.props.dashed ? '0.09 0.07' : undefined}
+        strokeDasharray={handle.props.dashed ? '0.11 0.18' : undefined}
         mix={handle.props.draws ? drawing : undefined}
       />
       {handle.props.heads.map((at) => (

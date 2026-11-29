@@ -75,7 +75,7 @@ Nothing checks these sizes; review does.
 - **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
 - **Floating chrome,** the header's island, its menu and the theme panel, uses `24px` squircle corners, the app's card corner, so the outer curve follows the `--pill-r` buttons and rows inside it. Header links are pills that tint on hover, only where the device can hover, so a tapped link doesn't stay lit.
 - **Filter chips and pills** are fully round, `999px`.
-- **Something not here yet** gets a dashed outline and no shadow, on solid paper, as with More to come in Connections.
+- **Something not here yet** gets a dashed outline and no shadow, on solid paper, as with More to come in Connections. A dashed *wire* is different: inside a drawing of a board, it is an optional path, as in the app.
 
 Nothing checks these shapes; review does.
 
