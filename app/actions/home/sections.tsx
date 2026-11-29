@@ -106,7 +106,7 @@ export const sections: readonly HomeSection[] = [
     title: en.sections.ripe.title,
     content: (
       <>
-        <Lead icon="mark" tone="butter">
+        <Lead icon="mark-outline" tone="butter">
           {en.sections.ripe.lead}
         </Lead>
         <RipePath copy={en.sections.ripe} />

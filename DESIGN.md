@@ -69,7 +69,7 @@ Nothing checks these sizes; review does.
   - `quiet` is the white secondary button.
 - **Text links** that lead on end with ` →`, as in "How to connect each one →".
 - **Small squares:**
-  - Lead icons are `3rem` with `--pill-r` corners.
+  - Lead icons are `3rem` with `--pill-r` corners. The icon is line art, never a filled shape, as the app draws its icons in Phosphor's regular weight; for the cloudberry that is `mark-outline.svg`.
   - Logo tiles are `3.25rem` with `14px` corners, in `--logo-tile`.
   - Tile drawings sit in a box `6.5rem` tall with `16px` corners. It shrinks to `5.5rem`, and the drawing to 80%, under `34rem`.
 - **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
