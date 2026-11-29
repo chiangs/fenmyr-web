@@ -35,21 +35,22 @@ const panelStyle = css({
   overflow: 'auto',
   margin: 0,
   padding: '0.75rem',
-  border: '1px solid var(--dot)',
-  borderRadius: '24px',
+  border: 0,
+  borderRadius: 'var(--pill-r)',
   cornerShape: 'squircle',
-  background: 'var(--board)',
-  color: 'var(--ink)',
-  boxShadow: '0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k)))',
+  background: 'var(--card-white)',
+  color: 'var(--card-white-ink)',
+  boxShadow:
+    'var(--card-edge, 0 0 0 0 transparent), 0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
   '& fieldset': { display: 'grid', gap: '0.125rem', minWidth: 0, margin: 0, padding: 0, border: 0 },
   '& fieldset fieldset': { marginTop: '0.5rem' },
   '& legend': {
     padding: '0 0.5rem 0.25rem',
-    color: 'var(--ink-soft)',
+    color: 'var(--card-white-soft)',
     fontSize: '0.875rem',
     fontWeight: 600,
   },
-  '& > fieldset > legend': { color: 'var(--ink)', fontSize: '1rem', fontWeight: 800 },
+  '& > fieldset > legend': { color: 'var(--card-white-ink)', fontSize: '1rem', fontWeight: 800 },
   '& label': {
     display: 'grid',
     gridTemplateColumns: 'auto auto 1fr',
@@ -61,7 +62,10 @@ const panelStyle = css({
     cornerShape: 'squircle',
     cursor: 'pointer',
   },
-  '& label:hover, & label:has(:checked)': { background: 'color-mix(in oklab, var(--ink) 7%, transparent)' },
+  '& label:has(:checked)': { background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)' },
+  '@media (hover: hover)': {
+    '& label:hover': { background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)' },
+  },
   '& input': { margin: 0, accentColor: 'var(--accent-text)' },
   '@media (prefers-reduced-motion: no-preference)': {
     '&:popover-open': {

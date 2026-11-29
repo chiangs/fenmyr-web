@@ -5,6 +5,7 @@ import { en } from '../content/en.tsx'
 import { routes } from '../routes.ts'
 import { ButtonLink } from './button-link.tsx'
 import { Mark } from './mark.tsx'
+import { cardScheme } from './mode-variant.ts'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
 import { modes, themeStorageKey, themes } from './themes.ts'
@@ -29,39 +30,46 @@ export function SiteHeader() {
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          height: 'var(--header-h)',
+          minHeight: 'var(--header-h)',
           paddingTop: 'var(--island-gap)',
           paddingInline: 'clamp(0.5rem, 3vw, 2rem)',
           pointerEvents: 'none',
         })}
       >
         <div
-          mix={css({
-            display: 'grid',
-            gridTemplateColumns: 'auto 1fr auto',
-            gridTemplateAreas: '"brand nav cta"',
-            alignItems: 'center',
-            gap: '0.75rem 1.5rem',
-            maxWidth: '72rem',
-            height: '100%',
-            marginInline: 'auto',
-            padding: '0 0.625rem 0 1.25rem',
-            borderRadius: 'var(--pill-r)',
-            cornerShape: 'squircle',
-            background: 'color-mix(in oklab, var(--card-white) 88%, transparent)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            boxShadow: '0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
-            pointerEvents: 'auto',
-            '@media (max-width: 52rem)': {
-              gridTemplateColumns: '1fr auto auto',
-              gridTemplateAreas: '"brand cta menu"',
-              gap: '0.5rem',
-              paddingInline: '0.875rem 0.375rem',
-            },
-            '@media (52rem < width <= 64rem)': { columnGap: '0.75rem' },
-            '@media (width < 25rem)': { gap: '0.375rem', paddingLeft: '0.625rem' },
-          })}
+          mix={[
+            css({
+              display: 'grid',
+              gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+              gridTemplateAreas: '"brand nav cta"',
+              alignItems: 'center',
+              gap: '0.75rem 1.5rem',
+              maxWidth: '72rem',
+              minHeight: 'calc(var(--header-h) - var(--island-gap))',
+              marginInline: 'auto',
+              padding: '0.375rem 0.625rem 0.375rem 1.25rem',
+              borderRadius: 'var(--pill-r)',
+              cornerShape: 'squircle',
+              background: 'color-mix(in oklab, var(--card-white) 88%, transparent)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+              boxShadow:
+                'var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
+              pointerEvents: 'auto',
+              '@media (max-width: 52rem)': {
+                gridTemplateColumns: '1fr auto auto',
+                gridTemplateAreas: '"brand cta menu"',
+                gap: '0.5rem',
+                paddingInline: '0.875rem 0.375rem',
+              },
+              '@media (52rem < width <= 64rem)': { columnGap: '0.75rem' },
+              '@media (width < 25rem)': {
+                gap: '0.375rem',
+                paddingLeft: '0.625rem',
+              },
+            }),
+            cardScheme,
+          ]}
         >
           <a
             href={home}
@@ -75,10 +83,23 @@ export function SiteHeader() {
               fontWeight: 800,
               letterSpacing: '-0.03em',
               textDecoration: 'none',
-              '@media (width < 25rem)': { gap: '0.375rem', fontSize: '1.125rem' },
+              '@media (width < 25rem)': {
+                gap: '0.375rem',
+                fontSize: '1.125rem',
+              },
             })}
           >
-            <Mark size={css({ width: '2rem', height: '2rem', '@media (width < 25rem)': { width: '1.75rem', height: '1.75rem' } })} />
+            <Mark
+              ground="card"
+              size={css({
+                width: '2rem',
+                height: '2rem',
+                '@media (width < 25rem)': {
+                  width: '1.75rem',
+                  height: '1.75rem',
+                },
+              })}
+            />
             <span
               mix={css({
                 '@media (width < 22.5rem)': {
@@ -96,11 +117,15 @@ export function SiteHeader() {
           </a>
           <nav
             aria-label={en.header.navLabel}
-            mix={css({ gridArea: 'nav', '@media (max-width: 52rem)': { display: 'none' } })}
+            mix={css({
+              gridArea: 'nav',
+              '@media (max-width: 52rem)': { display: 'none' },
+            })}
           >
             <ul
               mix={css({
                 display: 'flex',
+                flexWrap: 'wrap',
                 justifyContent: 'center',
                 gap: '0.25rem',
                 margin: 0,
@@ -118,9 +143,11 @@ export function SiteHeader() {
                   whiteSpace: 'nowrap',
                   '@media (width <= 64rem)': { paddingInline: '0.5rem' },
                 },
-                '& a:hover': {
-                  background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
-                  color: 'var(--card-white-ink)',
+                '@media (hover: hover)': {
+                  '& a:hover': {
+                    background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
+                    color: 'var(--card-white-ink)',
+                  },
                 },
               })}
             >
@@ -143,7 +170,12 @@ export function SiteHeader() {
             <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>
             <ThemePicker label={theme.label} system={theme.system} groups={groups} storageKey={themeStorageKey} />
           </div>
-          <div mix={css({ gridArea: 'menu', '@media (width > 52rem)': { display: 'none' } })}>
+          <div
+            mix={css({
+              gridArea: 'menu',
+              '@media (width > 52rem)': { display: 'none' },
+            })}
+          >
             <SiteMenu label={en.header.menu} navLabel={en.header.navLabel} links={links} />
           </div>
         </div>

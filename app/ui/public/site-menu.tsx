@@ -37,7 +37,8 @@ const menuStyle = css({
   cornerShape: 'squircle',
   background: 'var(--card-white)',
   color: 'var(--card-white-ink)',
-  boxShadow: '0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
+  boxShadow:
+    'var(--card-edge, 0 0 0 0 transparent), 0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
   '& ul': { display: 'grid', margin: 0, padding: 0, listStyle: 'none' },
   '& a': {
     display: 'flex',
@@ -51,7 +52,11 @@ const menuStyle = css({
     fontWeight: 600,
     textDecoration: 'none',
   },
-  '& a:hover': { background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)' },
+  '@media (hover: hover)': {
+    '& a:hover': {
+      background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
+    },
+  },
   '@media (prefers-reduced-motion: no-preference)': {
     '&:popover-open': {
       transition: 'opacity 180ms ease-out, translate 180ms ease-out',
