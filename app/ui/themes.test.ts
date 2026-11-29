@@ -47,6 +47,19 @@ describe('themes', () => {
     })
   }
 
+  for (let theme of themes) {
+    it(`${theme.id} lists its cards as ${theme.cards}, as its --card-white is`, () => {
+      let block = [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+        ([, selector = '', body = '']) =>
+          selector.includes(`[data-theme="${theme.id}"]`) && body.includes('--card-white:'),
+      )
+      let hex = /--card-white:\s*#([0-9a-f]{6})/i.exec(block?.[2] ?? '')?.[1]
+      assert.ok(hex, `public/themes.css has no hex --card-white for ${theme.id}`)
+      let [r = 0, g = 0, b = 0] = [0, 2, 4].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
+      assert.equal(0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 ? 'light' : 'dark', theme.cards)
+    })
+  }
+
   it('every token the site reads is defined', () => {
     let known = new Set([...defined(themesCss), ...defined(stylesCss)])
     let used = [stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))].flatMap((text) =>

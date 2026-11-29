@@ -12,7 +12,8 @@ Every section answers one question a visitor has, in the order they would ask it
 
 ## Page structure
 
-- **One column,** at most `72rem` wide, with `clamp(1rem, 4vw, 2rem)` at the sides. The header and footer share the width.
+- **One column,** at most `72rem` wide, with `clamp(1rem, 4vw, 2rem)` at the sides. The footer shares the width.
+- **The header is a floating island,** sticky at the top: the same `72rem` at most, `clamp(0.5rem, 3vw, 2rem)` from the sides and `--island-gap` from the top. It is `--card-white` at 88% over a blur, with `24px` squircle corners, the app's card corner, and the soft shadow of the app's floating panels. The page shows around it as you scroll. The brand, the Download button and the theme button are always in it. Above `52rem` the section links sit in the middle, and wrap to a second row rather than push the buttons out when text is large; below it they move into the menu. The menu and the theme panel drop down under the island in the same look, with `--card-edge` for the high-contrast themes. The island is a card surface, so its logo and its controls follow the theme's cards, which in Lantern are light on a dark page: `cards` in `app/ui/themes.ts` records this, and `cardVariant` and `cardScheme` in `app/ui/mode-variant.ts` apply it.
 - **A section** is a `<section>` from `app/ui/section.tsx`: an `h2`, then its content, `1.75rem` apart, with `clamp(3rem, 8vw, 5.5rem)` above and below.
 - **Most sections open with a Lead:** a `3rem` squircle in a card tone holding the section's icon, and one sentence beside it, at most `44rem` wide. The icon is a mask filled with `--card-butter-ink`.
 - **After the Lead comes the section's content,** in this order. A main visual, such as a screenshot, a demo or a card, may come first. Then the feature list: tiles, points or cards. Links and buttons that lead on come last. A section has one feature list.
@@ -34,7 +35,7 @@ The site's own colour tokens, in `public/styles.css`, are the same in every them
 | `--paper`, `--paper-ink` | A sheet of paper and the pen on it, as in the Start on paper drawing. White and dark in every theme, as real paper is |
 | `--myra-*` | Myra's pixels. Nothing else uses them |
 
-The same file also defines `--font` and `--hand`, the two font stacks, `--pill-r`, the `12px` corner for buttons and small squares, and `--header-h`, the header's height on narrow screens.
+The same file also defines `--font` and `--hand`, the two font stacks, `--pill-r`, the `12px` corner for buttons and small squares, and `--island-gap` and `--header-h`, the gap above the header's island and the header's whole height, which set the scroll padding and where the header's popovers open.
 
 How the colours are used:
 
@@ -72,6 +73,7 @@ Nothing checks these sizes; review does.
   - Logo tiles are `3.25rem` with `14px` corners, in `--logo-tile`.
   - Tile drawings sit in a box `6.5rem` tall with `16px` corners. It shrinks to `5.5rem`, and the drawing to 80%, under `34rem`.
 - **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
+- **Floating chrome,** the header's island, its menu and the theme panel, uses `24px` squircle corners, the app's card corner, so the outer curve follows the `--pill-r` buttons and rows inside it. Header links are pills that tint on hover, only where the device can hover, so a tapped link doesn't stay lit.
 - **Filter chips and pills** are fully round, `999px`.
 - **Something not here yet** gets a dashed outline and no shadow, on solid paper, as with More to come in Connections.
 

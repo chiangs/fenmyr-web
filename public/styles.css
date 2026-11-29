@@ -77,17 +77,20 @@
     box-sizing: border-box;
   }
 
+  :root {
+    /* the header is a floating island: the gap above it, then the island */
+    --island-gap: 0.75rem;
+    --header-h: calc(var(--island-gap) + 4rem);
+  }
+
   html {
-    scroll-padding-top: 6.5rem;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
   }
 
   @media (max-width: 52rem) {
     :root {
-      --header-h: 4.3125rem;
-    }
-
-    html {
-      scroll-padding-top: calc(var(--header-h) + 1rem);
+      --island-gap: 0.5rem;
+      --header-h: calc(var(--island-gap) + 3.5rem);
     }
   }
 

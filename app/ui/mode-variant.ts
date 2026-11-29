@@ -1,5 +1,7 @@
 import { css } from 'remix/component'
 
+import { themes } from './themes.ts'
+
 // Shows the element whose data-variant matches the page's mode: data-mode on <html>, or the system's without one.
 export const modeVariant = css({
   display: 'block',
@@ -11,3 +13,17 @@ export const modeVariant = css({
     ':root:not([data-mode]) &[data-variant="dark"]': { display: 'block' },
   },
 })
+
+// On a card surface, shows the variant that matches the theme's cards instead, where they are the other mode from the page.
+// Mix it in after modeVariant. cardScheme gives a card surface, and what it holds, its cards' colour scheme, so native
+// controls on it, such as the theme panel's radio buttons, are drawn for the cards' mode.
+let cardRules: Parameters<typeof css>[0] = {}
+let schemeRules: Parameters<typeof css>[0] = {}
+for (let theme of themes) {
+  if (theme.cards === theme.mode) continue
+  cardRules[`:root[data-theme="${theme.id}"] &[data-variant="${theme.mode}"]`] = { display: 'none' }
+  cardRules[`:root[data-theme="${theme.id}"] &[data-variant="${theme.cards}"]`] = { display: 'block' }
+  schemeRules[`:root[data-theme="${theme.id}"] &`] = { colorScheme: theme.cards }
+}
+export const cardVariant = css(cardRules)
+export const cardScheme = css(schemeRules)
