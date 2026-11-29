@@ -5,7 +5,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   prototype: {
     title: 'From idea to prototype',
     nav: 'Why Fenmyr',
-    lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build reads them.',
+    lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build follows them.',
     screenshotAlt:
       "A prototype board: the board's cards, the preview at phone width, the code pane, and Myra's chat after a build, with its files and Undo this build",
     tiles: {
@@ -85,14 +85,14 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
         title: 'She shows what she reads',
         body: (
           <>
-            <strong>Myra sees</strong> shows what she will read, and <strong>+ Add</strong> hands her pictures, text
+            The <strong>Myra sees</strong> strip shows what she will read, and <strong>+ Add</strong> hands her pictures, text
             files or vault notes.
           </>
         ),
       },
       asks: {
         title: 'She asks first',
-        body: 'Before she changes more than ten cards, or removes any, she draws her plan on the board in dashed lines and waits.',
+        body: 'Before a large change, or removing any card, she draws her plan on the board in dashed lines and waits.',
       },
       undo: {
         title: 'One undo per reply',
@@ -129,7 +129,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   },
   slash: {
     title: 'Type / for the quick things',
-    lead: "Thirteen commands in Myra's chat that need no AI and no internet. They work even with her thinking switched off.",
+    lead: "Commands in Myra's chat that answer at once, with no AI and no internet. They work even with her thinking switched off.",
     bubbles: ["Type / and I'm your huckleberry… I mean, cloudberry.", 'Type / and I answer at once. Quick, for a berry.'],
     myraAlt: 'Myra, a pixel cloudberry, beams beside the command list',
     input: "Type one of Myra's commands",
@@ -147,7 +147,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
       fit: { desc: 'Zoom to see everything', reply: "In Fenmyr I'd zoom out until everything fits. It's a lot, in a good way." },
       timer: {
         desc: 'Start a timer, with an optional purpose',
-        reply: "In Fenmyr I'd start the clock and warn you two minutes before the end, no surprises.",
+        reply: "In Fenmyr I'd start the clock and warn you before the end, no surprises.",
       },
       template: {
         desc: 'Add a template, or start a board from one',
@@ -189,7 +189,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
             Type <code>/timer 25 write the intro</code>, or just ask Myra. The timer counts down by the clock, so it
             keeps going through sleep, restarts and switching boards.
           </>,
-          'Myra warns you two minutes before the end. She looks sleepy through a break and startled near the finish. When time is up she hops, berry confetti bursts out, and her pill glows red after work or green after a break.',
+          'Myra warns you before time runs out. She looks sleepy through a break and startled near the finish. When time is up she hops, berry confetti bursts out, and her pill glows red after work or green after a break.',
         ],
       },
       due: {
@@ -245,7 +245,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
     },
   },
   templates: {
-    title: 'Fifteen ways to start',
+    title: 'Start from a template',
     nav: 'Templates',
     lead: 'Templates for designers, product leads, workshop facilitators and makers. Each one comes with an instruction card, so you never face a blank board. Make your own, too.',
     filter: 'Show templates for',
