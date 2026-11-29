@@ -5,7 +5,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   prototype: {
     title: 'From idea to prototype',
     nav: 'Why Fenmyr',
-    lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build follows them.',
+    lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build reads them.',
     screenshotAlt:
       "A prototype board: the board's cards, the preview at phone width, the code pane, and Myra's chat after a build, with its files and Undo this build",
     tiles: {
@@ -92,7 +92,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
       },
       asks: {
         title: 'She asks first',
-        body: 'Before a large change, or removing any card, she draws her plan on the board in dashed lines and waits.',
+        body: 'Before she makes a large change or removes a card, she draws her plan on the board in dashed lines and waits.',
       },
       undo: {
         title: 'One undo per reply',

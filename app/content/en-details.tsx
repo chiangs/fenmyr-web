@@ -64,7 +64,7 @@ export const details: Pick<
   },
   access: {
     title: 'Accessible by design',
-    lead: 'Light and dark themes, with a high-contrast one in each mode.',
+    lead: 'Light and dark themes, with a high-contrast one in each mode: Clear and Lantern.',
     points: [
       <>Clear and Lantern hold AAA contrast, outline every card and thicken the focus ring.</>,
       <>Cards are named by their colour for screen readers.</>,
