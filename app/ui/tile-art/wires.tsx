@@ -21,10 +21,17 @@ function head([x, y, dx, dy]: Head) {
 
 type Head = readonly [x: number, y: number, dx: number, dy: number]
 
-// a wire, as the app draws one: a curve in the line colour, with an arrowhead where it points
-function Wire(handle: Handle<{ d: string; heads: readonly Head[] }>) {
+// a wire, as the app draws one: a curve in the line colour, with an arrowhead where it points. A wire someone has
+// formatted is thicker and in the accent, to show a wire can have its own colour and thickness
+function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean }>) {
   return () => (
-    <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <g
+      fill="none"
+      stroke={handle.props.formatted ? 'var(--pink-deep)' : 'currentColor'}
+      strokeWidth={handle.props.formatted ? 3.5 : 2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={handle.props.d} />
       {handle.props.heads.map((at) => (
         <path key={at.join()} d={head(at)} />
@@ -46,8 +53,8 @@ const wireLabel = css({
 
 const placed = css({ position: 'absolute' })
 
-// a note that becomes a doc, and the doc wired both ways to the picture it shows, each wire with its label. The stage is
-// 15rem by 10rem, and the wires are drawn in its own units, 16 to the rem
+// a note that becomes a doc, and the doc wired both ways to the picture it shows, each wire with its label, the second
+// formatted. The stage is 15rem by 10rem, and the wires are drawn in its own units, 16 to the rem
 export function WiresArt(handle: Handle<{ labels: WorkLabels['wires'] }>) {
   return () => {
     let { idea, brief, becomes, shows } = handle.props.labels
@@ -63,6 +70,7 @@ export function WiresArt(handle: Handle<{ labels: WorkLabels['wires'] }>) {
         >
           <Wire d="M76 28 C112 14 132 14 154 24" heads={[[154, 24, 22, 10]]} />
           <Wire
+            formatted
             d="M190 74 C192 104 168 122 128 124"
             heads={[
               [190, 74, -2, -30],
