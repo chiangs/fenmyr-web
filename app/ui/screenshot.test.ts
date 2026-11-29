@@ -17,11 +17,12 @@ function imagePaths(html: string) {
       paths.push(...values)
     }
   }
+  for (let [, url = ''] of html.matchAll(/mask-image:\s*url\(["']?([^"')]+)/gi)) paths.push(url)
   return paths
 }
 
 describe('screenshots', () => {
-  it('every picture on the home page points at a file in public/', async () => {
+  it('every picture and masked icon on the home page points at a file in public/', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let paths = imagePaths(await response.text())
 

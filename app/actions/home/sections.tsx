@@ -24,7 +24,23 @@ export interface HomeSection {
   content: RemixNode
 }
 
-function Lead(handle: Handle<{ icon: string; tone: string; children?: RemixNode }>) {
+// Each Lead icon, a file in public/images/, and how much to enlarge it so its glyph fills the box as a Phosphor icon does.
+// The cloudberry is drawn smaller in its square than Phosphor's glyphs are.
+const leadIcons = {
+  access: 1,
+  beta: 1,
+  built: 1,
+  connections: 1,
+  local: 1,
+  'mark-outline': 1.2,
+  myra: 1,
+  platforms: 1,
+  prototype: 1,
+  templates: 1,
+  work: 1,
+} as const satisfies Record<string, number>
+
+function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; children?: RemixNode }>) {
   return () => {
     let { icon, tone, children } = handle.props
 
@@ -44,14 +60,13 @@ function Lead(handle: Handle<{ icon: string; tone: string; children?: RemixNode 
         >
           <span
             aria-hidden="true"
-            style={{ maskImage: `url(/images/${icon}.svg)` }}
+            style={{ maskImage: `url(/images/${icon}.svg)`, maskSize: `${leadIcons[icon] * 100}%` }}
             mix={css({
               width: '1.75rem',
               height: '1.75rem',
               background: 'var(--card-butter-ink)',
               maskPosition: 'center',
               maskRepeat: 'no-repeat',
-              maskSize: 'contain',
             })}
           />
         </span>
@@ -106,7 +121,7 @@ export const sections: readonly HomeSection[] = [
     title: en.sections.ripe.title,
     content: (
       <>
-        <Lead icon="mark" tone="butter">
+        <Lead icon="mark-outline" tone="butter">
           {en.sections.ripe.lead}
         </Lead>
         <RipePath copy={en.sections.ripe} />
