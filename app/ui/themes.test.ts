@@ -60,6 +60,13 @@ describe('themes', () => {
     })
   }
 
+  for (let theme of themes) {
+    it(`${theme.id} is ${theme.contrast} contrast, as its --card-edge says`, () => {
+      let edged = all.some((block) => block.selectors.includes(`[data-theme="${theme.id}"]`) && block.names.has('--card-edge'))
+      assert.equal(edged ? 'high' : 'standard', theme.contrast)
+    })
+  }
+
   it('every token the site reads is defined', () => {
     let known = new Set([...defined(themesCss), ...defined(stylesCss)])
     let used = [stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))].flatMap((text) =>
