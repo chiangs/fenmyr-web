@@ -48,7 +48,7 @@ export function SiteHeader() {
               minHeight: 'calc(var(--header-h) - var(--island-gap))',
               marginInline: 'auto',
               padding: '0.375rem 0.625rem 0.375rem 1.25rem',
-              borderRadius: 'var(--pill-r)',
+              borderRadius: '24px',
               cornerShape: 'squircle',
               background: 'color-mix(in oklab, var(--card-white) 88%, transparent)',
               backdropFilter: 'blur(14px)',

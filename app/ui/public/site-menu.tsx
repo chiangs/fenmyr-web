@@ -33,7 +33,7 @@ const menuStyle = css({
   margin: 0,
   padding: '0.375rem',
   border: 0,
-  borderRadius: 'var(--pill-r)',
+  borderRadius: '24px',
   cornerShape: 'squircle',
   background: 'var(--card-white)',
   color: 'var(--card-white-ink)',
