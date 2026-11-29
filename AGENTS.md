@@ -82,7 +82,7 @@ Every page is rendered once, at build time, so nothing may depend on the request
 
 ## Building Features
 
-Refer to ./.agents/skills/remix/SKILL.md for the Remix mental model and how to find guides and API READMEs through `node_modules/remix/INDEX.md`, and to ./.agents/skills/seo/SKILL.md for page metadata. In Claude Code, `.claude/settings.json` also turns on the `modern-web-guidance` plugin from Google Chrome, Microsoft Edge, Mozilla and MDN. Before writing HTML, CSS or browser code, it looks up the platform's current way to do the job, which fits the Motion and Styles patterns' platform first. It is guidance, not a rule: where it disagrees with this file or DESIGN.md, they win. Its search and retrieve commands are allowed without asking.
+Refer to ./.agents/skills/remix/SKILL.md for the Remix mental model and how to find guides and API READMEs through `node_modules/remix/INDEX.md`, and to ./.agents/skills/seo/SKILL.md for page metadata. In Claude Code, `.claude/settings.json` also turns on the `modern-web-guidance` plugin, which the Google Chrome, Microsoft Edge, Mozilla Firefox and MDN teams look after, from the official marketplace, pinned to the commit it lists. Before writing HTML, CSS or browser code, it looks up the platform's current way to do the job, which fits the Motion and Styles patterns' platform first. Each lookup runs the newest `modern-web-guidance` from npm, so it asks first. It is guidance, not a rule: where it disagrees with this file or DESIGN.md, they win. Nothing checks this; review does.
 
 ## Starter Layout
 
