@@ -78,9 +78,11 @@
   }
 
   :root {
-    /* the header is a floating island: the gap above it, then the island */
+    /* the header is a floating island: the gap above it, then the island. --header-min is its height with one row of
+       links; the header's script sets --header-h to its real height, which is taller when large text wraps the links */
     --island-gap: 0.75rem;
-    --header-h: calc(var(--island-gap) + 4rem);
+    --header-min: calc(var(--island-gap) + 4rem);
+    --header-h: var(--header-min);
   }
 
   html {
@@ -90,7 +92,7 @@
   @media (max-width: 52rem) {
     :root {
       --island-gap: 0.5rem;
-      --header-h: calc(var(--island-gap) + 3.5rem);
+      --header-min: calc(var(--island-gap) + 3.5rem);
     }
 
     /* the header's island floats at the bottom here, so scrolling keeps clear of it there instead of at the top */

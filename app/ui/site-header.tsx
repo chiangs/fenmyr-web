@@ -1,4 +1,4 @@
-import { css } from 'remix/component'
+import { css, unsafeHTML } from 'remix/component'
 
 import { sections } from '../actions/home/sections.tsx'
 import { en } from '../content/en.tsx'
@@ -10,6 +10,12 @@ import { cardScheme } from './mode-variant.ts'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
 import { modes, themeStorageKey, themes } from './themes.ts'
+
+// Keeps --header-h at the header's real height, so the place held for it, the scroll padding and its popovers follow it
+// when large text wraps its links onto a second row. Without JavaScript they use --header-min.
+const heightScript = unsafeHTML(
+  `(()=>{let h=document.currentScript.previousElementSibling,r=document.documentElement;new ResizeObserver(()=>r.style.setProperty('--header-h',h.offsetHeight+'px')).observe(h)})()`,
+)
 
 export function SiteHeader() {
   return () => {
@@ -29,17 +35,26 @@ export function SiteHeader() {
       <>
         {/* Holds the fixed header's place at the top. The header is fixed, not sticky, because Firefox on Android moves
             fixed elements with its address bar as it hides and shows, and leaves a sticky one partly under it */}
-        <div aria-hidden="true" mix={css({ height: 'var(--header-h)', '@media (max-width: 52rem)': { display: 'none' } })} />
+        <div
+          aria-hidden="true"
+          mix={css({
+            height: 'var(--header-h)',
+            '@media (max-width: 52rem)': { display: 'none' },
+            '@media print': { display: 'none' },
+          })}
+        />
         <header
           mix={css({
             position: 'fixed',
             insetInline: 0,
             top: 0,
             zIndex: 10,
-            minHeight: 'var(--header-h)',
+            minHeight: 'var(--header-min)',
             paddingTop: 'var(--island-gap)',
             paddingInline: 'clamp(0.5rem, 3vw, 2rem)',
             pointerEvents: 'none',
+            // printed once, at the top, not over every sheet
+            '@media print': { position: 'static' },
             // on a phone the island floats at the bottom, where a thumb reaches it
             '@media (max-width: 52rem)': {
               top: 'auto',
@@ -59,7 +74,7 @@ export function SiteHeader() {
                 alignItems: 'center',
                 gap: '0.75rem 1.5rem',
                 maxWidth: '72rem',
-                minHeight: 'calc(var(--header-h) - var(--island-gap))',
+                minHeight: 'calc(var(--header-min) - var(--island-gap))',
                 marginInline: 'auto',
                 padding: '0.375rem 0.625rem 0.375rem 1.25rem',
                 borderRadius: '24px',
@@ -193,6 +208,7 @@ export function SiteHeader() {
             </div>
           </div>
         </header>
+        <script innerHTML={heightScript} />
       </>
     )
   }
