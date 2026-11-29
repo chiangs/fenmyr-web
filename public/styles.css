@@ -92,6 +92,12 @@
       --island-gap: 0.5rem;
       --header-h: calc(var(--island-gap) + 3.5rem);
     }
+
+    /* the header's island floats at the bottom here, so scrolling keeps clear of it there instead of at the top */
+    html {
+      scroll-padding-top: 1rem;
+      scroll-padding-bottom: calc(var(--header-h) + 1rem);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

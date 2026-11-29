@@ -11,6 +11,8 @@ export function SiteFooter() {
         marginTop: 'clamp(2rem, 6vw, 4rem)',
         borderTop: '1px solid var(--dot)',
         background: 'color-mix(in oklab, var(--board) 82%, transparent)',
+        // room for the header's island, which floats at the bottom here, so the footer's band runs under it
+        '@media (max-width: 52rem)': { paddingBottom: 'var(--header-h)' },
       })}
     >
       <div
