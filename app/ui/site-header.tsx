@@ -4,6 +4,7 @@ import { sections } from '../actions/home/sections.tsx'
 import { en } from '../content/en.tsx'
 import { routes } from '../routes.ts'
 import { ButtonLink } from './button-link.tsx'
+import { GlassRipple, glassStyle, solidGlassStyle } from './glass.tsx'
 import { Mark } from './mark.tsx'
 import { cardScheme } from './mode-variant.ts'
 import { SiteMenu } from './public/site-menu.tsx'
@@ -45,6 +46,7 @@ export function SiteHeader() {
           },
         })}
       >
+        <GlassRipple />
         <div
           mix={[
             css({
@@ -59,9 +61,6 @@ export function SiteHeader() {
               padding: '0.375rem 0.625rem 0.375rem 1.25rem',
               borderRadius: '24px',
               cornerShape: 'squircle',
-              background: 'color-mix(in oklab, var(--card-white) 88%, transparent)',
-              backdropFilter: 'blur(14px)',
-              WebkitBackdropFilter: 'blur(14px)',
               boxShadow:
                 'var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
               pointerEvents: 'auto',
@@ -78,6 +77,8 @@ export function SiteHeader() {
               },
             }),
             cardScheme,
+            glassStyle,
+            solidGlassStyle,
           ]}
         >
           <a
