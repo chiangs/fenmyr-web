@@ -1,14 +1,16 @@
 import type { RemixNode } from 'remix/component'
-import { css } from 'remix/component'
 
-import type { BetaTile, LocalTile, MyraTile, PrototypeTile, TileCopy, WorkTile } from '../../content/content.ts'
+import type { BetaTile, LocalTile, MyraTile, PrototypeTile, TileCopy, WorkFeature } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import type { Tone } from '../../ui/tile.tsx'
 import { AddKey, KeyCap, StopKey, UndoKey } from '../../ui/tile-art/key-cap.tsx'
 import { DashedPlan, ResearchDoc, Switches } from '../../ui/tile-art/myra.tsx'
 import { Phone } from '../../ui/tile-art/phone.tsx'
 import { Captures, CodeLines, Commits, PaperSketch, Slider } from '../../ui/tile-art/prototype.tsx'
-import { Columns, DueList, Folders, Icon } from '../../ui/tile-art/work.tsx'
+import { DocTile } from '../../ui/tile-art/work-large.tsx'
+import { WireTile } from '../../ui/tile-art/wires.tsx'
+import { Columns, DueList, Icon } from '../../ui/tile-art/work.tsx'
+import { TimerChip } from './timer-card.tsx'
 
 // each section's tiles: the order, the card tone and the drawing, with the words from the copy
 const { prototype, myra, work, local, beta } = en.sections
@@ -44,18 +46,13 @@ export const myraTiles = tilesOf<MyraTile>(myra.tiles, [
   ['settings', 'pink', <Switches />],
 ])
 
-export const workTiles = tilesOf<WorkTile>(work.tiles, [
-  ['due', 'pink', <DueList labels={[work.labels.overdue, work.labels.today, work.labels.friday]} />],
-  ['home', 'lilac', <Folders />],
-  ['kanban', 'mint', <Columns />],
-  [
-    'find',
-    'sky',
-    <span mix={css({ display: 'flex', gap: '0.5rem' })}>
-      <KeyCap label={work.labels.focus} />
-      <KeyCap label={work.labels.find} />
-    </span>,
-  ],
+// all five of Ideas and the work around them: the page hides the tile of the one it picks to show large
+export const workTiles = tilesOf<WorkFeature>(work.features, [
+  ['timer', 'peach', <TimerChip time={work.labels.timer.time} purpose={work.labels.timer.purpose} />],
+  ['due', 'pink', <DueList labels={work.labels.due.when} />],
+  ['collections', 'mint', <Columns />],
+  ['docs', 'lilac', <DocTile />],
+  ['wires', 'sky', <WireTile label={work.labels.wires.becomes} />],
 ])
 
 export const localTiles = tilesOf<LocalTile>(local.tiles, [

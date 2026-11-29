@@ -93,6 +93,7 @@ Reach for these before making something new.
 | Myra with a bubble | `app/ui/public/myra.tsx` | Myra saying one thing, in her voice |
 | Maker's note | the `figure` in Built to last | The maker speaking for himself, signed |
 | KeyCap | `app/ui/tile-art/key-cap.tsx` | A key or a button's name inside a drawing |
+| Featured tiles | `app/actions/home/work-features.tsx` | A set of tiles with one shown large, picked at random on each visit, as in Ideas and the work around them. Each feature has a large card, its drawing beside two short paragraphs, and a tile with one sentence. The page hides the large one's tile, so a set of five shows one large and four tiles |
 
 Tiles come in sets that fill their rows. At `1440px`, `Tiles` lays out three columns, so use three or six tiles. With `narrow`, it lays out four, for a set of four. To add one to a full set, merge two that belong together rather than leave a gap. Nothing checks this; review does.
 
@@ -103,6 +104,7 @@ Tile drawings are HTML, CSS and inline SVG in `app/ui/tile-art/`, one file per s
 - **Draw the feature's own shape, simplified:** the phone preview, the slider, the commits on a line. A visitor should recognise it in the app.
 - **Line work** is `--card-butter-ink`. Quiet parts are mixes of `--card-white-ink`, at 22% for faint and 45% for soft. The accent marks one thing. Paper is the one exception: it uses `--paper` and `--paper-ink`, so it stays white in dark mode.
 - **Words inside a drawing** come from the copy, like any other text.
+- **A large drawing** is a tile drawing given more room: drawn at tile size, at most `17.5rem` wide, and zoomed by its box's container query, to 1.35 where the box has room and 0.85 on a small phone. The work section's are in `app/ui/tile-art/work-large.tsx`, and the timer's in `timer-card.tsx`.
 - **Icons** are Phosphor, regular weight, taken from the app's own icon pack into `app/ui/pack-icons.ts`. A section's icon is an SVG in `public/images/`, used as a mask.
 - **A sparkle means AI,** so it appears only where the AI itself is the subject, as on AI only when you ask. For anything else, use a concrete object or Myra herself.
 
@@ -129,6 +131,7 @@ The app's DESIGN.md describes who Myra is. On the site:
   - A list that filters keeps its size. Inside a box, it keeps the box the same height and fills it from the bottom, as the slash demo does. In a grid, every item stays in place and the ones that don't match fade, as the template gallery does. Only where the grid is one column, on a phone, do the matches move to the top, with no fade, since moving and fading at once flashes. Nothing checks this; review does.
   - A box whose rows move sets `overflow-anchor: none`.
   - A bubble whose words change, as Myra's in the slash demo does with each reply, holds all her lines in the same spot, hidden but for the current one, so it is always as tall as the longest at that width. A new reply joins the list in `slash-demo.tsx` and needs nothing else. Nothing checks this; review measures it.
+  - A random choice, such as which work feature shows large, is made by a small inline script before the part it changes is drawn. The script marks `<html>`, and CSS shows the choice, so nothing is drawn one way and then swapped. Without JavaScript the page shows a fixed default.
   - Measure in a browser before saying a layout holds still.
 
 ### Tile drawings in motion

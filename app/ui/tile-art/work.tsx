@@ -61,49 +61,6 @@ export function DueList(handle: Handle<{ labels: readonly string[] }>) {
   )
 }
 
-// a project and the folders inside it: the project lands first, then each folder slips out from its parent's indent,
-// one after another, until the tree is as the still drawing has it
-const foldersMotion = css({
-  '@keyframes tile-folders-root': {
-    '0%': { opacity: 0, transform: 'translateY(6px)' },
-    '100%': { opacity: 1, transform: 'none' },
-  },
-  '@keyframes tile-folders-child': {
-    '0%': { opacity: 0, transform: 'translate(-14px, -9px)' },
-    '100%': { opacity: 1, transform: 'none' },
-  },
-})
-
-export function Folders() {
-  return () => (
-    <span mix={[foldersMotion, css({ ...surface, display: 'grid', gap: '7px', width: '10rem', padding: '0.75rem', borderRadius: '12px' })]}>
-      {[0, 1, 2, 1].map((depth, index) => (
-        <span
-          key={index}
-          style={{ marginLeft: `${depth * 0.875}rem` }}
-          mix={css({
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            ...(index === 0
-              ? playOnSeen({ opacity: 0, transform: 'translateY(6px)' }, 'tile-folders-root 0.7s ease-out both')
-              : playOnSeen(
-                  { opacity: 0, transform: 'translate(-14px, -9px)' },
-                  `tile-folders-child 0.8s ease-out ${0.5 + (index - 1) * 0.45}s both`,
-                )),
-          })}
-        >
-          <span
-            style={{ background: depth === 0 ? 'var(--pink-deep)' : 'var(--card-sky)' }}
-            mix={css({ width: '9px', height: '9px', borderRadius: '3px' })}
-          />
-          <span mix={css({ flex: 1, height: '5px', borderRadius: '3px', background: faint })} />
-        </span>
-      ))}
-    </span>
-  )
-}
-
 // the card in Done is picked up from the first column, as a butter card, and carried across to Done, turning mint as it
 // lands. Three layers keep it to transforms and opacity: the outer one travels, the card lifts and drops on its own
 // layer, and a butter layer over the mint card fades out. A column is 3rem wide with a 0.5rem gap, so Done is 7rem on

@@ -90,7 +90,7 @@ Refer to ./.agents/skills/remix/SKILL.md for the Remix mental model and how to f
 - `app/router.tsx` wires routes to controllers, installs the standard Remix component renderer used by actions, and renders the 404 page for unmatched URLs
 - Put top-level route actions in `app/actions/controller.tsx`; add `app/actions/<route-key>/controller.tsx` for nested route maps. `app/actions/controller.test.ts` is the root controller's router test
 - `app/actions/document.tsx` is the document shell: the theme script, which also preloads the hero screenshot, the stylesheets, font preloads, favicon and meta description
-- `app/actions/home/page.tsx` renders the home page; `app/actions/home/sections.tsx` is the ordered section registry that drives page order, anchor ids, header nav and the test; `app/actions/home/timer-card.tsx` draws the timer card in Ideas and the work around them, after the app's own timer chip and Myra's glow
+- `app/actions/home/page.tsx` renders the home page; `app/actions/home/sections.tsx` is the ordered section registry that drives page order, anchor ids, header nav and the test; `app/actions/home/work-features.tsx` draws Ideas and the work around them: five features, one picked at random on each visit to show large and the rest as tiles; `app/actions/home/timer-card.tsx` draws the timer's chip and large drawing, after the app's own timer chip and Myra's glow
 - `app/actions/not-found-page.tsx` renders the 404 page
 - `app/content/content.ts` defines `Content`, the shape of every user-facing string, and `SectionId`; `app/content/en.tsx` holds the British English copy that pages and `app/ui/` read
 - `app/site.ts` holds the site's origin and the link preview image; `app/actions/home/structured-data.tsx` is the home page's JSON-LD

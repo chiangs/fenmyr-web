@@ -9,11 +9,11 @@ import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
 import { Tiles } from '../../ui/tile.tsx'
 import { Connections } from './connections.tsx'
-import { betaTiles, localTiles, myraTiles, prototypeTiles, workTiles } from './home-tiles.tsx'
+import { betaTiles, localTiles, myraTiles, prototypeTiles } from './home-tiles.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
 import { RipePath } from './ripe-path.tsx'
-import { TimerCard } from './timer-card.tsx'
+import { WorkFeatures } from './work-features.tsx'
 
 const { prototype, myra, work, local, access, built, beta, install, support } = en.sections
 
@@ -145,8 +145,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="work" tone="butter">
           {work.lead}
         </Lead>
-        <TimerCard copy={work.timer} />
-        <Tiles items={workTiles} narrow />
+        <WorkFeatures copy={work} />
       </>
     ),
   },

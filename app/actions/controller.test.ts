@@ -43,16 +43,30 @@ describe('root controller', () => {
     assert.equal(html.split('Where ideas thrive.').length - 1, 1)
   })
 
-  it('GET / shows every tile of the prototype, Myra and work sections', async () => {
+  it('GET / shows every tile of the prototype and Myra sections', async () => {
     let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
 
-    for (let id of ['prototype', 'myra', 'work'] as const) {
+    for (let id of ['prototype', 'myra'] as const) {
       let start = html.indexOf(`id="${id}"`)
       let section = html.slice(start, html.indexOf('</section>', start))
       let tiles = Object.values(en.sections[id].tiles)
       assert.equal(section.split('data-tile=').length - 1, tiles.length, `${id} renders a different number of tiles`)
       for (let tile of tiles) assert.ok(section.includes(`>${tile.title}</h3>`), `${id} is missing the tile "${tile.title}"`)
     }
+  })
+
+  it('GET / has a large card and a tile for each work feature, and picks one to show large', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let start = html.indexOf('id="work"')
+    let section = html.slice(start, html.indexOf('</section>', start))
+    let features = Object.keys(en.sections.work.features)
+
+    assert.deepEqual([...section.matchAll(/data-work-large="([a-z]+)"/g)].map(([, feature]) => feature), features)
+    assert.deepEqual([...section.matchAll(/data-tile="([a-z]+)"/g)].map(([, feature]) => feature), features)
+    for (let { title } of Object.values(en.sections.work.features)) {
+      assert.equal(section.split(`>${title}</h3>`).length - 1, 2, `"${title}" should be a large card and a tile`)
+    }
+    assert.ok(section.indexOf('dataset.workPick') < section.indexOf('data-work-large'), 'the pick runs before the cards')
   })
 
   it('GET / shows the four steps from budding idea to harvest, in order', async () => {
