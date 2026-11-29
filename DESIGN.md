@@ -104,7 +104,7 @@ Tile drawings are HTML, CSS and inline SVG in `app/ui/tile-art/`, one file per s
 - **Draw the feature's own shape, simplified:** the phone preview, the slider, the commits on a line. A visitor should recognise it in the app.
 - **Line work** is `--card-butter-ink`. Quiet parts are mixes of `--card-white-ink`, at 22% for faint and 45% for soft. The accent marks one thing. Paper is the one exception: it uses `--paper` and `--paper-ink`, so it stays white in dark mode.
 - **Words inside a drawing** come from the copy, like any other text.
-- **A large drawing** is a tile drawing given more room: drawn at tile size, at most `17.5rem` wide, and zoomed by its box's container query, to 1.35 where the box has room and 0.85 on a small phone. The work section's are in `app/ui/tile-art/work-large.tsx`, and the timer's in `timer-card.tsx`.
+- **A large drawing** is a tile drawing given more room: drawn at tile size, at most `18.5rem` wide, and zoomed by its box's container query, to 1.35 where the box has room and 0.85 on a small phone. The work section's are in `app/ui/tile-art/work-large.tsx` and `wires.tsx`. The timer is the exception: its large drawing, in `timer-card.tsx`, is the app's timer chip and Myra's glowing pills at their own size, and isn't zoomed.
 - **Icons** are Phosphor, regular weight, taken from the app's own icon pack into `app/ui/pack-icons.ts`. A section's icon is an SVG in `public/images/`, used as a mask.
 - **A sparkle means AI,** so it appears only where the AI itself is the subject, as on AI only when you ask. For anything else, use a concrete object or Myra herself.
 

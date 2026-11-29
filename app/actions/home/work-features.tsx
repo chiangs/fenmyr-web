@@ -63,24 +63,24 @@ const largeArtStyle = css({
 })
 
 // Shows the picked feature large and hides its tile; without a pick, the timer. The rules sit on the large cards and the
-// list of tiles themselves, last in their mix, since css() puts each mixin in its own layer and the later one wins.
+// tiles themselves, last in their mix, since css() puts each mixin in its own layer and the later one wins.
 let largeRules: Parameters<typeof css>[0] = {
   ':root:not([data-work-pick]) &:not([data-work-large="timer"])': { display: 'none' },
 }
-let tileRules: Parameters<typeof css>[0] = { ':root:not([data-work-pick]) & [data-tile="timer"]': { display: 'none' } }
+let tileRules: Parameters<typeof css>[0] = { ':root:not([data-work-pick]) &[data-tile="timer"]': { display: 'none' } }
 for (let feature of workFeatures) {
   largeRules[`:root[data-work-pick="${feature}"] &:not([data-work-large="${feature}"])`] = { display: 'none' }
-  tileRules[`:root[data-work-pick="${feature}"] & [data-tile="${feature}"]`] = { display: 'none' }
+  tileRules[`:root[data-work-pick="${feature}"] &[data-tile="${feature}"]`] = { display: 'none' }
 }
 const largePick = css(largeRules)
 const tilePick = css(tileRules)
 
-// The drawings other than the timer's are drawn at tile size, at most 17.5rem wide: larger where their box has room,
+// The drawings other than the timer's are drawn at tile size, at most 18.5rem wide: larger where their box has room,
 // and a little smaller where it is narrow, as on a small phone
 const enlarge = css({
   display: 'block',
   '@container (width >= 25rem)': { zoom: 1.35 },
-  '@container (width < 17.5rem)': { zoom: 0.85 },
+  '@container (width < 18.5rem)': { zoom: 0.85 },
 })
 
 export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
@@ -117,9 +117,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
             </div>
           )
         })}
-        <div mix={tilePick}>
-          <Tiles items={workTiles} narrow />
-        </div>
+        <Tiles items={workTiles} narrow itemStyle={tilePick} />
       </div>
     )
   }

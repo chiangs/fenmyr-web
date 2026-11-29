@@ -36,7 +36,8 @@ const artStyle = css({
   '@media (max-width: 34rem)': { height: '5.5rem', '& > *': { scale: '0.8' } },
 })
 
-export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: boolean }>) {
+// `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does
+export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: boolean; itemStyle?: ReturnType<typeof css> }>) {
   return () => (
     <ul
       mix={css({
@@ -49,7 +50,7 @@ export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: bool
       })}
     >
       {handle.props.items.map((item) => (
-        <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={[cardStyle, tileStyle]}>
+        <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
           <div aria-hidden="true" style={{ background: `var(--card-${item.tone})` }} mix={artStyle}>
             {item.art}
           </div>
