@@ -175,21 +175,23 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   work: {
     title: 'Ideas and the work around them',
     lead: 'An idea comes with things to do. Keep both in the same place.',
-    timer: {
-      title: 'Timers with a face',
-      how: (
-        <>
-          Type <code>/timer 25 write the intro</code>, or just ask Myra. The timer counts down by the clock, so it
-          keeps going through sleep, restarts and switching boards.
-        </>
-      ),
-      faces:
-        'Myra warns you two minutes before the end. She looks sleepy through a break and startled near the finish. When time is up she hops, berry confetti bursts out, and her pill glows red after work or green after a break.',
-      time: '23:41',
-      purpose: 'write the intro',
-      presets: ['15 min break', '50 min focus', '5 min breather'],
-    },
-    tiles: {
+    // each feature's tile sentence, and its paragraphs when the page picks it to show large
+    features: {
+      timer: {
+        title: 'Timers with a face',
+        body: (
+          <>
+            <code>/timer 25</code> counts down through sleep and restarts, and Myra hops when time is up.
+          </>
+        ),
+        more: [
+          <>
+            Type <code>/timer 25 write the intro</code>, or just ask Myra. The timer counts down by the clock, so it
+            keeps going through sleep, restarts and switching boards.
+          </>,
+          'Myra warns you two minutes before the end. She looks sleepy through a break and startled near the finish. When time is up she hops, berry confetti bursts out, and her pill glows red after work or green after a break.',
+        ],
+      },
       due: {
         title: 'Due dates that find you',
         body: (
@@ -198,20 +200,49 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
             reminds you, even about notes on other boards.
           </>
         ),
-      },
-      home: { title: 'A home for every project', body: 'Projects, folders and boards each get a home page.' },
-      kanban: { title: 'Kanbans', body: 'Cards move across the columns until they are done, on the same board as the ideas.' },
-      find: {
-        title: 'Focus and find',
-        body: (
+        more: [
           <>
-            <strong>F</strong> focuses on the selected cards, and <strong>Ctrl+F</strong> finds anything a card
-            shows on the board.
-          </>
-        ),
+            Give any note a due date. <code>/due</code> lists what is overdue and coming up on every board, so nothing
+            waits on a board you haven't opened.
+          </>,
+          'Myra reminds you of due dates too, even for notes on other boards.',
+        ],
+      },
+      collections: {
+        title: 'Collections and kanbans',
+        body: "Group cards in a named collection that grows to fit them. Give it columns and it's a kanban.",
+        more: [
+          <>
+            Press <strong>G</strong> for a collection: a named frame in the colour you choose. Drop cards in and they
+            stack in columns, the frame grows to fit, and its header counts them. Or ask Myra to make one.
+          </>,
+          'A kanban is a collection with columns, on the same board as the ideas. Cards move across until they are done, each column counts its cards, and a column can have a limit.',
+        ],
+      },
+      docs: {
+        title: 'Docs beside the board',
+        body: 'Write the brief next to the ideas it came from, then export it as PDF or Word.',
+        more: [
+          'A doc opens beside the board for writing at length, with styles, lists, tables and pictures. It stays a card on the board, next to the ideas it came from.',
+          'Select some words and ask Myra to make them shorter, clearer or friendlier, or tell her what you want. When it is ready, download it as a PDF, or as a Word file you can keep editing.',
+        ],
+      },
+      wires: {
+        title: 'Wires that say why',
+        body: 'Wire notes, docs and pictures together, and label each wire with how they connect.',
+        more: [
+          'Draw a wire from one card to another and give it a label. Point it one way, both ways or neither, and pick its colour and thickness.',
+          'Myra reads the wires and their labels too. She sees how your ideas connect and, when she builds a prototype, which screen leads to which.',
+        ],
       },
     },
-    labels: { overdue: 'Overdue', today: 'Today', friday: 'Friday', focus: 'F', find: 'Ctrl+F' },
+    labels: {
+      timer: { time: '23:41', purpose: 'write the intro', presets: ['15 min break', '50 min focus', '5 min breather'] },
+      due: { when: ['Overdue', 'Today', 'Friday'], notes: ['Send the survey', 'Review the flow', 'Plan the workshop'] },
+      collections: { name: 'Ripe', columns: ['To do', 'Doing', 'Done'] },
+      docs: { title: 'Brief', ask: 'Myra, make this…', rewrites: ['Shorter', 'Clearer', 'Friendlier'], exports: ['PDF', 'Word'] },
+      wires: { idea: 'Idea', brief: 'Brief', becomes: 'becomes', shows: 'shows' },
+    },
   },
   templates: {
     title: 'Fifteen ways to start',

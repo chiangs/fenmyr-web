@@ -19,16 +19,22 @@ export interface TileCopy {
 export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'versions' | 'git'
 export type LocalTile = 'offline' | 'files' | 'ask' | 'export'
 export type BetaTile = 'update' | 'channel' | 'report'
-export type WorkTile = 'due' | 'home' | 'kanban' | 'find'
+export type WorkFeature = 'timer' | 'due' | 'collections' | 'docs' | 'wires'
 export type MyraTile = 'sees' | 'asks' | 'undo' | 'stop' | 'research' | 'settings'
 
-export interface TimerCopy {
-  title: string
-  how: RemixNode
-  faces: string
-  time: string
-  purpose: string
-  presets: string[]
+// A feature of Ideas and the work around them: one sentence when it is a tile, and its paragraphs when the page picks it
+// to show large
+export interface WorkFeatureCopy extends TileCopy {
+  more: readonly [RemixNode, ...RemixNode[]]
+}
+
+// the words inside the work section's drawings
+export interface WorkLabels {
+  timer: { time: string; purpose: string; presets: readonly string[] }
+  due: { when: readonly [string, string, string]; notes: readonly [string, string, string] }
+  collections: { name: string; columns: readonly [string, string, string] }
+  docs: { title: string; ask: string; rewrites: readonly [string, string, string]; exports: readonly [string, string] }
+  wires: { idea: string; brief: string; becomes: string; shows: string }
 }
 
 export interface HomeSectionsCopy {
@@ -40,11 +46,7 @@ export interface HomeSectionsCopy {
   ripe: SectionCopy & RipeCopy
   slash: SectionCopy & SlashCopy
   myra: FeatureCopy & { tiles: Record<MyraTile, TileCopy>; labels: { add: string; undo: string; stop: string } }
-  work: FeatureCopy & {
-    timer: TimerCopy
-    tiles: Record<WorkTile, TileCopy>
-    labels: { overdue: string; today: string; friday: string; focus: string; find: string }
-  }
+  work: FeatureCopy & { features: Record<WorkFeature, WorkFeatureCopy>; labels: WorkLabels }
   templates: SectionCopy & TemplatesCopy & { nav: string }
   connections: SectionCopy & ConnectionsCopy
   local: FeatureCopy & { tiles: Record<LocalTile, TileCopy> }
