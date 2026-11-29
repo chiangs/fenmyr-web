@@ -42,13 +42,16 @@ function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: bo
   )
 }
 
+// The dash is set only while the wire draws, as the paper drawing's pen does: one on and two off, so the wire's end
+// falls inside the gap and no dot shows at its tip, then none on the last frame, so the still wire is a plain line.
+const wireStart = { strokeDasharray: '1 2', strokeDashoffset: '1' }
 const drawing = css({
-  strokeDasharray: '1',
   '@keyframes tile-wire-draw': {
-    '0%': { strokeDashoffset: '1' },
-    '100%': { strokeDashoffset: '0' },
+    '0%': wireStart,
+    '99%': { strokeDasharray: '1 2', strokeDashoffset: '0' },
+    '100%': { strokeDasharray: 'none', strokeDashoffset: '0' },
   },
-  ...playOnSeen({ strokeDashoffset: '1' }, 'tile-wire-draw 1.2s ease-in-out 0.2s both'),
+  ...playOnSeen(wireStart, 'tile-wire-draw 1.2s ease-in-out 0.2s both'),
 })
 
 const arriving = css({

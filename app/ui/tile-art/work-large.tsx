@@ -288,19 +288,19 @@ export function DocsArt(handle: Handle<{ labels: WorkLabels['docs'] }>) {
   }
 }
 
-// the words selected on the docs tile's page: when the tile plays, the selection sweeps across them from the left
+// The words selected on the docs tile's page: when the tile plays, the selection sweeps across them from the left. It
+// is uncovered by a clip with round corners rather than scaled, so its ends stay round as it grows.
 const selecting = css({
   display: 'block',
   width: '65%',
   height: '6px',
   borderRadius: '3px',
   background: 'color-mix(in oklab, var(--pink-deep) 45%, transparent)',
-  transformOrigin: 'left center',
   '@keyframes tile-docs-select': {
-    '0%': { transform: 'scaleX(0)' },
-    '100%': { transform: 'none' },
+    '0%': { clipPath: 'inset(0 100% 0 0 round 3px)' },
+    '100%': { clipPath: 'inset(0 0 0 0 round 3px)' },
   },
-  ...playOnSeen({ transform: 'scaleX(0)' }, 'tile-docs-select 1.2s ease-in-out 0.4s both'),
+  ...playOnSeen({ clipPath: 'inset(0 100% 0 0 round 3px)' }, 'tile-docs-select 1.2s ease-in-out 0.4s both'),
 })
 
 // the docs tile: a page with a title and some words selected
