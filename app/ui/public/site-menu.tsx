@@ -24,7 +24,7 @@ const menuStyle = css({
   display: 'none',
   '&:popover-open': { display: 'block' },
   position: 'fixed',
-  inset: 'calc(var(--header-h) + 0.5rem) clamp(0.5rem, 3vw, 2rem) auto',
+  inset: 'auto clamp(0.5rem, 3vw, 2rem) calc(var(--header-h) + 0.5rem)',
   width: 'auto',
   maxWidth: 'none',
   height: 'auto',
@@ -60,7 +60,7 @@ const menuStyle = css({
   '@media (prefers-reduced-motion: no-preference)': {
     '&:popover-open': {
       transition: 'opacity 180ms ease-out, translate 180ms ease-out',
-      '@starting-style': { opacity: 0, translate: '0 -0.5rem' },
+      '@starting-style': { opacity: 0, translate: '0 0.5rem' },
     },
   },
 })

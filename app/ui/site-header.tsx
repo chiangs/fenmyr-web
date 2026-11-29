@@ -34,6 +34,15 @@ export function SiteHeader() {
           paddingTop: 'var(--island-gap)',
           paddingInline: 'clamp(0.5rem, 3vw, 2rem)',
           pointerEvents: 'none',
+          // on a phone the island floats at the bottom, where a thumb reaches it
+          '@media (max-width: 52rem)': {
+            position: 'fixed',
+            insetInline: 0,
+            top: 'auto',
+            bottom: 0,
+            paddingTop: 0,
+            paddingBottom: 'var(--island-gap)',
+          },
         })}
       >
         <div

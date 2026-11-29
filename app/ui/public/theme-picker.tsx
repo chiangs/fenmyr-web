@@ -32,6 +32,7 @@ const panelStyle = css({
   right: 'max(clamp(0.5rem, 3vw, 2rem), (100% - 72rem) / 2)',
   width: 'min(17rem, calc(100% - 2rem))',
   maxHeight: 'calc(100dvh - var(--header-h) - 1rem)',
+  '@media (max-width: 52rem)': { top: 'auto', bottom: 'calc(var(--header-h) + 0.5rem)' },
   overflow: 'auto',
   margin: 0,
   padding: '0.75rem',
@@ -72,6 +73,10 @@ const panelStyle = css({
       transition: 'opacity 160ms ease-out, translate 160ms ease-out',
       '@starting-style': { opacity: 0, translate: '0 -0.375rem' },
     },
+  },
+  // above the island at the bottom, it rises instead of dropping
+  '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': {
+    '&:popover-open': { '@starting-style': { translate: '0 0.375rem' } },
   },
 })
 

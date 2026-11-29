@@ -92,6 +92,16 @@
       --island-gap: 0.5rem;
       --header-h: calc(var(--island-gap) + 3.5rem);
     }
+
+    /* the island floats at the bottom here, so the page keeps room for it below the footer */
+    html {
+      scroll-padding-top: 1rem;
+      scroll-padding-bottom: calc(var(--header-h) + 1rem);
+    }
+
+    body {
+      padding-bottom: var(--header-h);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
