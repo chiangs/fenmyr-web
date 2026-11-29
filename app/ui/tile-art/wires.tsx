@@ -2,7 +2,7 @@ import type { Handle } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { WorkLabels } from '../../content/content.ts'
-import { line, soft, surface } from './base.ts'
+import { line, playOnSeen, soft, surface } from './base.ts'
 import { bar, docPage, text } from './work-large.tsx'
 
 // The drawings of wires in Ideas and the work around them: the large one, and the tile's
@@ -23,7 +23,9 @@ type Head = readonly [x: number, y: number, dx: number, dy: number]
 
 // a wire, as the app draws one: a curve in the line colour, with an arrowhead where it points. A wire someone has
 // formatted is thicker and in the accent, to show a wire can have its own colour and thickness
-function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean }>) {
+// With `draws`, as on the tile, the wire draws itself from its start when the tile plays, and its arrowheads arrive
+// as it ends. pathLength="1" lets the dash run the wire's length whatever its shape.
+function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean; draws?: boolean }>) {
   return () => (
     <g
       fill="none"
@@ -32,13 +34,43 @@ function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: bo
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={handle.props.d} />
+      <path d={handle.props.d} pathLength={1} mix={handle.props.draws ? drawing : undefined} />
       {handle.props.heads.map((at) => (
-        <path key={at.join()} d={head(at)} />
+        <path key={at.join()} d={head(at)} mix={handle.props.draws ? arriving : undefined} />
       ))}
     </g>
   )
 }
+
+// The dash is set only while the wire draws, as the paper drawing's pen does: one on and two off, so the wire's end
+// falls inside the gap and no dot shows at its tip, then none on the last frame, so the still wire is a plain line.
+const wireStart = { strokeDasharray: '1 2', strokeDashoffset: '1' }
+const drawing = css({
+  '@keyframes tile-wire-draw': {
+    '0%': wireStart,
+    '99%': { strokeDasharray: '1 2', strokeDashoffset: '0' },
+    '100%': { strokeDasharray: 'none', strokeDashoffset: '0' },
+  },
+  ...playOnSeen(wireStart, 'tile-wire-draw 1.2s ease-in-out 0.2s both'),
+})
+
+const arriving = css({
+  '@keyframes tile-wire-arrive': {
+    '0%': { opacity: 0 },
+    '100%': { opacity: 1 },
+  },
+  ...playOnSeen({ opacity: 0 }, 'tile-wire-arrive 0.3s ease-out 1.3s both'),
+})
+
+// the tile's label pops in once its wire is drawn
+const labelArrives = css({
+  '@keyframes tile-wire-label': {
+    '0%': { opacity: 0, scale: '0.6' },
+    '70%': { opacity: 1, scale: '1.08' },
+    '100%': { opacity: 1, scale: '1' },
+  },
+  ...playOnSeen({ opacity: 0, scale: '0.6' }, 'tile-wire-label 0.5s ease-out 1.4s both'),
+})
 
 const wireLabel = css({
   ...surface,
@@ -142,7 +174,7 @@ export function WireTile(handle: Handle<{ label: string }>) {
         aria-hidden="true"
         mix={css({ position: 'absolute', inset: 0 })}
       >
-        <Wire d="M58 40 C86 20 108 20 134 36" heads={[[134, 36, 26, 16]]} />
+        <Wire d="M58 40 C86 20 108 20 134 36" heads={[[134, 36, 26, 16]]} draws />
       </svg>
       <span
         style={{ left: 0, top: '1.25rem', background: 'var(--card-butter)' }}
@@ -169,7 +201,7 @@ export function WireTile(handle: Handle<{ label: string }>) {
         {bar('90%')}
         {bar('75%')}
       </span>
-      <span style={{ left: '6rem', top: '0.75rem' }} mix={wireLabel}>
+      <span style={{ left: '6rem', top: '0.75rem' }} mix={[wireLabel, labelArrives]}>
         {handle.props.label}
       </span>
     </span>

@@ -2,7 +2,7 @@ import type { Handle } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { WorkLabels } from '../../content/content.ts'
-import { faint, soft, surface } from './base.ts'
+import { faint, playOnSeen, soft, surface } from './base.ts'
 
 // The large drawings of Ideas and the work around them, one of which the page picks to show beside its paragraphs, and
 // the docs tile. The timer's large drawing is in timer-card.tsx, and the wires' drawings in wires.tsx.
@@ -288,13 +288,28 @@ export function DocsArt(handle: Handle<{ labels: WorkLabels['docs'] }>) {
   }
 }
 
+// The words selected on the docs tile's page: when the tile plays, the selection sweeps across them from the left. It
+// is uncovered by a clip with round corners rather than scaled, so its ends stay round as it grows.
+const selecting = css({
+  display: 'block',
+  width: '65%',
+  height: '6px',
+  borderRadius: '3px',
+  background: 'color-mix(in oklab, var(--pink-deep) 45%, transparent)',
+  '@keyframes tile-docs-select': {
+    '0%': { clipPath: 'inset(0 100% 0 0 round 3px)' },
+    '100%': { clipPath: 'inset(0 0 0 0 round 3px)' },
+  },
+  ...playOnSeen({ clipPath: 'inset(0 100% 0 0 round 3px)' }, 'tile-docs-select 1.2s ease-in-out 0.4s both'),
+})
+
 // the docs tile: a page with a title and some words selected
 export function DocTile() {
   return () => (
     <span mix={[docPage, css({ width: '8.5rem', padding: '0.75rem 0.875rem', gap: '0.4375rem' })]}>
       {bar('45%', soft)}
       {bar('90%')}
-      {bar('65%', 'color-mix(in oklab, var(--pink-deep) 45%, transparent)')}
+      <span mix={selecting} />
       {bar('80%')}
     </span>
   )

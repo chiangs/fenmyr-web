@@ -2,6 +2,7 @@ import type { Handle } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { WorkLabels } from '../../content/content.ts'
+import { playOnSeen } from '../../ui/tile-art/base.ts'
 
 // Phosphor's timer and close icons, as the app's own icon pack draws them
 const timerIcon = 'M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z'
@@ -16,6 +17,24 @@ function Icon(handle: Handle<{ d: string; size: number }>) {
 }
 
 const shadow = '0 6px 18px rgba(var(--sh), calc(.16 * var(--sh-k)))'
+
+// The bar for the time left, 62% of the chip. In a tile it runs down from 90% when the tile plays, as the time does; it
+// scales from its left end, so nothing reflows.
+const timeLeft = css({
+  position: 'absolute',
+  left: 0,
+  bottom: 0,
+  width: '100%',
+  height: '3px',
+  background: 'var(--pink-deep)',
+  transform: 'scaleX(0.62)',
+  transformOrigin: 'left center',
+  '@keyframes tile-timer-left': {
+    '0%': { transform: 'scaleX(0.9)' },
+    '100%': { transform: 'scaleX(0.62)' },
+  },
+  ...playOnSeen({ transform: 'scaleX(0.9)' }, 'tile-timer-left 2.2s ease-in-out both'),
+})
 
 // the app's timer chip: the time, what it's for, a close button and a bar for the time left
 export function TimerChip(handle: Handle<{ time: string; purpose: string }>) {
@@ -40,21 +59,13 @@ export function TimerChip(handle: Handle<{ time: string; purpose: string }>) {
         '& svg': { flex: 'none' },
         '& b': { color: 'var(--card-white-ink)', fontVariantNumeric: 'tabular-nums' },
         '& span': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          left: 0,
-          bottom: 0,
-          width: '62%',
-          height: '3px',
-          background: 'var(--pink-deep)',
-        },
       })}
     >
       <Icon d={timerIcon} size={17} />
       <b>{handle.props.time}</b>
       <span>{handle.props.purpose}</span>
       <Icon d={closeIcon} size={14} />
+      <i mix={timeLeft} />
     </span>
   )
 }
