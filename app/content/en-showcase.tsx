@@ -232,7 +232,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
         body: 'Wire notes, docs and pictures together, and label each wire with how they connect.',
         more: [
           'Draw a wire from one card to another and give it a label. Point it one way, both ways or neither, and pick its colour and thickness.',
-          'Myra reads the wires and their labels too. She sees how your ideas connect and, when she builds a prototype, which screen leads to which.',
+          'Myra reads the wires and their labels too. She sees how your ideas connect and, when she builds a prototype, which screen leads to which. A dashed wire is an optional path.',
         ],
       },
     },

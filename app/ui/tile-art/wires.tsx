@@ -25,7 +25,10 @@ type Head = readonly [x: number, y: number, dx: number, dy: number]
 // formatted is thicker and in the accent, to show a wire can have its own colour and thickness
 // With `draws`, as on the tile, the wire draws itself from its start when the tile plays, and its arrowheads arrive
 // as it ends. pathLength="1" lets the dash run the wire's length whatever its shape.
-function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean; draws?: boolean }>) {
+// `dashed` draws the wire as an optional path, spaced as the app's dashed wires are: about 5 units on and 8 off on this
+// 45-unit wire, so a gap still shows past the round ends. The dash is in the path's own length, which pathLength sets
+// to 1. It isn't for a wire that `draws`, whose dash, set while it draws, would replace it.
+function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: boolean; dashed?: boolean; draws?: boolean }>) {
   return () => (
     <g
       fill="none"
@@ -34,7 +37,12 @@ function Wire(handle: Handle<{ d: string; heads: readonly Head[]; formatted?: bo
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={handle.props.d} pathLength={1} mix={handle.props.draws ? drawing : undefined} />
+      <path
+        d={handle.props.d}
+        pathLength={1}
+        strokeDasharray={handle.props.dashed ? '0.11 0.18' : undefined}
+        mix={handle.props.draws ? drawing : undefined}
+      />
       {handle.props.heads.map((at) => (
         <path key={at.join()} d={head(at)} mix={handle.props.draws ? arriving : undefined} />
       ))}
@@ -86,7 +94,8 @@ const wireLabel = css({
 const placed = css({ position: 'absolute' })
 
 // a note that becomes a doc, and the doc wired both ways to the picture it shows, each wire with its label, the second
-// formatted. The stage is 15rem by 10rem, and the wires are drawn in its own units, 16 to the rem
+// formatted; and a dashed wire from the note to the picture, an optional path. The stage is 15rem by 10rem, and the
+// wires are drawn in its own units, 16 to the rem
 export function WiresArt(handle: Handle<{ labels: WorkLabels['wires'] }>) {
   return () => {
     let { idea, brief, becomes, shows } = handle.props.labels
@@ -101,6 +110,7 @@ export function WiresArt(handle: Handle<{ labels: WorkLabels['wires'] }>) {
           mix={css({ position: 'absolute', inset: 0 })}
         >
           <Wire d="M76 28 C112 14 132 14 154 24" heads={[[154, 24, 22, 10]]} />
+          <Wire dashed d="M30 66 C30 84 40 94 56 97" heads={[[56, 97, 16, 3]]} />
           <Wire
             formatted
             d="M190 74 C192 104 168 122 128 124"
