@@ -26,170 +26,174 @@ export function SiteHeader() {
     }))
 
     return (
-      <header
-        mix={css({
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
-          minHeight: 'var(--header-h)',
-          paddingTop: 'var(--island-gap)',
-          paddingInline: 'clamp(0.5rem, 3vw, 2rem)',
-          pointerEvents: 'none',
-          // on a phone the island floats at the bottom, where a thumb reaches it
-          '@media (max-width: 52rem)': {
+      <>
+        {/* Holds the fixed header's place at the top. The header is fixed, not sticky, because Firefox on Android moves
+            fixed elements with its address bar as it hides and shows, and leaves a sticky one partly under it */}
+        <div aria-hidden="true" mix={css({ height: 'var(--header-h)', '@media (max-width: 52rem)': { display: 'none' } })} />
+        <header
+          mix={css({
             position: 'fixed',
             insetInline: 0,
-            top: 'auto',
-            bottom: 0,
-            paddingTop: 0,
-            paddingBottom: 'var(--island-gap)',
-          },
-        })}
-      >
-        <GlassRipple />
-        <div
-          mix={[
-            css({
-              display: 'grid',
-              gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-              gridTemplateAreas: '"brand nav cta"',
-              alignItems: 'center',
-              gap: '0.75rem 1.5rem',
-              maxWidth: '72rem',
-              minHeight: 'calc(var(--header-h) - var(--island-gap))',
-              marginInline: 'auto',
-              padding: '0.375rem 0.625rem 0.375rem 1.25rem',
-              borderRadius: '24px',
-              cornerShape: 'squircle',
-              boxShadow:
-                'var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
-              pointerEvents: 'auto',
-              '@media (max-width: 52rem)': {
-                gridTemplateColumns: '1fr auto auto',
-                gridTemplateAreas: '"brand cta menu"',
-                gap: '0.5rem',
-                paddingInline: '0.875rem 0.375rem',
-              },
-              '@media (52rem < width <= 64rem)': { columnGap: '0.75rem' },
-              '@media (width < 25rem)': {
-                gap: '0.375rem',
-                paddingLeft: '0.625rem',
-              },
-            }),
-            cardScheme,
-            glassStyle,
-            solidGlassStyle,
-          ]}
+            top: 0,
+            zIndex: 10,
+            minHeight: 'var(--header-h)',
+            paddingTop: 'var(--island-gap)',
+            paddingInline: 'clamp(0.5rem, 3vw, 2rem)',
+            pointerEvents: 'none',
+            // on a phone the island floats at the bottom, where a thumb reaches it
+            '@media (max-width: 52rem)': {
+              top: 'auto',
+              bottom: 0,
+              paddingTop: 0,
+              paddingBottom: 'var(--island-gap)',
+            },
+          })}
         >
-          <a
-            href={home}
-            mix={css({
-              gridArea: 'brand',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              color: 'var(--card-white-ink)',
-              fontSize: '1.375rem',
-              fontWeight: 800,
-              letterSpacing: '-0.03em',
-              textDecoration: 'none',
-              '@media (width < 25rem)': {
-                gap: '0.375rem',
-                fontSize: '1.125rem',
-              },
-            })}
-          >
-            <Mark
-              ground="card"
-              size={css({
-                width: '2rem',
-                height: '2rem',
+          <GlassRipple />
+          <div
+            mix={[
+              css({
+                display: 'grid',
+                gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+                gridTemplateAreas: '"brand nav cta"',
+                alignItems: 'center',
+                gap: '0.75rem 1.5rem',
+                maxWidth: '72rem',
+                minHeight: 'calc(var(--header-h) - var(--island-gap))',
+                marginInline: 'auto',
+                padding: '0.375rem 0.625rem 0.375rem 1.25rem',
+                borderRadius: '24px',
+                cornerShape: 'squircle',
+                boxShadow:
+                  'var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
+                pointerEvents: 'auto',
+                '@media (max-width: 52rem)': {
+                  gridTemplateColumns: '1fr auto auto',
+                  gridTemplateAreas: '"brand cta menu"',
+                  gap: '0.5rem',
+                  paddingInline: '0.875rem 0.375rem',
+                },
+                '@media (52rem < width <= 64rem)': { columnGap: '0.75rem' },
                 '@media (width < 25rem)': {
-                  width: '1.75rem',
-                  height: '1.75rem',
+                  gap: '0.375rem',
+                  paddingLeft: '0.625rem',
                 },
-              })}
-            />
-            <span
+              }),
+              cardScheme,
+              glassStyle,
+              solidGlassStyle,
+            ]}
+          >
+            <a
+              href={home}
               mix={css({
-                '@media (width < 22.5rem)': {
-                  position: 'absolute',
-                  width: '1px',
-                  height: '1px',
-                  overflow: 'hidden',
-                  clipPath: 'inset(50%)',
-                  whiteSpace: 'nowrap',
+                gridArea: 'brand',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                color: 'var(--card-white-ink)',
+                fontSize: '1.375rem',
+                fontWeight: 800,
+                letterSpacing: '-0.03em',
+                textDecoration: 'none',
+                '@media (width < 25rem)': {
+                  gap: '0.375rem',
+                  fontSize: '1.125rem',
                 },
               })}
             >
-              {en.header.brand}
-            </span>
-          </a>
-          <nav
-            aria-label={en.header.navLabel}
-            mix={css({
-              gridArea: 'nav',
-              '@media (max-width: 52rem)': { display: 'none' },
-            })}
-          >
-            <ul
-              mix={css({
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '0.25rem',
-                margin: 0,
-                padding: 0,
-                listStyle: 'none',
-                '@media (width <= 64rem)': { gap: 0 },
-                '& a': {
-                  display: 'block',
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: 'var(--pill-r)',
-                  cornerShape: 'squircle',
-                  color: 'var(--card-white-ink)',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                  '@media (width <= 64rem)': { paddingInline: '0.5rem' },
-                },
-                '@media (hover: hover)': {
-                  '& a:hover': {
-                    background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
-                    color: 'var(--card-white-ink)',
+              <Mark
+                ground="card"
+                size={css({
+                  width: '2rem',
+                  height: '2rem',
+                  '@media (width < 25rem)': {
+                    width: '1.75rem',
+                    height: '1.75rem',
                   },
-                },
+                })}
+              />
+              <span
+                mix={css({
+                  '@media (width < 22.5rem)': {
+                    position: 'absolute',
+                    width: '1px',
+                    height: '1px',
+                    overflow: 'hidden',
+                    clipPath: 'inset(50%)',
+                    whiteSpace: 'nowrap',
+                  },
+                })}
+              >
+                {en.header.brand}
+              </span>
+            </a>
+            <nav
+              aria-label={en.header.navLabel}
+              mix={css({
+                gridArea: 'nav',
+                '@media (max-width: 52rem)': { display: 'none' },
               })}
             >
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div
-            mix={css({
-              gridArea: 'cta',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              '@media (width < 25rem)': { gap: '0.375rem' },
-            })}
-          >
-            <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>
-            <ThemePicker label={theme.label} system={theme.system} groups={groups} storageKey={themeStorageKey} />
+              <ul
+                mix={css({
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  gap: '0.25rem',
+                  margin: 0,
+                  padding: 0,
+                  listStyle: 'none',
+                  '@media (width <= 64rem)': { gap: 0 },
+                  '& a': {
+                    display: 'block',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: 'var(--pill-r)',
+                    cornerShape: 'squircle',
+                    color: 'var(--card-white-ink)',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap',
+                    '@media (width <= 64rem)': { paddingInline: '0.5rem' },
+                  },
+                  '@media (hover: hover)': {
+                    '& a:hover': {
+                      background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
+                      color: 'var(--card-white-ink)',
+                    },
+                  },
+                })}
+              >
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div
+              mix={css({
+                gridArea: 'cta',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                '@media (width < 25rem)': { gap: '0.375rem' },
+              })}
+            >
+              <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>
+              <ThemePicker label={theme.label} system={theme.system} groups={groups} storageKey={themeStorageKey} />
+            </div>
+            <div
+              mix={css({
+                gridArea: 'menu',
+                '@media (width > 52rem)': { display: 'none' },
+              })}
+            >
+              <SiteMenu label={en.header.menu} navLabel={en.header.navLabel} links={links} />
+            </div>
           </div>
-          <div
-            mix={css({
-              gridArea: 'menu',
-              '@media (width > 52rem)': { display: 'none' },
-            })}
-          >
-            <SiteMenu label={en.header.menu} navLabel={en.header.navLabel} links={links} />
-          </div>
-        </div>
-      </header>
+        </header>
+      </>
     )
   }
 }
