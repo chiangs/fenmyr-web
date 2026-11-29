@@ -147,7 +147,7 @@ export function SiteHeader() {
                   padding: '0.5rem 0.75rem',
                   borderRadius: 'var(--pill-r)',
                   cornerShape: 'squircle',
-                  color: 'var(--card-white-soft)',
+                  color: 'var(--card-white-ink)',
                   fontWeight: 600,
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',

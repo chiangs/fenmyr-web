@@ -53,18 +53,21 @@ export const glassStyle = css({
     ...layer,
     background: `${sheen(24, 9, 5)}, color-mix(in oklab, var(--card-white) 62%, transparent)`,
     backdropFilter: `url(#${rippleId}) blur(6px)`,
+    // the high-contrast themes' outline, drawn over the glass, which would otherwise cover the island's own
+    boxShadow: 'var(--card-edge, 0 0 0 0 transparent)',
   },
   ...darkRules,
 })
 
 // The near-solid island the site had before the glass, where see-through would cost contrast: when the system asks for
-// less transparency or more contrast, and in the high-contrast themes, which promise AAA. Mix it in after glassStyle.
+// less transparency or more contrast, or forces its own colours, and in the high-contrast themes, which promise AAA. Mix it
+// in after glassStyle.
 const solid = {
   '&::before': backdrop('blur(14px)'),
   '&::after': { background: 'color-mix(in oklab, var(--card-white) 88%, transparent)', backdropFilter: 'none' },
 }
 let solidRules: Parameters<typeof css>[0] = {
-  '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)': solid,
+  '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)': solid,
 }
 for (let theme of themes) if (theme.contrast === 'high') solidRules[`:root[data-theme="${theme.id}"] &`] = solid
 export const solidGlassStyle = css(solidRules)
