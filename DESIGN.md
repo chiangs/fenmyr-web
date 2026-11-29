@@ -162,11 +162,12 @@ The app's Words rules apply: British English, one thought per sentence, no long 
 
 - **Lead with what the visitor gets, then the proof.** "Your work survives a crash", then how. Not the technique first.
 - **Claim only what the app does.** Check each claim in the app's code before it goes on the page, and name the file in the pull request. "See that version run again" is not "restore that version".
+- **No counts or thresholds the app can change.** Say what a number means, not the number: "before a large change", not "more than ten cards"; "Start from a template", not "Fifteen ways to start". A number stays when the visitor needs it exactly, such as the Node.js version to install, and inside a drawing, which is a picture of the app, such as the timer's presets.
 - **Section titles name the benefit,** in sentence case: "Works with what you already use", "Built to last".
 - **One exception to the two voices:** a note signed by the maker speaks as "I".
 - **Commands and URLs are not copy.** They stay in components. Everything else is in `app/content/`.
 
-Check: `app/actions/copy.test.ts` checks British spelling, long dashes, brackets, ✦ and the tagline. Voice and accuracy: nothing checks them; review does.
+Check: `app/actions/copy.test.ts` checks British spelling, long dashes, brackets, ✦ and the tagline. Voice, accuracy and counts: nothing checks them; review does.
 
 ## Accessibility
 

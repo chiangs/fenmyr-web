@@ -138,7 +138,7 @@ export const TemplateGallery = clientEntry(
         // a container, so the grid's own width, not the window's, decides when it is one column
         <div mix={css({ display: 'grid', gap: '1.25rem', containerType: 'inline-size' })}>
           {/* the chips render on the server too, so they take their space before the island starts; without
-              JavaScript, which the head script marks with data-js, they stay hidden and all fifteen show */}
+              JavaScript, which the head script marks with data-js, they stay hidden and all of them show */}
           <div
             role="group"
             aria-label={copy.filter}
