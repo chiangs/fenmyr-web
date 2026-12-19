@@ -12,7 +12,10 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
         title: 'Start on paper',
         body: 'Photograph a paper sketch and drop it in, or draw on the board. Myra builds from what she sees, wireframes too.',
       },
-      run: { title: 'See it run', body: 'The preview sits beside the board at any device width.' },
+      run: {
+        title: 'See it run',
+        body: 'The preview sits beside the board at any device width. Capture it as you go, and every build can be undone.',
+      },
       live: {
         title: 'Change it live',
         body: (
@@ -31,15 +34,21 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
           </>
         ),
       },
-      versions: {
-        title: 'Compare versions',
-        body: 'Capture the preview as you go, and the pictures line up side by side on the board. Click one to see that version run again. Every build can be undone.',
+      vibe: {
+        title: 'Set the mood with /vibe',
+        body: (
+          <>
+            Gather pictures, colours, fonts and songs on a board. Myra names the mood and builds a prototype that
+            carries it, and <strong>Keep the look</strong> saves it for later builds.
+          </>
+        ),
       },
       git: {
         title: 'Git, explained',
         body: 'The code lives in your own git repository. Myra explains each git step in plain words, and waits for your yes before she commits, pushes or pulls.',
       },
     },
+    labels: { vibe: '/vibe', type: 'Aa' },
   },
   ripe: {
     title: 'From budding idea to harvest',

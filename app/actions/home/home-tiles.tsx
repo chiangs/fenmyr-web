@@ -6,7 +6,7 @@ import type { Tone } from '../../ui/tile.tsx'
 import { AddKey, KeyCap, StopKey, UndoKey } from '../../ui/tile-art/key-cap.tsx'
 import { DashedPlan, ResearchDoc, Switches } from '../../ui/tile-art/myra.tsx'
 import { Phone } from '../../ui/tile-art/phone.tsx'
-import { Captures, CodeLines, Commits, PaperSketch, Slider } from '../../ui/tile-art/prototype.tsx'
+import { CodeLines, Commits, PaperSketch, Slider, Vibe } from '../../ui/tile-art/prototype.tsx'
 import { DocTile } from '../../ui/tile-art/work-large.tsx'
 import { WireTile } from '../../ui/tile-art/wires.tsx'
 import { Columns, DueList, Icon } from '../../ui/tile-art/work.tsx'
@@ -33,7 +33,7 @@ export const prototypeTiles = tilesOf<PrototypeTile>(prototype.tiles, [
   ['run', 'sky', <Phone />],
   ['live', 'butter', <Slider />],
   ['code', 'peach', <CodeLines />],
-  ['versions', 'mint', <Captures />],
+  ['vibe', 'mint', <Vibe command={prototype.labels.vibe} type={prototype.labels.type} />],
   ['git', 'pink', <Commits />],
 ])
 

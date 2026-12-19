@@ -1,6 +1,7 @@
 import { css } from 'remix/component'
+import type { Handle } from 'remix/component'
 
-import { faint, line, playOnSeen, soft, surface } from './base.ts'
+import { faint, line, playOnSeen, surface } from './base.ts'
 
 // From idea to prototype's drawings; its phone is in phone.tsx, since From budding idea to harvest borrows it
 
@@ -278,90 +279,67 @@ export function Commits() {
   )
 }
 
-// three captures of a prototype in a row, as they line up on the board, each tied to its commit by the tag under
-// it; the newest is outlined, the one the preview shows until another is clicked. When the tile is seen, the captures
-// come in from left to right, then the newest's outline turns accent and its tag lands
-const captures = [
-  { x: 1, rows: [18, 24] },
-  { x: 53, rows: [26, 16] },
-  { x: 105, rows: [30, 22] },
-]
+// a mood board's pieces as /vibe reads them: four colour swatches, a font as Aa and the command itself. When the tile is
+// seen, the swatches pop in one by one, then the font lands beside them
+const swatches = ['lilac', 'butter', 'pink', 'sky'] as const
+const swatchStart = { opacity: 0, transform: 'scale(0.3)' }
+const fontStart = { opacity: 0, transform: 'translateY(6px)' }
 
-const captureStart = { opacity: 0, transform: 'translateY(8px)' }
-const tagStart = { opacity: 0, transform: 'translateY(-8px) scale(0.6)' }
-// the newest capture's accent outline is a second rect over the plain one, faded in, so only opacity moves
-const outlineStart = { opacity: 0 }
-
-const captureMotion = css({
-  '@keyframes tile-captures-appear': {
-    '0%': captureStart,
-    '90%, 100%': { opacity: 1, transform: 'none' },
+const vibeMotion = css({
+  '@keyframes tile-vibe-swatch': {
+    '0%': swatchStart,
+    '60%': { opacity: 1, transform: 'scale(1.15)' },
+    '100%': { opacity: 1, transform: 'none' },
   },
-  '@keyframes tile-captures-outline': {
-    '0%': outlineStart,
-    '100%': { opacity: 1 },
-  },
-  '@keyframes tile-captures-tag': {
-    '0%': tagStart,
-    '55%': { opacity: 1, transform: 'translateY(1px) scale(1.1)' },
-    '90%, 100%': { opacity: 1, transform: 'none' },
+  '@keyframes tile-vibe-font': {
+    '0%': fontStart,
+    '100%': { opacity: 1, transform: 'none' },
   },
 })
 
-export function Captures() {
+export function Vibe(handle: Handle<{ command: string; type: string }>) {
   return () => (
-    <svg viewBox="0 0 150 46" width="150" height="46" mix={[captureMotion, css({ overflow: 'visible' })]}>
-      {captures.map(({ x, rows }, index) => {
-        let shown = index === captures.length - 1
-        return (
-          <g key={x} mix={css(playOnSeen(captureStart, `tile-captures-appear 0.6s ease-out ${index * 0.35}s both`))}>
-            <rect
-              x={x}
-              y="1"
-              width="44"
-              height="32"
-              rx="5"
-              fill="var(--card-white)"
-              stroke={line}
-              strokeWidth={2}
-            />
-            {shown ? (
-              <rect
-                x={x}
-                y="1"
-                width="44"
-                height="32"
-                rx="5"
-                fill="none"
-                stroke="var(--pink-deep)"
-                strokeWidth={3}
-                mix={css(playOnSeen(outlineStart, 'tile-captures-outline 0.5s ease-in-out 1.4s both'))}
-              />
-            ) : null}
-            <path d={`M${x} 9 H${x + 44}`} stroke={line} strokeWidth={1.5} opacity="0.5" />
-            {rows.map((width, row) => (
-              <rect key={row} x={x + 6} y={14 + row * 9} width={width} height="5" rx="2.5" fill={faint} />
-            ))}
-            <rect
-              x={x + 8}
-              y="39"
-              width="28"
-              height="5"
-              rx="2.5"
-              fill={shown ? 'var(--pink-deep)' : soft}
-              mix={
-                shown
-                  ? css({
-                      transformBox: 'fill-box',
-                      transformOrigin: 'center',
-                      ...playOnSeen(tagStart, 'tile-captures-tag 0.6s ease-out 1.7s both'),
-                    })
-                  : []
-              }
-            />
-          </g>
-        )
-      })}
-    </svg>
+    <span mix={[vibeMotion, css({ display: 'flex', alignItems: 'center', gap: '0.875rem' })]}>
+      <span mix={css({ display: 'grid', gridTemplateColumns: 'repeat(2, 1.625rem)', gap: '0.375rem' })}>
+        {swatches.map((tone, index) => (
+          <i
+            key={tone}
+            style={{ background: `var(--card-${tone})` }}
+            mix={css({
+              display: 'block',
+              height: '1.625rem',
+              border: '2px solid var(--card-white)',
+              borderRadius: '7px',
+              boxShadow: '0 2px 6px rgba(var(--sh), calc(.16 * var(--sh-k)))',
+              ...playOnSeen(swatchStart, `tile-vibe-swatch 0.45s ease-out ${0.1 + index * 0.3}s both`),
+            })}
+          />
+        ))}
+      </span>
+      <span
+        mix={css({
+          fontSize: '2rem',
+          fontWeight: 800,
+          lineHeight: 1,
+          letterSpacing: '-0.03em',
+          ...playOnSeen(fontStart, 'tile-vibe-font 0.5s ease-out 1.35s both'),
+        })}
+      >
+        {handle.props.type}
+      </span>
+      <span
+        mix={css({
+          ...surface,
+          padding: '0.375rem 0.75rem',
+          borderRadius: '999px',
+          color: 'var(--card-white-link)',
+          fontFamily: 'ui-monospace, monospace',
+          fontSize: '0.8125rem',
+          fontWeight: 700,
+        })}
+      >
+        {handle.props.command}
+      </span>
+    </span>
   )
 }

@@ -15,7 +15,7 @@ export interface TileCopy {
   body: RemixNode
 }
 
-export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'versions' | 'git'
+export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'vibe' | 'git'
 export type LocalTile = 'offline' | 'files' | 'ask' | 'export'
 export type BetaTile = 'update' | 'channel' | 'report'
 export type WorkFeature = 'timer' | 'due' | 'collections' | 'docs' | 'wires'
@@ -40,6 +40,8 @@ export interface HomeSectionsCopy {
   prototype: FeatureCopy & {
     screenshotAlt: string
     tiles: Record<PrototypeTile, TileCopy>
+    // the words inside the /vibe tile's drawing: the command, and the letters that stand for a font
+    labels: { vibe: string; type: string }
   }
   ripe: SectionCopy & RipeCopy
   slash: SectionCopy & SlashCopy
