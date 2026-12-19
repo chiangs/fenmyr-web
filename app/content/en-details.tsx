@@ -45,12 +45,7 @@ export const details: Pick<
       },
       files: {
         title: 'Plain files',
-        body: (
-          <>
-            Each board is one JSON file under <code>~/.local/share/fenmyr</code>. Back it up or copy it like any
-            other file.
-          </>
-        ),
+        body: 'Each board is a JSON file, and its pictures are files of their own. Back them up or copy them like any other file.',
       },
       ask: {
         title: 'AI only when you ask',
