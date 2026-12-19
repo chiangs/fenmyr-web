@@ -5,7 +5,7 @@ import { themes } from '../app/ui/themes.ts'
 import type { Theme, ThemeId } from '../app/ui/themes.ts'
 
 const app = 'chiangs/fenmyr'
-const commit = '63d35214f24d91348117b0e36d8458989149ce7e'
+const commit = '64ba673ee55caa1f9c372f5363f14dd4595fd397'
 const root = path.resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
 const output = path.resolve(process.argv.slice(2).find((arg) => arg !== '--check') ?? path.join(root, 'public/themes.css'))
