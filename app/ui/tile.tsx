@@ -34,18 +34,67 @@ const artStyle = css({
   '@media (max-width: 34rem)': { height: '5.5rem', '& > *': { scale: '0.8' } },
 })
 
+const gutter = 'clamp(1rem, 4vw, 2rem)'
+
+// Each mixin is its own cascade layer, in the order they are made, so the grid's are made before the row's, which win
+const gridStyle = css({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17rem), 1fr))',
+  gap: '1.75rem',
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+})
+const narrowGrid = css({ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr))' })
+
+// A grid of tiles, and at 52rem and below a row to swipe through, as a phone's own carousels are: each tile most of the
+// screen's width, so the next one shows at the edge, and snapping into place. The row runs to the screen's edges, past the
+// page's margins, with room above and below for the tiles' shadows. It is labelled, with the section's title, and takes
+// focus, so the arrow keys scroll it; on a wider screen it is the same list, a stop for the keyboard that scrolls nothing.
+// Where the browser draws scroll markers, a dot under the row stands for each tile and the current one is filled.
+const rowStyle = css({
+  '@media (max-width: 52rem)': {
+    gridTemplateColumns: 'none',
+    gridAutoFlow: 'column',
+    gridAutoColumns: 'min(80%, 22rem)',
+    gap: '1rem',
+    marginInline: `calc(-1 * ${gutter})`,
+    marginBlock: '-1.75rem -2rem',
+    padding: `1.75rem ${gutter} 2rem`,
+    overflowX: 'auto',
+    overscrollBehaviorX: 'contain',
+    scrollSnapType: 'x mandatory',
+    scrollPaddingInline: gutter,
+    scrollbarWidth: 'none',
+    scrollMarkerGroup: 'after',
+    '&:focus-visible': { outlineOffset: '-3px' },
+    '& > li': { scrollSnapAlign: 'start' },
+    '&::scroll-marker-group': { display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '0.25rem' },
+    '& > li::scroll-marker': {
+      content: '""',
+      width: '0.5rem',
+      height: '0.5rem',
+      borderRadius: '50%',
+      background: 'color-mix(in oklab, var(--ink-soft) 35%, transparent)',
+    },
+    '& > li::scroll-marker:target-current': { background: 'var(--accent-text)' },
+  },
+  '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+})
+
 // `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does
-export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: boolean; itemStyle?: ReturnType<typeof css> }>) {
+export function Tiles(
+  handle: Handle<{ items: readonly TileItem[]; label: string; narrow?: boolean; itemStyle?: ReturnType<typeof css> }>,
+) {
   return () => (
     <ul
-      mix={css({
-        display: 'grid',
-        gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${handle.props.narrow ? '14.5rem' : '17rem'}), 1fr))`,
-        gap: '1.75rem',
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-      })}
+      aria-label={handle.props.label}
+      tabIndex={0}
+      mix={[
+        gridStyle,
+        handle.props.narrow ? narrowGrid : undefined,
+        rowStyle,
+      ]}
     >
       {handle.props.items.map((item) => (
         <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>

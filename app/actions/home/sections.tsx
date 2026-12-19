@@ -112,7 +112,7 @@ export const sections: readonly HomeSection[] = [
           name="proto-built"
           alt={prototype.screenshotAlt}
         />
-        <Tiles items={prototypeTiles} />
+        <Tiles items={prototypeTiles} label={prototype.title} />
       </>
     ),
   },
@@ -136,7 +136,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="myra" tone="pink">
           {myra.lead}
         </Lead>
-        <Tiles items={myraTiles} />
+        <Tiles items={myraTiles} label={myra.title} />
       </>
     ),
   },
@@ -196,7 +196,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="local" tone="mint">
           {local.lead}
         </Lead>
-        <Tiles items={localTiles} narrow />
+        <Tiles items={localTiles} label={local.title} narrow />
       </>
     ),
   },
@@ -257,7 +257,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="beta" tone="pink">
           {beta.lead}
         </Lead>
-        <Tiles items={betaTiles} />
+        <Tiles items={betaTiles} label={beta.title} />
         <div mix={css({ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' })}>
           <ButtonLink href="https://github.com/chiangs/fenmyr" quiet>
             {beta.follow}

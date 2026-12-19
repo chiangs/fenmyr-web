@@ -108,6 +108,8 @@ Reach for these before making something new.
 
 Tiles come in sets that fill their rows. At `1440px`, `Tiles` lays out three columns, so use three or six tiles. With `narrow`, it lays out four, for a set of four. To add one to a full set, merge two that belong together rather than leave a gap. Nothing checks this; review does.
 
+At `52rem` and below a set of tiles is a row to swipe through instead, as a phone's own carousels are. Each tile takes most of the screen's width, at most `22rem`, so the next one shows at the edge, and snaps into place. The row runs to the screen's edges with room above and below for the tiles' shadows. It is a list labelled with the section's title, and it takes focus, so the arrow keys scroll it. Where the browser draws scroll markers, a dot under the row stands for each tile, the current one in the accent; elsewhere the tile at the edge says there is more. Each drawing plays as its tile comes into view, sideways as well as down. Every set today has drawings; a set without them may stay a column.
+
 ## Drawings
 
 Tile drawings are HTML, CSS and inline SVG in `app/ui/tile-art/`, one file per section, with what they share in `base.ts`. They weigh almost nothing and follow every theme.

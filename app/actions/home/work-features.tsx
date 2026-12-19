@@ -115,7 +115,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
             </div>
           )
         })}
-        <Tiles items={workTiles} narrow itemStyle={tilePick} />
+        <Tiles items={workTiles} label={copy.title} narrow itemStyle={tilePick} />
       </div>
     )
   }
