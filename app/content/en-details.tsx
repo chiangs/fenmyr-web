@@ -132,7 +132,6 @@ export const details: Pick<
   },
   install: {
     title: 'Install on Linux or Mac',
-    nav: 'Install',
     lead: 'Fenmyr runs on Linux and on Macs with Apple Silicon or Intel.',
     needs: (
       <>
@@ -157,7 +156,6 @@ export const details: Pick<
   },
   support: {
     title: 'Support Fenmyr',
-    nav: 'Support',
     myraAlt: 'Myra with heart eyes, hearts floating up',
     pitch: 'Fenmyr is free and made in spare hours. If it helps you think, you can help it grow.',
     star: (

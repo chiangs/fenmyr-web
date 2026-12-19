@@ -1,15 +1,15 @@
-// cards is the mode of the theme's card surface, --card-white, which is the other mode from the page in Lantern. contrast
-// is high for the themes that hold AAA contrast and outline every card with --card-edge. surface is the app's: raised
-// themes lift their surfaces off the board, and solid ones set the raised variables to initial and keep the white card
+// cards is the mode of the theme's card surface, --card-white, which is the other mode from the page in Lantern. surface is
+// the app's: raised themes lift their surfaces off the board, and solid ones, Clear and Lantern, which hold AAA contrast,
+// set the raised variables to initial and keep the white card, outlined with --card-edge
 export const themes = [
-  { id: 'default-light', mode: 'light', cards: 'light', contrast: 'standard', surface: 'raised' },
-  { id: 'fog-light', mode: 'light', cards: 'light', contrast: 'standard', surface: 'raised' },
-  { id: 'midsummer', mode: 'light', cards: 'light', contrast: 'standard', surface: 'raised' },
-  { id: 'clear', mode: 'light', cards: 'light', contrast: 'high', surface: 'solid' },
-  { id: 'default-dark', mode: 'dark', cards: 'dark', contrast: 'standard', surface: 'raised' },
-  { id: 'fog-dark', mode: 'dark', cards: 'dark', contrast: 'standard', surface: 'raised' },
-  { id: 'polar-night', mode: 'dark', cards: 'dark', contrast: 'standard', surface: 'raised' },
-  { id: 'lantern', mode: 'dark', cards: 'light', contrast: 'high', surface: 'solid' },
+  { id: 'default-light', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'fog-light', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'midsummer', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'clear', mode: 'light', cards: 'light', surface: 'solid' },
+  { id: 'default-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'fog-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'polar-night', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'lantern', mode: 'dark', cards: 'light', surface: 'solid' },
 ] as const
 
 export type Theme = (typeof themes)[number]

@@ -123,27 +123,33 @@ describe('root controller', () => {
     assert.doesNotMatch(html, /myra-(hello|love)\.png/)
   })
 
-  it('GET / has a popover menu with every header link and a labelled button', async () => {
-    let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
-    let html = await response.text()
+  it('GET / and /whats-new mark their own page in the header and in the page menu', async () => {
+    for (let page of pages) {
+      let html = await (await router.fetch(new URL(page.href, 'http://localhost'))).text()
+      let header = html.slice(html.indexOf('<header'), html.indexOf('</header>'))
 
-    let button = html.match(/<button[^>]*popovertarget="site-menu"[^>]*>/)?.[0] ?? ''
-    assert.ok(button.includes(`aria-label="${en.header.menu}"`), 'the menu button has no label')
-    let menuStart = html.search(/<div[^>]*id="site-menu"/)
-    assert.ok(menuStart >= 0, 'no site-menu element')
-    let menuTag = html.slice(menuStart, html.indexOf('>', menuStart) + 1)
-    assert.match(menuTag, /\spopover[\s=>]/)
-    let menu = html.slice(menuStart, html.indexOf('</nav>', menuStart))
-    let links = [
-      ...sections.flatMap((section) => (section.nav ? [{ label: section.nav, href: `/#${section.id}` }] : [])),
-      { label: en.header.github, href: 'https://github.com/chiangs/fenmyr' },
-    ]
-    for (let link of links) {
-      assert.ok(menu.includes(`<a href="${link.href}">${link.label}</a>`), `menu is missing "${link.label}"`)
+      let switcher = header.slice(header.indexOf('<nav'), header.indexOf('</nav>'))
+      for (let each of pages) {
+        let current = each === page ? ' aria-current="page"' : ''
+        assert.ok(switcher.includes(`<a href="${each.href}"${current}>${each.label}</a>`), `the switcher on ${page.href} shows ${each.label} wrongly`)
+      }
+
+      let button = header.match(/<button[^>]*popovertarget="site-menu"[^>]*>/)?.[0] ?? ''
+      assert.ok(button.includes(`aria-label="${page.label.replaceAll("'", '&#39;')}, ${en.header.menu}"`), `the page menu's button on ${page.href} doesn't name the page`)
+      let menuStart = header.search(/<div[^>]*id="site-menu"/)
+      assert.ok(menuStart >= 0, 'no site-menu element')
+      assert.match(header.slice(menuStart, header.indexOf('>', menuStart) + 1), /\spopover[\s=>]/)
+      let menu = header.slice(menuStart)
+      for (let each of pages) {
+        let current = each === page ? ' aria-current="page"' : ''
+        assert.ok(menu.includes(`<a href="${each.href}"${current}>${each.label}</a>`), `the page menu on ${page.href} shows ${each.label} wrongly`)
+      }
+      for (let link of [en.header.github, en.header.sponsor]) assert.ok(menu.includes(`>${link}</a>`), `the page menu has no ${link}`)
+      assert.doesNotMatch(header, /href="\/#(?!install)/, 'the header still links to a section')
     }
   })
 
-  it('GET / has a theme picker with "Match my system" and the six themes, labelled', async () => {
+  it('GET / has a theme picker with Light, Dark and System, and every theme, labelled', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
     let { theme } = en.header
@@ -153,17 +159,18 @@ describe('root controller', () => {
     let start = html.search(/<div[^>]*id="theme-picker"/)
     assert.ok(start >= 0, 'no theme-picker element')
     assert.match(html.slice(start, html.indexOf('>', start) + 1), /\spopover[\s=>]/)
-    let picker = html.slice(start, html.indexOf('</div>', start))
+    let picker = html.slice(start, html.indexOf('</header>', start))
 
-    let values = [...picker.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map(([input]) => {
-      assert.match(input, /name="theme"/)
-      return input.match(/value="([^"]*)"/)?.[1]
-    })
-    assert.deepEqual(values, ['', ...themes.map((item) => item.id)])
+    let radios = (name: string) =>
+      [...picker.matchAll(/<input[^>]*type="radio"[^>]*>/g)]
+        .filter(([input]) => input.includes(`name="${name}"`))
+        .map(([input]) => input.match(/value="([^"]*)"/)?.[1])
+    assert.deepEqual(radios('theme-mode'), ['light', 'dark', 'system'])
+    assert.deepEqual(radios('theme'), themes.map((item) => item.id))
     for (let legend of [theme.label, theme.modes.light, theme.modes.dark]) {
-      assert.ok(picker.includes(`<legend>${legend}</legend>`), `no legend "${legend}"`)
+      assert.match(picker, new RegExp(`<legend[^>]*>${legend}</legend>`), `no legend "${legend}"`)
     }
-    for (let name of [theme.system, ...themes.map((item) => theme.names[item.id])]) {
+    for (let name of [theme.modes.light, theme.modes.dark, theme.system, ...themes.map((item) => theme.names[item.id])]) {
       assert.ok(picker.includes(`<span>${name}</span>`), `no choice named "${name}"`)
     }
   })

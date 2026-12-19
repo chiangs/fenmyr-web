@@ -4,7 +4,6 @@ import type { Mode, ThemeId } from '../ui/themes.ts'
 
 export interface SectionCopy {
   title: string
-  nav?: string
 }
 
 export interface FeatureCopy extends SectionCopy {
@@ -39,7 +38,6 @@ export interface WorkLabels {
 
 export interface HomeSectionsCopy {
   prototype: FeatureCopy & {
-    nav: string
     screenshotAlt: string
     tiles: Record<PrototypeTile, TileCopy>
   }
@@ -47,7 +45,7 @@ export interface HomeSectionsCopy {
   slash: SectionCopy & SlashCopy
   myra: FeatureCopy & { tiles: Record<MyraTile, TileCopy>; labels: { add: string; undo: string; stop: string } }
   work: FeatureCopy & { features: Record<WorkFeature, WorkFeatureCopy>; labels: WorkLabels }
-  templates: SectionCopy & TemplatesCopy & { nav: string }
+  templates: SectionCopy & TemplatesCopy
   connections: SectionCopy & ConnectionsCopy
   local: FeatureCopy & { tiles: Record<LocalTile, TileCopy> }
   access: FeatureCopy & { points: RemixNode[] }
@@ -66,14 +64,12 @@ export interface HomeSectionsCopy {
   }
   // install also says which computers Fenmyr runs on, with the Linux desktops in linux
   install: FeatureCopy & {
-    nav: string
     needs: RemixNode
     fromCode: { title: string; note: string; result: string; updates: string }
     appImage: { title: string; note: string; button: string }
     linux: string
   }
   support: SectionCopy & {
-    nav: string
     myraAlt: string
     pitch: string
     star: RemixNode
@@ -92,9 +88,12 @@ export interface Content {
   document: { title: string; description: string; previewAlt: string; platforms: string; author: string }
   header: {
     brand: string
+    // navLabel names the list of pages, in the header and in the page menu; menu is said after the page's name on the
+    // button that opens the page menu
     navLabel: string
     menu: string
     github: string
+    sponsor: string
     download: string
     theme: { label: string; system: string; modes: Record<Mode, string>; names: Record<ThemeId, string> }
   }

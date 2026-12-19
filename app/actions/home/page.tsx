@@ -18,7 +18,7 @@ const hero = 'board'
 export function HomePage() {
   return () => (
     <Document hero={hero} path={routes.home.href()} head={<StructuredData />}>
-      <SiteHeader />
+      <SiteHeader page="home" />
       <main
         mix={css({
           maxWidth: '72rem',

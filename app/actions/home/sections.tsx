@@ -20,7 +20,6 @@ const { prototype, myra, work, local, access, built, beta, install, support } = 
 export interface HomeSection {
   id: SectionId
   title: string
-  nav?: string
   content: RemixNode
 }
 
@@ -104,7 +103,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'prototype',
     title: prototype.title,
-    nav: prototype.nav,
     content: (
       <>
         <Lead icon="prototype" tone="butter">
@@ -169,7 +167,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'templates',
     title: en.sections.templates.title,
-    nav: en.sections.templates.nav,
     content: (
       <>
         <Lead icon="templates" tone="mint">
@@ -275,7 +272,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'install',
     title: install.title,
-    nav: install.nav,
     content: (
       <>
         <Lead icon="platforms" tone="sky">
@@ -328,7 +324,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'support',
     title: support.title,
-    nav: support.nav,
     content: (
       <div
         mix={[

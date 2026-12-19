@@ -16,13 +16,14 @@ export const en: Content = {
   },
   header: {
     brand: 'Fenmyr',
-    navLabel: 'Main',
+    navLabel: 'Pages',
     menu: 'Menu',
     github: 'GitHub',
+    sponsor: 'Sponsor',
     download: 'Download',
     theme: {
       label: 'Theme',
-      system: 'Match my system',
+      system: 'System',
       modes: { light: 'Light', dark: 'Dark' },
       names: {
         'default-light': 'Default',

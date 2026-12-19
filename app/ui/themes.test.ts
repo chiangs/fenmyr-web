@@ -61,13 +61,6 @@ describe('themes', () => {
   }
 
   for (let theme of themes) {
-    it(`${theme.id} is ${theme.contrast} contrast, as its --card-edge says`, () => {
-      let edged = all.some((block) => block.selectors.includes(`[data-theme="${theme.id}"]`) && block.names.has('--card-edge'))
-      assert.equal(edged ? 'high' : 'standard', theme.contrast)
-    })
-  }
-
-  for (let theme of themes) {
     it(`${theme.id} draws ${theme.surface} surfaces, as its raised variables say`, () => {
       let block = [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
         ([, selector = '', body = '']) => selector.includes(`[data-theme="${theme.id}"]`) && body.includes('--raised-shadow:'),

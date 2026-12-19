@@ -30,13 +30,14 @@ export function WhatsNewPage() {
       description={description}
       head={<script type="application/ld+json" innerHTML={unsafeHTML(json)} />}
     >
-      <SiteHeader />
+      <SiteHeader page="whatsNew" />
       <main
         mix={css({
           display: 'grid',
+          alignContent: 'start',
           gap: '1.25rem',
           maxWidth: '72rem',
-          minHeight: '50vh',
+          minHeight: '60vh',
           marginInline: 'auto',
           padding: 'clamp(2rem, 7vw, 5rem) clamp(1rem, 4vw, 2rem) 1rem',
         })}

@@ -1,7 +1,7 @@
-import { clientEntry, css, on } from 'remix/component'
+import { clientEntry, on } from 'remix/component'
 import type { Handle } from 'remix/component'
 
-import { iconButtonStyle } from './icon-button.ts'
+import { buttonStyle, hidden, panelStyle, rootStyle, segStyle, swatchesStyle } from './theme-picker-style.ts'
 
 type Mode = 'light' | 'dark'
 
@@ -17,96 +17,6 @@ export interface ThemePickerProps {
   groups: ThemePickerGroup[]
   storageKey: string
 }
-
-const rootStyle = css({
-  display: 'contents',
-  ':root:not([data-js]) &': { display: 'none' },
-})
-
-const panelStyle = css({
-  display: 'none',
-  '&:popover-open': { display: 'block' },
-  position: 'fixed',
-  inset: 'auto',
-  top: 'calc(var(--header-h) + 0.5rem)',
-  right: 'max(clamp(0.5rem, 3vw, 2rem), (100% - 72rem) / 2)',
-  width: 'min(17rem, calc(100% - 2rem))',
-  maxHeight: 'calc(100dvh - var(--header-h) - 1rem)',
-  '@media (max-width: 52rem)': { top: 'auto', bottom: 'calc(var(--header-h) + 0.5rem)' },
-  overflow: 'auto',
-  margin: 0,
-  padding: '0.75rem',
-  border: 0,
-  borderRadius: '24px',
-  cornerShape: 'squircle',
-  background: 'var(--card-white)',
-  color: 'var(--card-white-ink)',
-  boxShadow:
-    'var(--card-edge, 0 0 0 0 transparent), 0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
-  '& fieldset': { display: 'grid', gap: '0.125rem', minWidth: 0, margin: 0, padding: 0, border: 0 },
-  '& fieldset fieldset': { marginTop: '0.5rem' },
-  '& legend': {
-    padding: '0 0.5rem 0.25rem',
-    color: 'var(--card-white-soft)',
-    fontSize: '0.875rem',
-    fontWeight: 600,
-  },
-  '& > fieldset > legend': { color: 'var(--card-white-ink)', fontSize: '1rem', fontWeight: 800 },
-  '& label': {
-    display: 'grid',
-    gridTemplateColumns: 'auto auto 1fr',
-    alignItems: 'center',
-    gap: '0.625rem',
-    minHeight: '2.75rem',
-    paddingInline: '0.5rem',
-    borderRadius: 'var(--pill-r)',
-    cornerShape: 'squircle',
-    cursor: 'pointer',
-  },
-  '& label:has(:checked)': { background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)' },
-  '@media (hover: hover)': {
-    '& label:hover': { background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)' },
-  },
-  '& input': { margin: 0, accentColor: 'var(--accent-text)' },
-  '@media (prefers-reduced-motion: no-preference)': {
-    '&:popover-open': {
-      transition: 'opacity 160ms ease-out, translate 160ms ease-out',
-      '@starting-style': { opacity: 0, translate: '0 -0.375rem' },
-    },
-  },
-  // above the island at the bottom, it rises instead of dropping
-  '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': {
-    '&:popover-open': { '@starting-style': { translate: '0 0.375rem' } },
-  },
-})
-
-const swatchStyle = css({
-  display: 'flex',
-  width: '2.5rem',
-  height: '1.75rem',
-  overflow: 'hidden',
-  borderRadius: '8px',
-  cornerShape: 'squircle',
-  boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--ink) 30%, transparent)',
-  '& > span': {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '0.25rem',
-    background: 'var(--board)',
-  },
-  '& > span::before, & > span::after': {
-    content: '""',
-    width: '0.5rem',
-    height: '0.5rem',
-    borderRadius: '50%',
-    background: 'var(--pink-deep)',
-  },
-  '& > span::after': { background: 'var(--ink)' },
-  '& > span + span::before': { display: 'none' },
-  '& > span:has(+ span)::after': { display: 'none' },
-})
 
 function systemMode(): Mode {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -170,28 +80,32 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
     document.startViewTransition(apply).ready.catch(() => {})
   }
 
+  // which mode's themes the swatches show: the chosen theme's, or with System the system's
+  function viewed(): Mode {
+    let group = handle.props.groups.find((each) => each.choices.some((choice) => choice.id === selected))
+    if (group) return group.mode
+    return typeof matchMedia === 'function' ? systemMode() : 'light'
+  }
+
+  // Light or Dark keeps the chosen theme when it is already of that mode, and otherwise takes the mode's first theme
+  function chooseMode(mode: Mode | null) {
+    if (!mode) return choose('', null)
+    if (viewed() === mode && selected) return
+    let first = handle.props.groups.find((group) => group.mode === mode)?.choices[0]
+    if (first) return choose(first.id, mode)
+  }
+
   return () => {
     let { label, system, groups } = handle.props
-    let light = groups.find((group) => group.mode === 'light')?.choices[0]?.id
-    let dark = groups.find((group) => group.mode === 'dark')?.choices[0]?.id
+    let view = viewed()
+    let modes = [...groups.map((group) => ({ value: group.mode, label: group.label, mode: group.mode })), { value: 'system', label: system, mode: null }]
 
     return (
       <div mix={rootStyle}>
-        <button type="button" popovertarget="theme-picker" aria-label={label} mix={iconButtonStyle}>
-          <svg
-            viewBox="0 0 24 24"
-            width={24}
-            height={24}
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinejoin="round"
-          >
-            <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-1.9 2-1.9h2a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z" />
-            <circle cx="7.5" cy="11" r="1" fill="currentColor" />
-            <circle cx="10.5" cy="7" r="1" fill="currentColor" />
-            <circle cx="15.5" cy="7.5" r="1" fill="currentColor" />
+        <button type="button" popovertarget="theme-picker" aria-label={label} mix={buttonStyle}>
+          <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.8}>
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
           </svg>
         </button>
         <div
@@ -201,47 +115,51 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
             panelStyle,
             on('toggle', (event) => {
               if (!event.currentTarget.matches(':popover-open')) return
-              let checked = event.currentTarget.querySelector('input:checked')
+              // the system may have changed its mode since the picker last drew
+              handle.update()
+              let checked = event.currentTarget.querySelector('[name="theme"]:checked, [name="theme-mode"]:checked')
               if (checked instanceof HTMLElement) checked.focus()
             }),
           ]}
         >
           <fieldset>
-            <legend>{label}</legend>
-            <label>
-              <input
-                type="radio"
-                name="theme"
-                value=""
-                autocomplete="off"
-                checked={selected === ''}
-                mix={on('change', () => choose('', null))}
-              />
-              <span mix={swatchStyle}>
-                <span data-theme={light} />
-                <span data-theme={dark} />
-              </span>
-              <span>{system}</span>
-            </label>
+            <legend mix={hidden}>{label}</legend>
+            <div mix={segStyle}>
+              {modes.map((each) => (
+                <label key={each.value}>
+                  <input
+                    type="radio"
+                    name="theme-mode"
+                    value={each.value}
+                    autocomplete="off"
+                    checked={each.mode ? selected !== '' && view === each.mode : selected === ''}
+                    mix={[hidden, on('change', () => chooseMode(each.mode))]}
+                  />
+                  <span>{each.label}</span>
+                </label>
+              ))}
+            </div>
             {groups.map((group) => (
-              <fieldset key={group.mode}>
-                <legend>{group.label}</legend>
-                {group.choices.map((choice) => (
-                  <label key={choice.id}>
-                    <input
-                      type="radio"
-                      name="theme"
-                      value={choice.id}
-                      autocomplete="off"
-                      checked={selected === choice.id}
-                      mix={on('change', () => choose(choice.id, group.mode))}
-                    />
-                    <span data-theme={choice.id} mix={swatchStyle}>
-                      <span />
-                    </span>
-                    <span>{choice.name}</span>
-                  </label>
-                ))}
+              <fieldset key={group.mode} hidden={group.mode !== view}>
+                <legend mix={hidden}>{group.label}</legend>
+                <div mix={swatchesStyle}>
+                  {group.choices.map((choice) => (
+                    <label key={choice.id}>
+                      <input
+                        type="radio"
+                        name="theme"
+                        value={choice.id}
+                        autocomplete="off"
+                        checked={selected === choice.id}
+                        mix={[hidden, on('change', () => choose(choice.id, group.mode))]}
+                      />
+                      <span>
+                        <span data-theme={choice.id} />
+                      </span>
+                      <span>{choice.name}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
             ))}
           </fieldset>
