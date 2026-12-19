@@ -307,16 +307,20 @@ let raisedBlocks = [...groups].map(([key, ids]) =>
   block(
     ids.flatMap((id) => (id === 'default-light' ? [':root', selector(id)] : [selector(id)])),
     key.split('\n'),
+    '  ',
   ),
 )
+let darkRaised = `  @media (prefers-color-scheme: dark) {\n${block([':root:not([data-theme])'], byId('default-dark').raisedLines, '    ')}\n  }`
 if (edges.size > 1) throw new Error(`the outlined themes draw different card edges: ${[...edges].join(' | ')}`)
 
 let css = [
   block([':root', selector('default-light')], byId('default-light').lines),
   `@media (prefers-color-scheme: dark) {\n${block([':root:not([data-theme])'], byId('default-dark').lines, '  ')}\n}`,
   ...resolved.filter((item) => item.theme.id !== 'default-light').map((item) => block([selector(item.theme.id)], item.lines)),
-  ...raisedBlocks,
-  `@media (prefers-color-scheme: dark) {\n${block([':root:not([data-theme])'], byId('default-dark').raisedLines, '  ')}\n}`,
+  // A browser without relative colours keeps a value it can't read in --lift-hi or --float-fill, and var()'s fallback
+  // never applies, so a popup's fill and every shadow would vanish. There the raised values stay unset, and every
+  // theme draws the solid look, as Clear does
+  `@supports (color: oklch(from red l c h)) {\n${[...raisedBlocks, darkRaised].join('\n\n')}\n}`,
   ...(outlined.length ? [block(outlined.map((item) => selector(item.theme.id)), [`--card-edge: ${[...edges][0]};`])] : []),
   ...(ringed.length
     ? [block(ringed.map((item) => `${selector(item.theme.id)} :focus-visible`), ['outline: 3px solid var(--select);', 'outline-offset: 2px;'])]
