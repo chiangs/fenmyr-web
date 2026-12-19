@@ -24,7 +24,7 @@ Check: a test in `app/actions/controller.test.ts` checks that every section in t
 
 ## Colour
 
-The app's token system applies as it is. `public/themes.css` is generated from the app's six themes by `npm run themes` and is never edited by hand. A component takes every colour from a token, and a shade is a `color-mix()` of tokens.
+The app's token system applies as it is. `public/themes.css` is generated from the app's eight themes by `npm run themes` and is never edited by hand. A component takes every colour from a token, and a shade is a `color-mix()` of tokens.
 
 The site's own colour tokens, in `public/styles.css`, are the same in every theme:
 
@@ -179,4 +179,4 @@ The site holds WCAG 2.2 AA. Nothing checks it yet: [#5](https://github.com/chian
   - Every `<img>` has `alt`, empty when it is decoration.
   - Drawings are `aria-hidden`, since the tile's title and text say what they show.
 - **Demos:** a demo that changes a list says so in a live region, such as "6 templates shown".
-- **Colour is never the only signal,** and text keeps its contrast in all six themes, light and dark.
+- **Colour is never the only signal,** and text keeps its contrast in all eight themes, light and dark.

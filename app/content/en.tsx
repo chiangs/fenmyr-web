@@ -26,9 +26,11 @@ export const en: Content = {
       modes: { light: 'Light', dark: 'Dark' },
       names: {
         'default-light': 'Default',
+        'fog-light': 'Fog',
         midsummer: 'Midsummer',
         clear: 'Clear',
         'default-dark': 'Default',
+        'fog-dark': 'Fog',
         'polar-night': 'Polar Night',
         lantern: 'Lantern',
       },

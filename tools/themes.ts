@@ -5,7 +5,7 @@ import { themes } from '../app/ui/themes.ts'
 import type { Theme, ThemeId } from '../app/ui/themes.ts'
 
 const app = 'chiangs/fenmyr'
-const commit = '5d569afae54f8b91948b4af945fd3ee38d578e65'
+const commit = '63d35214f24d91348117b0e36d8458989149ce7e'
 const root = path.resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
 const output = path.resolve(process.argv.slice(2).find((arg) => arg !== '--check') ?? path.join(root, 'public/themes.css'))
@@ -16,7 +16,10 @@ const tokens = [
   '--board',
   '--dot',
   '--border',
+  '--surface',
+  '--shade',
   '--pink-deep',
+  '--accent-glow',
   '--accent-text',
   '--on-accent',
   '--select',
@@ -35,11 +38,44 @@ const tokens = [
   '--card-peach',
 ] as const
 
+// the app's raised look, copied as the app writes it: the light and the shade worked out from --board, the radii and the
+// shadows built from them. A theme that is not raised sets each to initial, so a rule's fallback, var(--raised-shadow, …), draws
+const raised = [
+  '--lift-hi',
+  '--lift-lo',
+  '--lift-lo-soft',
+  '--lift-rim',
+  '--chip-rim',
+  '--sink-hi',
+  '--sink-lo',
+  '--sink-wash',
+  '--accent-shadow',
+  '--panel-r',
+  '--well-r',
+  '--well-pad',
+  '--row-r',
+  '--r-full',
+  '--raised-fill',
+  '--raised-shadow',
+  '--rest-shadow',
+  '--raised-shadow-sm',
+  '--knob-shadow',
+  '--float-shadow',
+  '--float-fill',
+  '--inset-shadow',
+  '--action-fill',
+  '--action-lift',
+] as const
+// --panel is the person's own panel colour in the app; the site has none, so --raised-fill falls back to --surface
+const appOnly = new Set(['--panel'])
+
 const appThemes: Record<ThemeId, { id: string; classes: string[] }> = {
   'default-light': { id: 'default-light', classes: [] },
+  'fog-light': { id: 'fog-light', classes: ['theme-fog'] },
   midsummer: { id: 'midsummer-light', classes: ['theme-midsummer'] },
   clear: { id: 'clear-light', classes: ['theme-clear'] },
   'default-dark': { id: 'default-dark', classes: ['dark'] },
+  'fog-dark': { id: 'fog-dark', classes: ['dark', 'theme-fog'] },
   'polar-night': { id: 'polar-night-dark', classes: ['dark', 'theme-polar-night'] },
   lantern: { id: 'lantern-dark', classes: ['dark', 'theme-lantern'] },
 }
@@ -47,6 +83,7 @@ const appThemes: Record<ThemeId, { id: string; classes: string[] }> = {
 const shapes: Record<string, RegExp> = {
   '--sh': /^\d{1,3}, \d{1,3}, \d{1,3}$/,
   '--sh-k': /^\d+(?:\.\d+)?$/,
+  '--shade': /^#000000$/,
 }
 const hex = /^#(?:[0-9a-f]{6}|[0-9a-f]{3})$/i
 
@@ -123,14 +160,17 @@ function declarations(body: string) {
 }
 
 const bodySelector = /^body((?:\.[\w-]+)*)$/
+// the class the app's Settings, Appearance, Look, Panels, Glass puts on <body>; the site has no such setting
+const glassOn = 'glass-panels'
 
 function pageLevel(selector: string) {
   return split(selector, ',').some((part) => /^(?::root|html|body)?(?:[.#:[][^\s>+~]*)?$/.test(part.trim()))
 }
 
 function checkSelectors(rules: Rule[]) {
-  let tracked = new Set<string>([...tokens, '--card-edge'])
+  let tracked = new Set<string>([...tokens, ...raised, '--card-edge'])
   for (let rule of rules) {
+    if (rule.selector.includes(`.${glassOn}`)) continue
     if (rule.selector === ':root' || bodySelector.test(rule.selector) || !pageLevel(rule.selector)) continue
     let names = [...rule.body.matchAll(/(--[\w-]+)\s*:/g)].flatMap(([, name = '']) => (tracked.has(name) ? [name] : []))
     if (names.length) throw new Error(`"${rule.selector}" sets ${[...new Set(names)].join(', ')}, but only :root and body.<class> rules are read`)
@@ -158,6 +198,16 @@ function resolve(values: Map<string, string>, name: string, seen: string[] = [])
   return value.replace(/var\((--[\w-]+)\)/g, (_, inner: string) => resolve(values, inner, [...seen, name]))
 }
 
+function formula(values: Map<string, string>, name: string) {
+  let value = values.get(name)
+  if (value === undefined) throw new Error(`the app sets no ${name}`)
+  for (let [, inner = ''] of value.matchAll(/var\((--[\w-]+)/g)) {
+    let known = [...tokens, ...raised].some((token) => token === inner) || appOnly.has(inner)
+    if (!known) throw new Error(`${name} "${value}" reads ${inner}, which the site does not write`)
+  }
+  return value
+}
+
 function edgeOf(values: Map<string, string>) {
   let edge = values.get('--card-edge') ?? ''
   for (let [, name = ''] of edge.matchAll(/var\((--[\w-]+)\)/g)) {
@@ -167,18 +217,27 @@ function edgeOf(values: Map<string, string>) {
   return edge
 }
 
-function appTheme(source: string, id: string) {
-  let start = source.indexOf(`id: '${id}'`)
-  if (start < 0) throw new Error(`src/web/settings/themes.ts has no theme ${id}`)
-  let next = source.indexOf("id: '", start + 1)
-  let chunk = source.slice(start, next < 0 ? undefined : next)
+// a theme in src/web/settings/themes.ts names its board, outline and ring; a raised one in themeRaised.ts is made by raised(),
+// which sets outline and ring false, and may take its board from src/shared/defaultBoard.ts
+function appTheme(sources: { themes: string; raised: string; boards: string }, id: string) {
+  let fromRaised = new RegExp(`raised\\(\\s*'${id}'`).exec(sources.raised)
+  let source = fromRaised ? sources.raised : sources.themes
+  let start = fromRaised ? fromRaised.index : source.indexOf(`id: '${id}'`)
+  if (start < 0) throw new Error(`the app has no theme ${id}`)
+  let next = source.slice(start + 1).search(fromRaised ? /raised\(\s*'/ : /id: '/)
+  let chunk = source.slice(start, next < 0 ? undefined : start + 1 + next)
   let field = (pattern: RegExp) => {
     let match = pattern.exec(chunk)
     if (!match?.[1]) throw new Error(`theme ${id} has no ${pattern.source}`)
     return match[1]
   }
+  let bg = field(/\bbg: ('#[0-9a-f]+'|DEFAULT_BOARD\.(?:light|dark))/i)
+  let named = /^DEFAULT_BOARD\.(light|dark)$/.exec(bg)?.[1]
+  let board = named ? new RegExp(`\\b${named}: '(#[0-9a-f]+)'`, 'i').exec(sources.boards)?.[1] : bg.slice(1, -1)
+  if (!board) throw new Error(`theme ${id} takes its board from DEFAULT_BOARD.${named}, which defaultBoard.ts does not set`)
+  if (fromRaised) return { board, outline: false, ring: false }
   return {
-    board: field(/\bbg: '(#[0-9a-f]+)'/i),
+    board,
     outline: field(/\boutline: (true|false)\b/) === 'true',
     ring: field(/\bring: (true|false)\b/) === 'true',
   }
@@ -188,10 +247,12 @@ function block(selectors: string[], lines: string[], indent = '') {
   return [`${indent}${selectors.join(`,\n${indent}`)} {`, ...lines.map((line) => `${indent}  ${line}`), `${indent}}`].join('\n')
 }
 
-let [themesCss, styleCss, themesTs] = await Promise.all([
+let [themesCss, styleCss, themesTs, raisedTs, boardsTs] = await Promise.all([
   fetchText('web/themes.css'),
   fetchText('web/style.css'),
   fetchText('src/web/settings/themes.ts'),
+  fetchText('src/web/settings/themeRaised.ts'),
+  fetchText('src/shared/defaultBoard.ts'),
 ])
 let rules = topLevelRules(`${themesCss}\n${styleCss}`)
 checkSelectors(rules)
@@ -199,7 +260,7 @@ checkSelectors(rules)
 let resolved = themes.map((theme: Theme) => {
   let source = appThemes[theme.id]
   let values = cascade(rules, source.classes)
-  let extra = appTheme(themesTs, source.id)
+  let extra = appTheme({ themes: themesTs, raised: raisedTs, boards: boardsTs }, source.id)
   values.set('--board', extra.board)
   let lines = [`color-scheme: ${theme.mode};`]
   for (let name of tokens) {
@@ -208,7 +269,11 @@ let resolved = themes.map((theme: Theme) => {
     if (!shape.test(value)) throw new Error(`${theme.id} ${name} is "${value}", expected ${shape.source}`)
     lines.push(`${name}: ${value.toLowerCase()};`)
   }
-  return { theme, lines, edge: extra.outline ? edgeOf(values) : null, ring: extra.ring }
+  // a theme that is not raised writes only what it turns off, so every theme that is not raised shares one block
+  let lit = raised.map((name) => [name, formula(values, name)] as const)
+  let off = lit.some(([, value]) => value === 'initial')
+  let raisedLines = lit.filter(([, value]) => !off || value === 'initial').map(([name, value]) => `${name}: ${value};`)
+  return { theme, lines, raisedLines, edge: extra.outline ? edgeOf(values) : null, ring: extra.ring }
 })
 
 let byId = (id: ThemeId) => {
@@ -220,12 +285,26 @@ let selector = (id: ThemeId) => `[data-theme="${id}"]`
 let outlined = resolved.filter((item) => item.edge)
 let ringed = resolved.filter((item) => item.ring)
 let edges = new Set(outlined.map((item) => item.edge))
+// the raised values are the same for every raised theme of a mode, so they are written once for each group that shares them
+let groups = new Map<string, ThemeId[]>()
+for (let item of resolved) {
+  let key = item.raisedLines.join('\n')
+  groups.set(key, [...(groups.get(key) ?? []), item.theme.id])
+}
+let raisedBlocks = [...groups].map(([key, ids]) =>
+  block(
+    ids.flatMap((id) => (id === 'default-light' ? [':root', selector(id)] : [selector(id)])),
+    key.split('\n'),
+  ),
+)
 if (edges.size > 1) throw new Error(`the outlined themes draw different card edges: ${[...edges].join(' | ')}`)
 
 let css = [
   block([':root', selector('default-light')], byId('default-light').lines),
   `@media (prefers-color-scheme: dark) {\n${block([':root:not([data-theme])'], byId('default-dark').lines, '  ')}\n}`,
   ...resolved.filter((item) => item.theme.id !== 'default-light').map((item) => block([selector(item.theme.id)], item.lines)),
+  ...raisedBlocks,
+  `@media (prefers-color-scheme: dark) {\n${block([':root:not([data-theme])'], byId('default-dark').raisedLines, '  ')}\n}`,
   ...(outlined.length ? [block(outlined.map((item) => selector(item.theme.id)), [`--card-edge: ${[...edges][0]};`])] : []),
   ...(ringed.length
     ? [block(ringed.map((item) => `${selector(item.theme.id)} :focus-visible`), ['outline: 3px solid var(--select);', 'outline-offset: 2px;'])]
@@ -240,5 +319,5 @@ else if (check) {
   process.exitCode = 1
 } else {
   await writeFile(output, text)
-  console.log(`wrote ${path.relative(root, output)}: ${themes.length} themes, ${tokens.length} tokens each, from ${app}@${commit.slice(0, 7)}`)
+  console.log(`wrote ${path.relative(root, output)}: ${themes.length} themes, ${tokens.length + raised.length} tokens each, from ${app}@${commit.slice(0, 7)}`)
 }
