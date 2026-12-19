@@ -209,10 +209,13 @@ export type TemplateId =
   | 'kickoff'
   | 'appPlan'
   | 'workshop'
+  | 'betaTesting'
   | 'kanban'
+  | 'orgChart'
+  | 'flowChart'
   | 'retro'
   | 'prototype'
-export type TemplateGroup = 'think' | 'capture' | 'plan' | 'lookBack' | 'build'
+export type TemplateGroup = 'think' | 'capture' | 'plan' | 'map' | 'lookBack' | 'build'
 export type TemplateRole = 'designers' | 'productLeads' | 'facilitators' | 'makers'
 
 export interface TemplatesCopy {

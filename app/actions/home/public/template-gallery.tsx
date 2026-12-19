@@ -8,7 +8,8 @@ import { raisedEdge, raisedHover, raisedOr } from '../../../ui/public/raised.ts'
 type Thumb = 'quad' | 'columns' | 'flow' | 'tree' | 'scatter' | 'list' | 'screens' | 'board' | 'window'
 
 // The app's templates in its picker's order and groups, from src/web/features/templateList.ts, with the roles each
-// one suits and the shape of its board for the thumbnail.
+// one suits and the shape of its board for the thumbnail. Beta testing is for anyone trying Fenmyr, so it has no role
+// and shows only under All.
 const templates: readonly { id: TemplateId; group: TemplateGroup; thumb: Thumb; roles: readonly TemplateRole[] }[] = [
   { id: 'empathy', group: 'think', thumb: 'quad', roles: ['designers'] },
   { id: 'journey', group: 'think', thumb: 'flow', roles: ['designers'] },
@@ -22,7 +23,10 @@ const templates: readonly { id: TemplateId; group: TemplateGroup; thumb: Thumb; 
   { id: 'kickoff', group: 'plan', thumb: 'list', roles: ['productLeads'] },
   { id: 'appPlan', group: 'plan', thumb: 'screens', roles: ['designers', 'productLeads', 'makers'] },
   { id: 'workshop', group: 'plan', thumb: 'flow', roles: ['facilitators'] },
+  { id: 'betaTesting', group: 'plan', thumb: 'list', roles: [] },
   { id: 'kanban', group: 'plan', thumb: 'columns', roles: ['productLeads', 'makers'] },
+  { id: 'orgChart', group: 'map', thumb: 'tree', roles: ['productLeads', 'facilitators'] },
+  { id: 'flowChart', group: 'map', thumb: 'flow', roles: ['designers', 'productLeads', 'makers'] },
   { id: 'retro', group: 'lookBack', thumb: 'columns', roles: ['facilitators'] },
   { id: 'prototype', group: 'build', thumb: 'window', roles: ['designers', 'makers'] },
 ]
