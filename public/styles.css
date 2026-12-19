@@ -61,10 +61,11 @@
     /* The words on a raised surface. It is the board's colour, so it takes the board's inks; in Clear and Lantern, whose
        surfaces are solid, it is the white card and takes the card's. Mixing in --raised-fill at 0% leaves an ink as it
        is but makes the line invalid where --raised-fill is initial, so the fallback applies, as app/ui/public/raised.ts
-       says */
+       says. The link takes a tenth of the ink, since the accent's words on the board fall just short of 4.5:1 in Default
+       light, and the mix moves them away from the board in either mode */
     --raised-ink: color-mix(in srgb, var(--ink) 100%, var(--raised-fill));
     --raised-ink-soft: color-mix(in srgb, var(--ink-soft) 100%, var(--raised-fill));
-    --raised-link: color-mix(in srgb, var(--accent-text) 100%, var(--raised-fill));
+    --raised-link: color-mix(in srgb, color-mix(in oklab, var(--accent-text) 90%, var(--ink)) 100%, var(--raised-fill));
     --on-raised: var(--raised-ink, var(--card-white-ink));
     --on-raised-soft: var(--raised-ink-soft, var(--card-white-soft));
     --on-raised-link: var(--raised-link, var(--card-white-link));

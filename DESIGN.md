@@ -35,7 +35,7 @@ The site's own colour tokens, in `public/styles.css`, are the same in every them
 
 | Token | Use |
 |---|---|
-| `--on-raised`, `--on-raised-soft`, `--on-raised-link` | The words on a raised surface: the board's `--ink`, `--ink-soft` and `--accent-text`, or the white card's inks in Clear and Lantern. Each board ink is mixed with `--raised-fill` at 0%, which changes nothing but makes it invalid where the raised variables are `initial`, so the card's ink applies there. `raisedOr` in `app/ui/public/raised.ts` writes the same trick for a colour of a component's own |
+| `--on-raised`, `--on-raised-soft`, `--on-raised-link` | The words on a raised surface: the board's `--ink`, `--ink-soft` and `--accent-text`, the last with a tenth of `--ink` mixed in so it holds 4.5:1 on the board in Default light, where the accent alone is 4.46:1, or the white card's inks in Clear and Lantern. Each board ink is mixed with `--raised-fill` at 0%, which changes nothing but makes it invalid where the raised variables are `initial`, so the card's ink applies there. `raisedOr` in `app/ui/public/raised.ts` writes the same trick for a colour of a component's own |
 | `--logo-tile`, `--logo-ink` | The tile behind another tool's logo, white so the logo keeps its brand colours, and the ink for logos drawn as masks |
 | `--glow-red`, `--glow-green` | Myra's glow on the timer card, as in the app |
 | `--paper`, `--paper-ink` | A sheet of paper and the pen on it, as in the Start on paper drawing. White and dark in every theme, as real paper is |
