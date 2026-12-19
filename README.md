@@ -23,7 +23,7 @@ The site is not documentation. Install details, shortcuts and troubleshooting st
 
 Scope:
 
-- The first public version is the homepage only. What's new, a web demo and later ideas are [GitHub issues](https://github.com/chiangs/fenmyr-web/issues) in this repository.
+- The first public version is the homepage and a What's new page, with the app's release notes. A web demo and later ideas are [GitHub issues](https://github.com/chiangs/fenmyr-web/issues) in this repository.
 - The site is in English first, in British English. It is built so other languages can be added later.
 - There is no launch date yet.
 

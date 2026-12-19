@@ -58,7 +58,7 @@ export const details: Pick<
       },
       export: {
         title: 'Take it with you',
-        body: 'Export a board, a folder or a whole project as a zip, and open it on another computer.',
+        body: 'Export a board, a folder or a whole project as a zip to open elsewhere. A project linked to GitHub opens whole on another computer, boards and prototypes too.',
       },
     },
   },
