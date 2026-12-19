@@ -10,6 +10,7 @@ import { SiteHeader } from '../../ui/site-header.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { TileMotion } from '../../ui/public/tile-motion.tsx'
 import { Document } from '../document.tsx'
+import { OnPhone } from './on-phone.tsx'
 import { sections } from './sections.tsx'
 import { StructuredData } from './structured-data.tsx'
 
@@ -49,11 +50,23 @@ export function HomePage() {
             <p mix={css({ maxWidth: '40rem', color: 'var(--ink-soft)' })}>
               {en.hero.body}
             </p>
-            <div mix={css({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.75rem', marginTop: '0.5rem' })}>
+            <div
+              mix={css({
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                marginTop: '0.5rem',
+                '@media (max-width: 52rem)': { display: 'none' },
+              })}
+            >
               <ButtonLink href="#install">{en.hero.download}</ButtonLink>
               <ButtonLink href="https://github.com/chiangs/fenmyr" quiet>
                 {en.hero.github}
               </ButtonLink>
+            </div>
+            <div mix={css({ marginTop: '0.5rem' })}>
+              <OnPhone center />
             </div>
           </div>
           <div>

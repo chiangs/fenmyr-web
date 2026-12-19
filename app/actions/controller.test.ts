@@ -70,6 +70,18 @@ describe('root controller', () => {
     for (let tile of Object.values(en.sections.process.tiles)) assert.ok(section.includes(`>${tile.title}</h3>`), `no tile "${tile.title}"`)
   })
 
+  it('GET / offers Star on GitHub and Copy link beside Download in the hero and in Install, for phones', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let hero = html.slice(html.indexOf('id="hero-title"'), html.indexOf('id="prototype"'))
+    let start = html.indexOf('id="install"')
+    let install = html.slice(start, html.indexOf('</section>', start))
+    for (let [name, part] of [['the hero', hero], ['Install', install]] as const) {
+      assert.ok(part.includes(`>${en.onPhone.star}</a>`), `${name} has no Star on GitHub`)
+      assert.ok(part.includes(`>${en.onPhone.copy}</span>`), `${name} has no Copy link`)
+      assert.ok(part.includes(en.onPhone.line), `${name} doesn't say to open the page on a computer`)
+    }
+  })
+
   it('GET / has a large card and a tile for each work feature, and picks one to show large', async () => {
     let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
     let start = html.indexOf('id="work"')

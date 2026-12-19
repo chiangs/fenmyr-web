@@ -13,6 +13,7 @@ import { Connections } from './connections.tsx'
 import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
+import { OnPhone } from './on-phone.tsx'
 import { RipePath } from './ripe-path.tsx'
 import { WorkFeatures } from './work-features.tsx'
 
@@ -292,6 +293,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="platforms" tone="sky">
           {install.lead}
         </Lead>
+        <OnPhone lineFirst />
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.needs}</p>
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.linux}</p>
         <div
@@ -328,7 +330,7 @@ export const sections: readonly HomeSection[] = [
           <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
             <h3 mix={css({ fontSize: '1.375rem' })}>{install.appImage.title}</h3>
             <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.appImage.note}</p>
-            <div>
+            <div mix={css({ '@media (max-width: 52rem)': { display: 'none' } })}>
               <ButtonLink href="https://github.com/chiangs/fenmyr/releases">{install.appImage.button}</ButtonLink>
             </div>
           </div>

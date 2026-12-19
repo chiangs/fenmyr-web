@@ -136,6 +136,9 @@ export interface Content {
     screenshotAlt: string
   }
   sections: HomeSectionsCopy
+  // what the hero and Install offer on a phone, where Fenmyr can't be installed: star is the main action, copy copies the
+  // page's address, and copied or failed says how that went
+  onPhone: { star: string; copy: string; copied: string; failed: string; line: string }
   // each page's name, as the header's page switcher, the page menu and the footer show it
   pages: Record<PageId, string>
   // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer

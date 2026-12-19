@@ -52,6 +52,13 @@ export const en: Content = {
     ...showcase,
     ...details,
   },
+  onPhone: {
+    star: 'Star on GitHub',
+    copy: 'Copy link',
+    copied: 'Copied',
+    failed: "Couldn't copy",
+    line: 'Fenmyr is for Linux and Mac. Open this page on your computer to install it.',
+  },
   pages: {
     home: 'Home',
     whatsNew: "What's new",
