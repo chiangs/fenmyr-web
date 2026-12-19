@@ -7,15 +7,16 @@ import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle, toneWell } from '../../ui/public/card.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
-import { Tiles } from '../../ui/tile.tsx'
+import { TextTiles, Tiles } from '../../ui/tile.tsx'
+import { ProcessDrawing } from '../../ui/tile-art/process.tsx'
 import { Connections } from './connections.tsx'
-import { betaTiles, localTiles, myraTiles, prototypeTiles } from './home-tiles.tsx'
+import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
 import { RipePath } from './ripe-path.tsx'
 import { WorkFeatures } from './work-features.tsx'
 
-const { prototype, myra, work, local, access, built, beta, install, support } = en.sections
+const { prototype, process, myra, work, local, access, built, beta, install, support } = en.sections
 
 export interface HomeSection {
   id: SectionId
@@ -36,6 +37,7 @@ const leadIcons = {
   platforms: 1,
   prototype: 1,
   templates: 1,
+  users: 1,
   work: 1,
 } as const satisfies Record<string, number>
 
@@ -113,6 +115,19 @@ export const sections: readonly HomeSection[] = [
           alt={prototype.screenshotAlt}
         />
         <Tiles items={prototypeTiles} label={prototype.title} />
+      </>
+    ),
+  },
+  {
+    id: 'process',
+    title: process.title,
+    content: (
+      <>
+        <Lead icon="users" tone="mint">
+          {process.lead}
+        </Lead>
+        <ProcessDrawing labels={process.labels} />
+        <TextTiles items={processTiles} label={process.title} />
       </>
     ),
   },

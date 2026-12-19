@@ -16,6 +16,7 @@ export interface TileCopy {
 }
 
 export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'vibe' | 'git'
+export type ProcessTile = 'walk' | 'time' | 'simulate'
 export type LocalTile = 'offline' | 'files' | 'ask' | 'export'
 export type BetaTile = 'update' | 'channel' | 'report'
 export type WorkFeature = 'timer' | 'due' | 'collections' | 'docs' | 'wires'
@@ -36,12 +37,25 @@ export interface WorkLabels {
   wires: { idea: string; brief: string; becomes: string; shows: string }
 }
 
+// the words inside Prototype a process's drawing: the two people's sections with their notes, in the order a case
+// walks through them, the Walk through panel's tabs, and the line under its steps
+export interface ProcessLabels {
+  lanes: readonly [{ name: string; steps: readonly [string, string] }, { name: string; steps: readonly [string, string] }]
+  tabs: readonly [string, string, string]
+  note: string
+}
+
 export interface HomeSectionsCopy {
   prototype: FeatureCopy & {
     screenshotAlt: string
     tiles: Record<PrototypeTile, TileCopy>
     // the words inside the /vibe tile's drawing: the command, and the letters that stand for a font
     labels: { vibe: string; type: string }
+  }
+  // process's tiles have no drawing: the large drawing above them shows the process
+  process: FeatureCopy & {
+    tiles: Record<ProcessTile, TileCopy>
+    labels: ProcessLabels
   }
   ripe: SectionCopy & RipeCopy
   slash: SectionCopy & SlashCopy

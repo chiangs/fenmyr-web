@@ -1,7 +1,7 @@
 import type { HomeSectionsCopy } from './content.ts'
 
 // the home page's showcase sections, in British English. en.tsx spreads them into its sections
-export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 'slash' | 'work' | 'templates'> = {
+export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'process' | 'ripe' | 'myra' | 'slash' | 'work' | 'templates'> = {
   prototype: {
     title: 'From idea to prototype',
     lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build reads them.',
@@ -49,6 +49,32 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
       },
     },
     labels: { vibe: '/vibe', type: 'Aa' },
+  },
+  process: {
+    title: 'Prototype a process',
+    lead: 'Put the steps on notes, join them with arrowed wires and give each person a section. Myra builds a process you can walk through one case at a time.',
+    tiles: {
+      walk: {
+        title: 'Walk through a case',
+        body: "Step through one case and see who does what next, checked against the process's rules.",
+      },
+      time: {
+        title: 'See where the time goes',
+        body: "The Time tab shows where a case's time goes and which change would save the most.",
+      },
+      simulate: {
+        title: 'Simulate, an early version',
+        body: 'Run many cases through a model built from your cards to see where they pile up, and set changes side by side.',
+      },
+    },
+    labels: {
+      lanes: [
+        { name: 'Customer', steps: ['Asks for a refund', 'Sends the receipt'] },
+        { name: 'Support', steps: ['Checks the order', 'Approves it'] },
+      ],
+      tabs: ['Walk through', 'Time', 'Simulate'],
+      note: 'Case 3 of 12. The rules say a receipt comes before Support checks the order.',
+    },
   },
   ripe: {
     title: 'From budding idea to harvest',

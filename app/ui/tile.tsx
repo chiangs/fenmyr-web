@@ -108,3 +108,58 @@ export function Tiles(
     </ul>
   )
 }
+
+export interface TextTileItem {
+  key: string
+  title: string
+  body: RemixNode
+}
+
+// Tiles without a drawing, under a section's large drawing, which shows them. Above 52rem they are cards in a row of
+// three. At 52rem and below they are rows in one well, since a swipe row of words alone would hide most of them.
+const textTileStyle = css({
+  display: 'grid',
+  alignContent: 'start',
+  gap: '0.375rem',
+  padding: '1.375rem 1.5rem',
+  color: 'var(--on-raised-soft)',
+  '& h3': { fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--on-raised)' },
+  '& p': { fontSize: '0.96875rem', lineHeight: 1.5 },
+  '@media (max-width: 52rem)': {
+    padding: '0.75rem 0.875rem',
+    background: 'none',
+    boxShadow: 'none',
+    color: 'var(--ink-soft)',
+    '& h3': { color: 'var(--ink)' },
+  },
+})
+
+export function TextTiles(handle: Handle<{ items: readonly TextTileItem[]; label: string }>) {
+  return () => (
+    <ul
+      aria-label={handle.props.label}
+      mix={css({
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17rem), 1fr))',
+        gap: '1.75rem',
+        margin: 0,
+        padding: 0,
+        listStyle: 'none',
+        '@media (max-width: 52rem)': {
+          gap: '0.125rem',
+          padding: 'var(--well-pad, 0.5rem)',
+          borderRadius: 'var(--well-r, 16px)',
+          cornerShape: 'var(--corner, squircle)',
+          boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
+        },
+      })}
+    >
+      {handle.props.items.map((item) => (
+        <li key={item.key} mix={[cardStyle, textTileStyle]}>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}

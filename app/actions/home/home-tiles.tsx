@@ -1,6 +1,6 @@
 import type { RemixNode } from 'remix/component'
 
-import type { BetaTile, LocalTile, MyraTile, PrototypeTile, TileCopy, WorkFeature } from '../../content/content.ts'
+import type { BetaTile, LocalTile, MyraTile, ProcessTile, PrototypeTile, TileCopy, WorkFeature } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import type { Tone } from '../../ui/tile.tsx'
 import { AddKey, KeyCap, StopKey, UndoKey } from '../../ui/tile-art/key-cap.tsx'
@@ -13,7 +13,7 @@ import { Columns, DueList, Icon } from '../../ui/tile-art/work.tsx'
 import { TimerChip } from './timer-card.tsx'
 
 // each section's tiles: the order, the card tone and the drawing, with the words from the copy
-const { prototype, myra, work, local, beta } = en.sections
+const { prototype, process, myra, work, local, beta } = en.sections
 
 // a drawing, or one made for the tile's tone, for a drawing that paints in the tile's own colour, so the tone is
 // written once
@@ -36,6 +36,12 @@ export const prototypeTiles = tilesOf<PrototypeTile>(prototype.tiles, [
   ['vibe', 'mint', <Vibe command={prototype.labels.vibe} type={prototype.labels.type} />],
   ['git', 'pink', <Commits />],
 ])
+
+// Prototype a process's tiles have no drawing, since the large drawing above them shows the process
+export const processTiles = (['walk', 'time', 'simulate'] as const satisfies readonly ProcessTile[]).map((key) => ({
+  key,
+  ...process.tiles[key],
+}))
 
 export const myraTiles = tilesOf<MyraTile>(myra.tiles, [
   ['sees', 'sky', <AddKey label={myra.labels.add} />],
