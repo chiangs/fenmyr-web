@@ -178,9 +178,10 @@ The app's Words rules apply: British English, one thought per sentence, no long 
 - **No counts or thresholds the app can change.** Say what a number means, not the number: "before a large change", not "more than ten cards"; "Start from a template", not "Fifteen ways to start". A number stays when the visitor needs it exactly, such as the Node.js version to install, and inside a drawing, which is a picture of the app, such as the timer's presets.
 - **Section titles name the benefit,** in sentence case: "Works with what you already use", "Built to last".
 - **One exception to the two voices:** a note signed by the maker speaks as "I".
+- **The app's own words, quoted,** such as its release notes on What's new, stay as the app wrote them, brackets and all. They sit in a `<blockquote data-quoted>` that cites the app's repository, and the site's own words around them follow these rules.
 - **Commands and URLs are not copy.** They stay in components. Everything else is in `app/content/`.
 
-Check: `app/actions/copy.test.ts` checks British spelling, long dashes, brackets, ✦ and the tagline. Voice, accuracy and counts: nothing checks them; review does.
+Check: `app/actions/copy.test.ts` checks British spelling, long dashes, brackets, ✦ and the tagline, everywhere but inside a quote from the app. Voice, accuracy and counts: nothing checks them; review does.
 
 ## Accessibility
 
