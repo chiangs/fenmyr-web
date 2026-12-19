@@ -120,7 +120,7 @@ export function Connections(handle: Handle<{ copy: ConnectionsCopy }>) {
               <p>{copy.more.line}</p>
               <a
                 href="https://github.com/chiangs/fenmyr/issues/new?template=feature_request.yml"
-                mix={[linkStyle, css({ justifySelf: 'start' })]}
+                mix={[linkStyle, css({ justifySelf: 'start', color: 'var(--on-raised-link)' })]}
               >
                 {copy.more.suggest} →
               </a>
