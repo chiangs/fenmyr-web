@@ -6,6 +6,7 @@ import { routes } from '../routes.ts'
 
 const pages = [
   { name: 'home', path: routes.home.href(), status: 200 },
+  { name: "what's new", path: routes.whatsNew.href(), status: 200 },
   { name: 'not found', path: '/does-not-exist', status: 404 },
 ]
 

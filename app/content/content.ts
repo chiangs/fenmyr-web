@@ -83,6 +83,9 @@ export interface HomeSectionsCopy {
 
 export type SectionId = keyof HomeSectionsCopy
 
+// the site's pages; app/pages.ts lists them in order with their addresses
+export type PageId = 'home' | 'whatsNew'
+
 export interface Content {
   // title and description are what search results show; previewAlt describes the picture a shared link shows
   // platforms and author are what the structured data tells search engines
@@ -106,6 +109,9 @@ export interface Content {
     screenshotAlt: string
   }
   sections: HomeSectionsCopy
+  // each page's name, as the header's page switcher, the page menu and the footer show it
+  pages: Record<PageId, string>
+  whatsNew: { title: string; description: string; heading: string; lead: string }
   footer: {
     brand: string
     navLabel: string

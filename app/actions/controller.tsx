@@ -4,6 +4,7 @@ import { createController } from 'remix/router'
 import { assets } from '../assets.ts'
 import { routes } from '../routes.ts'
 import { HomePage } from './home/page.tsx'
+import { WhatsNewPage } from './whats-new/page.tsx'
 
 export default createController(routes, {
   actions: {
@@ -12,6 +13,9 @@ export default createController(routes, {
     },
     home(context) {
       return context.render(<HomePage />)
+    },
+    whatsNew(context) {
+      return context.render(<WhatsNewPage />)
     },
     async licences() {
       let notice = await readFile(new URL('../../NOTICE', import.meta.url), 'utf8')

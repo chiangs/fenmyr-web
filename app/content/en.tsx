@@ -51,6 +51,17 @@ export const en: Content = {
     ...showcase,
     ...details,
   },
+  pages: {
+    home: 'Home',
+    whatsNew: "What's new",
+  },
+  whatsNew: {
+    title: "What's new in Fenmyr · Updates to the idea canvas",
+    description:
+      'What changed in Fenmyr, the free idea canvas for Linux and macOS: each update in short lines, newest first.',
+    heading: "What's new",
+    lead: 'Each update in short lines, newest first.',
+  },
   footer: {
     brand: 'Fenmyr',
     navLabel: 'Footer',

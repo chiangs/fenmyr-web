@@ -41,7 +41,8 @@ Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/
 1. Add the route and its entry in `pages` in `tools/build.ts`, as AGENTS.md says.
 2. Pass `path`, a `title` and a `description` to `Document`, with the words in `app/content/en.tsx`, and pass its JSON-LD as `head`: at least a `WebPage`, or what the page is about.
 3. Add its canonical URL to `public/sitemap.xml`.
-4. Run `npm run check`.
+4. Add it to the list in `app/pages.ts`, so the header, the page menu and the footer link to it.
+5. Run `npm run check`.
 
 A second language, [#3](https://github.com/chiangs/fenmyr-web/issues/3), adds `hreflang` alternate links on every page and in the sitemap.
 

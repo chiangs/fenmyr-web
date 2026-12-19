@@ -4,6 +4,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { router } from '../router.tsx'
+import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { en } from '../content/en.tsx'
 import { screenshots, srcset } from '../ui/screenshots.ts'
@@ -206,6 +207,25 @@ describe('root controller', () => {
     }
     assert.deepEqual(runThemeScript(script, null, false).added, [preload('light')])
     assert.deepEqual(runThemeScript(script, null, true).added, [preload('dark')])
+  })
+
+  it("GET /whats-new shows the What's new page, indexed at its own address", async () => {
+    let response = await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))
+
+    assert.equal(response.status, 200)
+    let html = await response.text()
+    assert.match(html, new RegExp(`<h1[^>]*>${en.whatsNew.heading}</h1>`))
+    assert.ok(html.includes(`<link rel="canonical" href="https://www.fenmyr.com${routes.whatsNew.href()}"`), 'no canonical link')
+  })
+
+  it('the pages registry lists every page once, and the footer links to each', async () => {
+    assert.deepEqual(
+      pages.map((page) => page.id),
+      Object.keys(en.pages),
+    )
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let footer = html.slice(html.indexOf('<footer'))
+    for (let page of pages) assert.ok(footer.includes(`href="${page.href}"`), `the footer has no link to ${page.href}`)
   })
 
   it('GET an unknown path shows the not found page', async () => {

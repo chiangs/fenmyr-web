@@ -1,6 +1,7 @@
 import { css } from 'remix/component'
 
 import { en } from '../content/en.tsx'
+import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { Mark } from './mark.tsx'
 
@@ -61,6 +62,11 @@ export function SiteFooter() {
                 '& a': { color: 'var(--ink)', fontWeight: 600 },
               })}
             >
+              {pages.map((page) => (
+                <li key={page.id}>
+                  <a href={page.href}>{page.label}</a>
+                </li>
+              ))}
               <li>
                 <a href="https://github.com/chiangs/fenmyr">{en.footer.github}</a>
               </li>
