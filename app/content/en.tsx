@@ -61,7 +61,10 @@ export const en: Content = {
     description:
       'What changed in Fenmyr, the free idea canvas for Linux and macOS: each update in short lines, newest first.',
     heading: "What's new",
-    lead: 'Each update in short lines, newest first.',
+    lead: 'Each update in short lines, newest first. Fenmyr shows the same lines in Settings when an update is ready.',
+    releases: 'Releases',
+    latest: 'Latest',
+    download: 'Download',
   },
   footer: {
     brand: 'Fenmyr',

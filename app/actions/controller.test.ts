@@ -7,6 +7,7 @@ import { router } from '../router.tsx'
 import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { en } from '../content/en.tsx'
+import { releases } from '../content/releases.ts'
 import { screenshots, srcset } from '../ui/screenshots.ts'
 import { themeStorageKey, themes } from '../ui/themes.ts'
 import type { Mode } from '../ui/themes.ts'
@@ -223,6 +224,20 @@ describe('root controller', () => {
     let html = await response.text()
     assert.match(html, new RegExp(`<h1[^>]*>${en.whatsNew.heading}</h1>`))
     assert.ok(html.includes(`<link rel="canonical" href="https://www.fenmyr.com${routes.whatsNew.href()}"`), 'no canonical link')
+  })
+
+  it("GET /whats-new lists every release, links to each, and shows the newest open, quoted from the app", async () => {
+    let html = await (await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))).text()
+    let nav = html.slice(html.search(/<nav[^>]*data-releases/), html.indexOf('</nav>', html.search(/<nav[^>]*data-releases/)))
+    assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id), releases.map((release) => release.id))
+    assert.deepEqual([...html.matchAll(/<article[^>]*id="([^"]+)"/g)].map(([, id]) => id), releases.map((release) => release.id))
+    let [latest, ...earlier] = releases
+    let first = html.slice(html.indexOf(`id="${latest.id}"`), html.indexOf('</article>', html.indexOf(`id="${latest.id}"`)))
+    assert.ok(first.includes(`>${en.whatsNew.latest}</span>`), 'the newest release has no Latest pill')
+    assert.doesNotMatch(first, /<details/, 'the newest release is closed')
+    assert.equal(html.split('<details').length - 1, earlier.length, 'every older release should be closed')
+    assert.equal(html.split('<blockquote').length - 1, releases.length)
+    assert.equal(html.split('data-quoted').length - 1, releases.length, "a release's lines aren't marked as quoted")
   })
 
   it('the pages registry lists every page once, and the footer links to each', async () => {

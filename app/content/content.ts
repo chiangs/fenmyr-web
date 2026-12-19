@@ -122,7 +122,8 @@ export interface Content {
   sections: HomeSectionsCopy
   // each page's name, as the header's page switcher, the page menu and the footer show it
   pages: Record<PageId, string>
-  whatsNew: { title: string; description: string; heading: string; lead: string }
+  // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer
+  whatsNew: { title: string; description: string; heading: string; lead: string; releases: string; latest: string; download: string }
   footer: {
     brand: string
     navLabel: string

@@ -6,6 +6,7 @@ import { absolute } from '../../site.ts'
 import { SiteFooter } from '../../ui/site-footer.tsx'
 import { SiteHeader } from '../../ui/site-header.tsx'
 import { Document } from '../document.tsx'
+import { Releases } from './releases.tsx'
 
 const { title, description, heading, lead } = en.whatsNew
 const path = routes.whatsNew.href()
@@ -37,13 +38,22 @@ export function WhatsNewPage() {
           alignContent: 'start',
           gap: '1.25rem',
           maxWidth: '72rem',
-          minHeight: '60vh',
           marginInline: 'auto',
-          padding: 'clamp(2rem, 7vw, 5rem) clamp(1rem, 4vw, 2rem) 1rem',
+          padding: 'clamp(2rem, 7vw, 5rem) clamp(1rem, 4vw, 2rem) clamp(3rem, 8vw, 5.5rem)',
         })}
       >
         <h1 mix={css({ fontSize: 'clamp(2.25rem, 7vw, 3.5rem)' })}>{heading}</h1>
-        <p mix={css({ maxWidth: '44rem', fontSize: 'clamp(1.0625rem, 2vw, 1.1875rem)' })}>{lead}</p>
+        <p
+          mix={css({
+            maxWidth: '44rem',
+            marginBottom: 'clamp(0.75rem, 3vw, 1.75rem)',
+            color: 'var(--ink-soft)',
+            fontSize: 'clamp(1.0625rem, 2vw, 1.1875rem)',
+          })}
+        >
+          {lead}
+        </p>
+        <Releases />
       </main>
       <SiteFooter />
     </Document>
