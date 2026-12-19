@@ -55,6 +55,7 @@ npm run hmr
 | `npm run budget` | Counts `any`, casts, raw colours and long files against `tools/budget.json` |
 | `npm run images` | Makes the AVIF and WebP screenshots, and the link preview image, from the PNGs in `public/images/`. Run it after adding or changing one |
 | `npm run themes` | Writes `public/themes.css` from the app's eight themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
+| `npm run whatsnew` | Writes `app/content/releases.ts`, the What's new page's release notes, from the app's `WHATSNEW.md` at the commit pinned in `tools/whatsnew.ts`. Add `-- --check` to compare without writing |
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the types |
 

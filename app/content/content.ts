@@ -79,6 +79,18 @@ export interface HomeSectionsCopy {
 
 export type SectionId = keyof HomeSectionsCopy
 
+// One release in the app's WHATSNEW.md, as tools/whatsnew.ts reads it into app/content/releases.ts: its version, its
+// month as the heading names it, an id to link to, and its lines in the app's own words. Each line is a list of inline
+// parts, plain text, bold or code, as the markdown has them.
+export type ReleasePart = { text: string } | { bold: string } | { code: string }
+
+export interface Release {
+  id: string
+  version: string
+  month: string
+  lines: readonly (readonly ReleasePart[])[]
+}
+
 // the site's pages; app/pages.ts lists them in order with their addresses
 export type PageId = 'home' | 'whatsNew'
 
