@@ -10,6 +10,7 @@
   --shade: #000000;
   --pink-deep: #e88a24;
   --accent-glow: #f2ae74;
+  --accent-dim: 10%;
   --accent-text: #a84f00;
   --on-accent: #2a1a10;
   --select: #0087eb;
@@ -40,6 +41,7 @@
     --shade: #000000;
     --pink-deep: #eb8d28;
     --accent-glow: #f4b076;
+    --accent-dim: 10%;
     --accent-text: #eb8d28;
     --on-accent: #1d1410;
     --select: #3aa6ff;
@@ -70,6 +72,7 @@
   --shade: #000000;
   --pink-deep: #e88a24;
   --accent-glow: #f2ae74;
+  --accent-dim: 10%;
   --accent-text: #a84f00;
   --on-accent: #24160e;
   --select: #0089ed;
@@ -99,6 +102,7 @@
   --shade: #000000;
   --pink-deep: #c4502a;
   --accent-glow: #c5522d;
+  --accent-dim: 10%;
   --accent-text: #b34018;
   --on-accent: #ffffff;
   --select: #2464ca;
@@ -128,6 +132,7 @@
   --shade: #000000;
   --pink-deep: #8a3d00;
   --accent-glow: #8e430f;
+  --accent-dim: 10%;
   --accent-text: #873a00;
   --on-accent: #ffffff;
   --select: #0047b3;
@@ -157,6 +162,7 @@
   --shade: #000000;
   --pink-deep: #eb8d28;
   --accent-glow: #f4b076;
+  --accent-dim: 10%;
   --accent-text: #eb8d28;
   --on-accent: #1d1410;
   --select: #3aa6ff;
@@ -186,6 +192,7 @@
   --shade: #000000;
   --pink-deep: #e88a24;
   --accent-glow: #f2ae74;
+  --accent-dim: 10%;
   --accent-text: #e88a24;
   --on-accent: #1d1410;
   --select: #3aa6ff;
@@ -215,6 +222,7 @@
   --shade: #000000;
   --pink-deep: #6fe0c0;
   --accent-glow: #a1ead3;
+  --accent-dim: 10%;
   --accent-text: #6fe0c0;
   --on-accent: #0e1621;
   --select: #8ab4ff;
@@ -244,6 +252,7 @@
   --shade: #000000;
   --pink-deep: #ffb547;
   --accent-glow: #ffcc88;
+  --accent-dim: 10%;
   --accent-text: #ffb547;
   --on-accent: #141619;
   --select: #7cc0ff;
@@ -275,6 +284,7 @@
   --sink-lo: oklch(from var(--board) calc(l - .152) calc(c * 2.3) h);
   --sink-wash: transparent;
   --accent-shadow: rgb(from var(--pink-deep) r g b / .35);
+  --corner: round;
   --panel-r: 36px;
   --well-r: 28px;
   --well-pad: 12px;
@@ -289,11 +299,13 @@
   --float-fill: oklch(from var(--raised-fill) calc(l + .025) c h);
   --inset-shadow: inset 3px 3px 3px var(--sink-lo), inset 5px 5px 7px var(--sink-lo), inset -3px -3px 6px var(--sink-hi), inset 0 0 0 999px var(--sink-wash);
   --action-fill: linear-gradient(135deg, var(--accent-glow), var(--pink-deep)) var(--pink-deep);
+  --action-hover-fill: linear-gradient(135deg, color-mix(in oklab, var(--accent-glow), var(--shade) var(--accent-dim)), color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim))) color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim));
   --action-lift: -4px -4px 6px var(--lift-hi), -1px -1px 2px var(--lift-hi), 3px 4px 9px var(--accent-shadow);
 }
 
 [data-theme="clear"],
 [data-theme="lantern"] {
+  --corner: initial;
   --panel-r: initial;
   --well-r: initial;
   --well-pad: initial;
@@ -308,6 +320,7 @@
   --float-fill: initial;
   --inset-shadow: initial;
   --action-fill: initial;
+  --action-hover-fill: initial;
   --action-lift: initial;
 }
 
@@ -323,6 +336,7 @@
   --sink-lo: oklch(from var(--board) calc(l - .15) calc(c * .75) h);
   --sink-wash: color-mix(in oklab, var(--sink-lo) 24%, transparent);
   --accent-shadow: rgb(from var(--shade) r g b / .5);
+  --corner: round;
   --panel-r: 36px;
   --well-r: 28px;
   --well-pad: 12px;
@@ -337,6 +351,7 @@
   --float-fill: oklch(from var(--raised-fill) calc(l + .025) c h);
   --inset-shadow: inset 3px 3px 3px var(--sink-lo), inset 5px 5px 7px var(--sink-lo), inset -3px -3px 6px var(--sink-hi), inset 0 0 0 999px var(--sink-wash);
   --action-fill: linear-gradient(135deg, var(--accent-glow), var(--pink-deep)) var(--pink-deep);
+  --action-hover-fill: linear-gradient(135deg, color-mix(in oklab, var(--accent-glow), var(--shade) var(--accent-dim)), color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim))) color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim));
   --action-lift: -4px -4px 6px var(--lift-hi), -1px -1px 2px var(--lift-hi), 3px 4px 9px var(--accent-shadow);
 }
 
@@ -351,6 +366,7 @@
     --sink-lo: oklch(from var(--board) calc(l - .15) calc(c * .75) h);
     --sink-wash: color-mix(in oklab, var(--sink-lo) 24%, transparent);
     --accent-shadow: rgb(from var(--shade) r g b / .5);
+    --corner: round;
     --panel-r: 36px;
     --well-r: 28px;
     --well-pad: 12px;
@@ -365,6 +381,7 @@
     --float-fill: oklch(from var(--raised-fill) calc(l + .025) c h);
     --inset-shadow: inset 3px 3px 3px var(--sink-lo), inset 5px 5px 7px var(--sink-lo), inset -3px -3px 6px var(--sink-hi), inset 0 0 0 999px var(--sink-wash);
     --action-fill: linear-gradient(135deg, var(--accent-glow), var(--pink-deep)) var(--pink-deep);
+    --action-hover-fill: linear-gradient(135deg, color-mix(in oklab, var(--accent-glow), var(--shade) var(--accent-dim)), color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim))) color-mix(in oklab, var(--pink-deep), var(--shade) var(--accent-dim));
     --action-lift: -4px -4px 6px var(--lift-hi), -1px -1px 2px var(--lift-hi), 3px 4px 9px var(--accent-shadow);
   }
 }

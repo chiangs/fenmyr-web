@@ -75,13 +75,13 @@ export function HomePage() {
                   marginBottom: '4.5rem',
                   padding: '0.75rem 1rem',
                   borderRadius: '24px',
-                  cornerShape: 'squircle',
+                  cornerShape: 'var(--corner, squircle)',
                   background: 'var(--card-butter)',
                   color: 'var(--card-butter-ink)',
                   fontFamily: 'var(--hand)',
                   fontSize: '1.0625rem',
                   lineHeight: 1.4,
-                  boxShadow: '0 8px 24px rgba(var(--sh), calc(.2 * var(--sh-k)))',
+                  boxShadow: 'var(--float-shadow, 0 8px 24px rgba(var(--sh), calc(.2 * var(--sh-k))))',
                 })}
               >
                 {en.hero.bubble}

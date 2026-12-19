@@ -2,6 +2,8 @@ import { clientEntry, css, on } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { TemplateGroup, TemplateId, TemplateRole, TemplatesCopy } from '../../../content/content.ts'
+import { toneWell } from '../../../ui/public/card.ts'
+import { raisedEdge, raisedHover, raisedOr } from '../../../ui/public/raised.ts'
 
 type Thumb = 'quad' | 'columns' | 'flow' | 'tree' | 'scatter' | 'list' | 'screens' | 'board' | 'window'
 
@@ -101,20 +103,49 @@ const hidden = css({
   whiteSpace: 'nowrap',
 })
 
+// The app's chosen in a picker: the chips lie flat in a well, and the chosen one rises out of it as a raised piece with its
+// words in the accent, never filled with it. Where the raised variables are initial, as in Clear and Lantern, the chips
+// fall back to white ones with an edge, the chosen one filled with the accent. Each colour that differs is a custom
+// property made with raisedOr, which the fallback replaces there.
+const chipsStyle = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '0.25rem',
+  justifySelf: 'start',
+  // 5px in a raised look, the app's for a picker's well, and none where it falls back
+  padding: 'calc(var(--well-pad, 7px) - 7px)',
+  borderRadius: '1.5rem',
+  cornerShape: 'var(--corner, squircle)',
+  boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
+  ':root:not([data-js]) &': { display: 'none' },
+})
+
 const chipStyle = css({
-  padding: '0.375rem 0.875rem',
-  border: '1px solid var(--border)',
-  borderRadius: '999px',
-  background: 'var(--card-white)',
-  color: 'var(--card-white-ink)',
+  '--chip-fill': raisedOr('transparent'),
+  '--chip-edge': raisedOr('transparent'),
+  '--chip-chosen-ink': raisedOr('var(--accent-text)'),
+  minHeight: '2.75rem',
+  padding: '0.375rem 1rem',
+  border: '1px solid var(--chip-edge, var(--border))',
+  borderRadius: 'var(--r-full, 999px)',
+  cornerShape: 'var(--corner, squircle)',
+  background: 'var(--chip-fill, var(--card-white))',
+  color: 'var(--on-raised-soft)',
   font: 'inherit',
   fontSize: '0.9375rem',
   fontWeight: 600,
   cursor: 'pointer',
-  '& span': { marginLeft: '0.375rem', color: 'var(--card-white-soft)', fontWeight: 400 },
-  '&[aria-pressed="true"]': { borderColor: 'var(--pink-deep)', background: 'var(--pink-deep)', color: 'var(--on-accent)' },
-  '&[aria-pressed="true"] span': { color: 'inherit' },
+  '& span': { marginLeft: '0.375rem', fontWeight: 400 },
+  '@media (hover: hover)': { '&:hover': { background: raisedHover, color: 'var(--on-raised)' } },
+  '&[aria-pressed="true"]': {
+    borderColor: 'var(--chip-edge, var(--pink-deep))',
+    background: 'var(--raised-fill, var(--pink-deep))',
+    color: 'var(--chip-chosen-ink, var(--on-accent))',
+    fontWeight: 700,
+    boxShadow: 'var(--raised-shadow-sm, 0 0 0 0 transparent)',
+  },
   '&:focus-visible': { outline: '3px solid var(--select)', outlineOffset: '2px' },
+  ...raisedEdge,
 })
 
 export const TemplateGallery = clientEntry(
@@ -139,16 +170,7 @@ export const TemplateGallery = clientEntry(
         <div mix={css({ display: 'grid', gap: '1.25rem', containerType: 'inline-size' })}>
           {/* the chips render on the server too, so they take their space before the island starts; without
               JavaScript, which the head script marks with data-js, they stay hidden and all of them show */}
-          <div
-            role="group"
-            aria-label={copy.filter}
-            mix={css({
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-              ':root:not([data-js]) &': { display: 'none' },
-            })}
-          >
+          <div role="group" aria-label={copy.filter} mix={chipsStyle}>
               <button type="button" aria-pressed={role === null} mix={[chipStyle, on('click', () => choose(null))]}>
                 {copy.all}
                 <span>{templates.length}</span>
@@ -172,7 +194,7 @@ export const TemplateGallery = clientEntry(
             mix={css({
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr))',
-              gap: '0.75rem',
+              gap: '1rem',
               margin: 0,
               padding: 0,
               listStyle: 'none',
@@ -197,12 +219,14 @@ export const TemplateGallery = clientEntry(
                     alignItems: 'center',
                     gap: '0.875rem',
                     padding: '0.75rem',
-                    borderRadius: '18px',
-                    cornerShape: 'squircle',
-                    background: 'var(--card-white)',
-                    color: 'var(--card-white-soft)',
+                    borderRadius: 'var(--well-r, 18px)',
+                    cornerShape: 'var(--corner, squircle)',
+                    background: 'var(--raised-fill, var(--card-white))',
+                    color: 'var(--on-raised-soft)',
+                    // a small card in a dense grid, so a chip's lift, which keeps clear of its neighbours
                     boxShadow:
-                      'var(--card-edge, 0 0 0 0 transparent), 0 6px 18px rgba(var(--sh), calc(.08 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k)))',
+                      'var(--raised-shadow-sm, var(--card-edge, 0 0 0 0 transparent), 0 6px 18px rgba(var(--sh), calc(.08 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))',
+                    ...raisedEdge,
                     '&[data-faded]': { opacity: 0.3, filter: 'saturate(0.4)' },
                     // two columns need 2 × 15.5rem and the gap. Below that, in one column, the matches move to the
                     // top, so the visitor doesn't scroll past faded cards; a column's height is the same in any
@@ -223,8 +247,10 @@ export const TemplateGallery = clientEntry(
                         gap: '3px',
                         height: '3.5rem',
                         padding: '0.3125rem',
-                        borderRadius: '10px',
+                        borderRadius: 'var(--row-r, 10px)',
+                        cornerShape: 'var(--corner, squircle)',
                         background: 'var(--card-peach)',
+                        boxShadow: toneWell,
                       }),
                       thumbStyles[template.thumb],
                     ]}
@@ -239,7 +265,7 @@ export const TemplateGallery = clientEntry(
                     >
                       {copy.groups[template.group]}
                     </small>
-                    <strong mix={css({ color: 'var(--card-white-ink)', fontSize: '1rem', fontWeight: 800 })}>{name}</strong>
+                    <strong mix={css({ color: 'var(--on-raised)', fontSize: '1rem', fontWeight: 800 })}>{name}</strong>
                     <span mix={css({ fontSize: '0.875rem', lineHeight: 1.4 })}>{line}</span>
                   </span>
                 </li>

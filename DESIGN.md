@@ -6,7 +6,7 @@ The values below come from the code: `public/styles.css`, `app/ui/` and `app/act
 
 ## The feel
 
-The site is the app's calm Nordic paper, with playful moments from Myra and the demos. Most of the page is quiet: dotted board, white cards, warm shadows. The colour and motion go where they explain something. It stays light and fast, and nothing moves without a reason.
+The site is the app's calm Nordic paper, with playful moments from Myra and the demos. Most of the page is quiet: a dotted board, with cards raised from it in its own colour and lit from the top left, as the app's panels are. The colour and motion go where they explain something. It stays light and fast, and nothing moves without a reason.
 
 Every section answers one question a visitor has, in the order they would ask it, and shows rather than tells: a drawing, a demo, a real screenshot.
 
@@ -30,19 +30,21 @@ The site's own colour tokens, in `public/styles.css`, are the same in every them
 
 | Token | Use |
 |---|---|
+| `--on-raised`, `--on-raised-soft`, `--on-raised-link` | The words on a raised surface: the board's `--ink`, `--ink-soft` and `--accent-text`, or the white card's inks in Clear and Lantern. Each board ink is mixed with `--raised-fill` at 0%, which changes nothing but makes it invalid where the raised variables are `initial`, so the card's ink applies there. `raisedOr` in `app/ui/public/raised.ts` writes the same trick for a colour of a component's own |
 | `--logo-tile`, `--logo-ink` | The tile behind another tool's logo, white so the logo keeps its brand colours, and the ink for logos drawn as masks |
 | `--glow-red`, `--glow-green` | Myra's glow on the timer card, as in the app |
 | `--paper`, `--paper-ink` | A sheet of paper and the pen on it, as in the Start on paper drawing. White and dark in every theme, as real paper is |
 | `--myra-*` | Myra's pixels. Nothing else uses them |
 
-The same file also defines `--font` and `--hand`, the two font stacks, `--pill-r`, the `12px` corner for buttons and small squares, and `--island-gap`, `--header-min` and `--header-h`: the gap between the header's island and the screen's edge, the header's height with one row of links, and its real height, which the header's script keeps and which is `--header-min` without JavaScript. `--header-h` sets the held place, the scroll padding, the room the page keeps for the island at the bottom, and where the header's popovers open.
+The same file also defines `--font` and `--hand`, the two font stacks, `--pill-r`, the `12px` corner for buttons and small squares where the raised look's radii fall back, and `--island-gap`, `--header-min` and `--header-h`: the gap between the header's island and the screen's edge, the header's height with one row of links, and its real height, which the header's script keeps and which is `--header-min` without JavaScript. `--header-h` sets the held place, the scroll padding, the room the page keeps for the island at the bottom, and where the header's popovers open.
 
 How the colours are used:
 
 - **The accent,** `--pink-deep`, fills primary buttons and marks the one thing that matters in a drawing: the newest capture, the slider's handle, the last commit. As text, the accent is `--accent-text`.
 - **Card tones,** `--card-<tone>`, fill tile drawings and Lead icons. Within one section's tiles, each tone appears once.
-- **Text on a tone** is `--card-butter-ink`, which reads on every pastel tone in both modes. Text on a card is `--card-white-ink`, or `--card-white-soft` for the quieter line.
-- **Shadows** are `rgba(var(--sh), …)` scaled by `--sh-k`, so they stay warm in light mode and dim in dark mode.
+- **Text on a tone** is `--card-butter-ink`, which reads on every pastel tone in both modes. Text on a card or any other raised surface is `--on-raised`, or `--on-raised-soft` for the quieter line, and a link on it is `--on-raised-link`. Inside a drawing, the app's own white pieces keep `--card-white` and `--card-white-ink`.
+- **Shadows** are the app's raised look, which `npm run themes` copies: `--raised-shadow` lifts a card, `--raised-shadow-sm` a pill, a chip or a small card, `--rest-shadow` the header's island, `--float-shadow` a popup and Myra's bubble, `--inset-shadow` sinks a well, and `--action-lift` lifts the main action. The light and the shade are worked out from `--board`, so a warm board is lit warm. Clear and Lantern set them to `initial`, so a rule reads each with the look it had as the fallback, `var(--raised-shadow, …)`: warm shadows in `rgba(var(--sh), …)`, scaled by `--sh-k` so they stay warm in light mode and dim in dark mode. A well that holds a card tone, such as a tile's drawing box, uses `toneWell` from `app/ui/public/card.ts`, the well without the wash a dark look lays over a well's inside, so the tone stays as it is.
+- **With more contrast, less transparency or forced colours,** a raised surface gets a `1px` `--border` edge, `raisedEdge` in `app/ui/public/raised.ts`, since a soft shadow no longer tells it from the board.
 - **Text sits on solid colour.** A translucent card lets the page through, and its text can fall below contrast.
 
 Checks: the budget's `rawColours` count, `app/ui/themes.test.ts` for tokens that are used but not defined, and `npm run themes -- --check` against the app.
@@ -63,19 +65,21 @@ Nothing checks these sizes; review does.
 
 ## Shape and space
 
-- **Cards** use `cardStyle` from `app/ui/card.ts`: a `24px` squircle, `--card-white`, two warm shadows, and `--card-edge`, the outline that Clear and Lantern add.
-- **Buttons** are `ButtonLink`: at least `2.75rem` tall, `--pill-r` squircle corners, and weight 600.
-  - The primary button is the accent fill, and a section has at most one.
-  - `quiet` is the white secondary button.
+- **One round corner** for everything off the board, `--corner`, as in the app's raised look; Clear and Lantern keep their squircles. Radii come from the app's tokens: `--panel-r`, `36px`, for a card, `--well-r`, `28px`, for a well, `--row-r`, `16px`, for a row or a code box in a well, and `--r-full` for a pill or a circle. Drawings of the app keep their own shapes.
+- **Cards** use `cardStyle` from `app/ui/public/card.ts`: raised off the board in `--raised-fill`, the board's colour, with `--raised-shadow` and the panel corner. Clear and Lantern keep the `24px` squircle in `--card-white`, two warm shadows and `--card-edge`. Cards in a grid sit `1.75rem` apart, so each one's light and shade have room beside its neighbour's. A small card in a dense grid, such as a template, has a chip's lift, `--raised-shadow-sm`.
+- **Buttons** are `ButtonLink`: at least `2.75rem` tall, fully round, and weight 600.
+  - The primary button is the app's main action, `--action-fill`, the accent's gradient, with `--action-lift`, and a section has at most one. Clear and Lantern keep the flat accent fill.
+  - `quiet` is a raised pill, `raisedPill`, in the board's colour with `--raised-shadow-sm`. Clear and Lantern keep the white button.
 - **Text links** that lead on end with ` →`, as in "How to connect each one →".
 - **Small squares:**
-  - Lead icons are `3rem` with `--pill-r` corners. The icon is line art, never a filled shape, as the app draws its icons in Phosphor's regular weight; for the cloudberry that is `mark-outline.svg`, enlarged 1.2 times in `leadIcons` so it fills its box as the others do without heavier lines. A test fails when a masked icon on the page is missing from `public/images/`.
+  - Lead icons are `3rem` round wells in a card tone, sunk into the board, with `--pill-r` squircle corners in Clear and Lantern. The icon is line art, never a filled shape, as the app draws its icons in Phosphor's regular weight; for the cloudberry that is `mark-outline.svg`, enlarged 1.2 times in `leadIcons` so it fills its box as the others do without heavier lines. A test fails when a masked icon on the page is missing from `public/images/`.
   - Logo tiles are `3.25rem` with `14px` corners, in `--logo-tile`.
-  - Tile drawings sit in a box `6.5rem` tall with `16px` corners. It shrinks to `5.5rem`, and the drawing to 80%, under `34rem`.
-- **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a soft shadow. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
+  - Tile drawings sit in a well, `6.5rem` tall with `--well-r` corners, filled with the tile's tone. It shrinks to `5.5rem`, and the drawing to 80%, under `34rem`. Clear and Lantern keep the flat box with `16px` corners.
+- **Wells:** what sinks into a card is a well, `--inset-shadow`: the code to install, the slash demo's field, which is fully round as the app's chat field is, and the template filter's track.
+- **Myra's bubble** is `--card-butter` with `--hand` at about `1.0625rem` and a popup's shade, `--float-shadow`. Its corners are a `20px` to `24px` squircle. A bubble that speaks from beside Myra, as in From budding idea to harvest, keeps one small corner, `6px`, as its tail.
 - **Floating chrome,** the header's island, its menu and the theme panel, uses `24px` squircle corners, the app's card corner, so the outer curve follows the `--pill-r` buttons and rows inside it. Header links are pills that tint on hover, only where the device can hover, so a tapped link doesn't stay lit.
-- **Filter chips and pills** are fully round, `999px`.
-- **Something not here yet** gets a dashed outline and no shadow, on solid paper, as with More to come in Connections. A dashed *wire* is different: inside a drawing of a board, it is an optional path, as in the app.
+- **Filter chips** follow the app's chosen in a picker: they lie flat in a well, and the chosen one rises out of it as a raised piece with its words in `--accent-text` at weight 700. No chip is filled with the accent. Clear and Lantern keep the outlined chips, the chosen one in the accent. Chips and pills are fully round.
+- **Something not here yet** gets a dashed outline and no shadow, in the card's fill, as with More to come in Connections. A dashed *wire* is different: inside a drawing of a board, it is an optional path, as in the app.
 
 Nothing checks these shapes; review does.
 

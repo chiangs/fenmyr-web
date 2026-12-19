@@ -67,6 +67,17 @@ describe('themes', () => {
     })
   }
 
+  for (let theme of themes) {
+    it(`${theme.id} draws ${theme.surface} surfaces, as its raised variables say`, () => {
+      let block = [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+        ([, selector = '', body = '']) => selector.includes(`[data-theme="${theme.id}"]`) && body.includes('--raised-shadow:'),
+      )
+      let value = /--raised-shadow:\s*([^;]+);/.exec(block?.[2] ?? '')?.[1]
+      assert.ok(value, `public/themes.css sets no --raised-shadow for ${theme.id}`)
+      assert.equal(value === 'initial' ? 'solid' : 'raised', theme.surface)
+    })
+  }
+
   it('every token the site reads is defined', () => {
     let known = new Set([...defined(themesCss), ...defined(stylesCss)])
     let used = [stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))].flatMap((text) =>

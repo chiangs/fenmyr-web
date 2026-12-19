@@ -2,7 +2,7 @@ import type { Handle } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { ConnectionId, ConnectionsCopy } from '../../content/content.ts'
-import { cardStyle } from '../../ui/card.ts'
+import { cardStyle } from '../../ui/public/card.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 
 // Each tool's own logo, self-hosted from its official source, as NOTICE lists. Claude Code shows a plain icon,
@@ -24,8 +24,8 @@ const cardLayout = css({
   alignItems: 'start',
   gap: '1rem',
   padding: '1.125rem',
-  color: 'var(--card-white-soft)',
-  '& h3': { fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--card-white-ink)' },
+  color: 'var(--on-raised-soft)',
+  '& h3': { fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--on-raised)' },
   '& p': { fontSize: '0.96875rem', lineHeight: 1.5 },
 })
 
@@ -36,7 +36,7 @@ const tileStyle = css({
   height: '3.25rem',
   overflow: 'hidden',
   borderRadius: '14px',
-  cornerShape: 'squircle',
+  cornerShape: 'var(--corner, squircle)',
   background: 'var(--logo-tile)',
   boxShadow: '0 0 0 1px rgba(var(--sh), calc(.12 * var(--sh-k)))',
 })
@@ -51,7 +51,7 @@ export function Connections(handle: Handle<{ copy: ConnectionsCopy }>) {
           mix={css({
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 19rem), 1fr))',
-            gap: '1rem',
+            gap: '1.75rem',
             margin: 0,
             padding: 0,
             listStyle: 'none',
@@ -102,10 +102,10 @@ export function Connections(handle: Handle<{ copy: ConnectionsCopy }>) {
             mix={[
               cardLayout,
               css({
-                border: '1.5px dashed color-mix(in oklab, var(--card-white-ink) 28%, transparent)',
-                borderRadius: '24px',
-                cornerShape: 'squircle',
-                background: 'var(--card-white)',
+                border: '1.5px dashed color-mix(in oklab, var(--on-raised) 28%, transparent)',
+                borderRadius: 'var(--panel-r, 24px)',
+                cornerShape: 'var(--corner, squircle)',
+                background: 'var(--raised-fill, var(--card-white))',
               }),
             ]}
           >

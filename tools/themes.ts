@@ -20,6 +20,7 @@ const tokens = [
   '--shade',
   '--pink-deep',
   '--accent-glow',
+  '--accent-dim',
   '--accent-text',
   '--on-accent',
   '--select',
@@ -50,6 +51,7 @@ const raised = [
   '--sink-lo',
   '--sink-wash',
   '--accent-shadow',
+  '--corner',
   '--panel-r',
   '--well-r',
   '--well-pad',
@@ -64,6 +66,7 @@ const raised = [
   '--float-fill',
   '--inset-shadow',
   '--action-fill',
+  '--action-hover-fill',
   '--action-lift',
 ] as const
 // --panel is the person's own panel colour in the app; the site has none, so --raised-fill falls back to --surface
@@ -83,6 +86,7 @@ const appThemes: Record<ThemeId, { id: string; classes: string[] }> = {
 const shapes: Record<string, RegExp> = {
   '--sh': /^\d{1,3}, \d{1,3}, \d{1,3}$/,
   '--sh-k': /^\d+(?:\.\d+)?$/,
+  '--accent-dim': /^\d+%$/,
   '--shade': /^#000000$/,
 }
 const hex = /^#(?:[0-9a-f]{6}|[0-9a-f]{3})$/i
@@ -163,8 +167,16 @@ const bodySelector = /^body((?:\.[\w-]+)*)$/
 // the class the app's Settings, Appearance, Look, Panels, Glass puts on <body>; the site has no such setting
 const glassOn = 'glass-panels'
 
+// the classes the app puts on <body>; a rule with a bare class of its own, such as .card resetting --corner, is one element's
+const bodyClasses = new Set([...Object.values(appThemes).flatMap((theme) => theme.classes), glassOn])
+
 function pageLevel(selector: string) {
-  return split(selector, ',').some((part) => /^(?::root|html|body)?(?:[.#:[][^\s>+~]*)?$/.test(part.trim()))
+  return split(selector, ',').some((part) => {
+    let match = /^(:root|html|body)?((?:[.#:[][^\s>+~]*)?)$/.exec(part.trim())
+    if (!match) return false
+    let classes = [...(match[2] ?? '').matchAll(/\.([\w-]+)/g)].map(([, name = '']) => name)
+    return Boolean(match[1]) || classes.length === 0 || classes.some((name) => bodyClasses.has(name))
+  })
 }
 
 function checkSelectors(rules: Rule[]) {

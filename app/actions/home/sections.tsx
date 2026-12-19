@@ -4,7 +4,7 @@ import { css } from 'remix/component'
 import type { SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
-import { cardStyle } from '../../ui/card.ts'
+import { cardStyle, toneWell } from '../../ui/public/card.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
 import { Tiles } from '../../ui/tile.tsx'
@@ -54,8 +54,10 @@ function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; child
             placeItems: 'center',
             width: '3rem',
             height: '3rem',
-            borderRadius: 'var(--pill-r)',
-            cornerShape: 'squircle',
+            // a well sunk into the board, fully round in a raised look
+            borderRadius: 'var(--r-full, var(--pill-r))',
+            cornerShape: 'var(--corner, squircle)',
+            boxShadow: toneWell,
           })}
         >
           <span
@@ -82,15 +84,15 @@ function Points(handle: Handle<{ items: RemixNode[] }>) {
       mix={css({
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
-        gap: '1rem',
+        gap: '1.75rem',
         margin: 0,
         padding: 0,
         listStyle: 'none',
-        '& strong': { color: 'var(--card-white-ink)', fontWeight: 800 },
+        '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
       })}
     >
       {handle.props.items.map((item, index) => (
-        <li key={index} mix={[cardStyle, css({ padding: '1.25rem 1.375rem', color: 'var(--card-white-soft)' })]}>
+        <li key={index} mix={[cardStyle, css({ padding: '1.25rem 1.375rem', color: 'var(--on-raised-soft)' })]}>
           {item}
         </li>
       ))}
@@ -229,9 +231,10 @@ export const sections: readonly HomeSection[] = [
             maxWidth: '44rem',
             margin: 0,
             padding: '1.25rem 1.5rem',
-            borderRadius: '24px',
-            cornerShape: 'squircle',
+            borderRadius: 'var(--panel-r, 24px)',
+            cornerShape: 'var(--corner, squircle)',
             background: 'var(--card-peach)',
+            boxShadow: 'var(--raised-shadow, 0 0 0 0 transparent)',
             color: 'var(--card-butter-ink)',
           })}
         >
@@ -284,21 +287,23 @@ export const sections: readonly HomeSection[] = [
           mix={css({
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
-            gap: '1.25rem',
+            gap: '1.75rem',
           })}
         >
           <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
             <h3 mix={css({ fontSize: '1.375rem' })}>{install.fromCode.title}</h3>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.note}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.note}</p>
+            {/* a well sunk into the card; a solid theme keeps the tinted box */}
             <pre
               mix={css({
                 margin: 0,
                 padding: '1rem 1.125rem',
                 overflowX: 'auto',
-                borderRadius: 'var(--pill-r)',
-                cornerShape: 'squircle',
-                background: 'color-mix(in oklab, var(--card-white-ink) 7%, var(--card-white))',
-                color: 'var(--card-white-ink)',
+                borderRadius: 'var(--row-r, var(--pill-r))',
+                cornerShape: 'var(--corner, squircle)',
+                background: 'var(--raised-fill, color-mix(in oklab, var(--card-white-ink) 7%, var(--card-white)))',
+                boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
+                color: 'var(--on-raised)',
                 lineHeight: 1.7,
               })}
             >
@@ -306,12 +311,12 @@ export const sections: readonly HomeSection[] = [
                 {'git clone https://github.com/chiangs/fenmyr.git\ncd fenmyr\n./install.sh'}
               </code>
             </pre>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.result}</p>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.updates}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.result}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.updates}</p>
           </div>
           <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
             <h3 mix={css({ fontSize: '1.375rem' })}>{install.appImage.title}</h3>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.appImage.note}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.appImage.note}</p>
             <div>
               <ButtonLink href="https://github.com/chiangs/fenmyr/releases">{install.appImage.button}</ButtonLink>
             </div>
@@ -338,9 +343,9 @@ export const sections: readonly HomeSection[] = [
         ]}
       >
         <Myra pose="love" label={support.myraAlt} size="6.375rem" lazy />
-        <div mix={css({ flex: '1 1 20rem', display: 'grid', gap: '1rem', color: 'var(--card-white-soft)' })}>
-          <p mix={css({ fontSize: '1.1875rem', color: 'var(--card-white-ink)' })}>{support.pitch}</p>
-          <p mix={css({ '& a': { color: 'var(--card-white-link)' } })}>{support.star}</p>
+        <div mix={css({ flex: '1 1 20rem', display: 'grid', gap: '1rem', color: 'var(--on-raised-soft)' })}>
+          <p mix={css({ fontSize: '1.1875rem', color: 'var(--on-raised)' })}>{support.pitch}</p>
+          <p mix={css({ '& a': { color: 'var(--on-raised-link)' } })}>{support.star}</p>
           <div>
             <ButtonLink href="https://github.com/sponsors/chiangs">{support.sponsor}</ButtonLink>
           </div>

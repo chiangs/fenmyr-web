@@ -2,7 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css, unsafeHTML } from 'remix/component'
 
 import type { HomeSectionsCopy, WorkFeature } from '../../content/content.ts'
-import { cardStyle } from '../../ui/card.ts'
+import { cardStyle, wellStyle } from '../../ui/public/card.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import { Tiles } from '../../ui/tile.tsx'
 import { WiresArt } from '../../ui/tile-art/wires.tsx'
@@ -46,7 +46,7 @@ const largeStyle = css({
   alignItems: 'center',
   gap: '1.5rem',
   padding: '0.875rem',
-  color: 'var(--card-white-soft)',
+  color: 'var(--on-raised-soft)',
 })
 
 const largeArtStyle = css({
@@ -55,8 +55,6 @@ const largeArtStyle = css({
   minHeight: '17rem',
   padding: '2rem 1rem',
   overflow: 'hidden',
-  borderRadius: '16px',
-  cornerShape: 'squircle',
   color: 'var(--card-butter-ink)',
   containerType: 'inline-size',
   '@media (width < 26rem)': { minHeight: '14rem', paddingInline: '0.5rem' },
@@ -97,7 +95,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
               <div
                 aria-hidden="true"
                 style={{ background: `var(--card-${tones.get(feature) ?? 'butter'})` }}
-                mix={largeArtStyle}
+                mix={[wellStyle, largeArtStyle]}
               >
                 <span mix={feature === 'timer' ? undefined : enlarge}>{largeArt(feature, copy.labels)}</span>
               </div>
@@ -106,10 +104,10 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
                   display: 'grid',
                   gap: '0.75rem',
                   padding: '0.5rem 0.75rem 1rem',
-                  '& code, & strong': { color: 'var(--card-white-ink)' },
+                  '& code, & strong': { color: 'var(--on-raised)' },
                 })}
               >
-                <h3 mix={css({ fontSize: '1.5rem', color: 'var(--card-white-ink)' })}>{words.title}</h3>
+                <h3 mix={css({ fontSize: '1.5rem', color: 'var(--on-raised)' })}>{words.title}</h3>
                 {words.more.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}

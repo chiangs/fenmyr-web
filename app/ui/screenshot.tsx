@@ -22,10 +22,10 @@ export function Screenshot(handle: Handle<ScreenshotProps>) {
         mix={css({
           overflow: 'hidden',
           borderRadius: '24px',
-          cornerShape: 'squircle',
-          background: 'var(--card-white)',
+          cornerShape: 'var(--corner, squircle)',
+          background: 'var(--raised-fill, var(--card-white))',
           boxShadow:
-            '0 18px 48px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 2px 6px rgba(var(--sh), calc(.08 * var(--sh-k)))',
+            'var(--raised-shadow, 0 18px 48px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 2px 6px rgba(var(--sh), calc(.08 * var(--sh-k))))',
         })}
       >
         {modes.map((mode) => (

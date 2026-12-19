@@ -1,7 +1,7 @@
 import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
-import { cardStyle } from './card.ts'
+import { cardStyle, wellStyle } from './public/card.ts'
 
 export type Tone = 'butter' | 'pink' | 'mint' | 'sky' | 'lilac' | 'peach'
 
@@ -18,10 +18,10 @@ const tileStyle = css({
   alignContent: 'start',
   gap: '0.75rem',
   padding: '0.875rem 0.875rem 1.25rem',
-  color: 'var(--card-white-soft)',
-  '& h3': { paddingInline: '0.375rem', fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--card-white-ink)' },
+  color: 'var(--on-raised-soft)',
+  '& h3': { paddingInline: '0.375rem', fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--on-raised)' },
   '& p': { paddingInline: '0.375rem', fontSize: '0.96875rem', lineHeight: 1.5 },
-  '& strong': { color: 'var(--card-white-ink)', fontWeight: 800 },
+  '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
 })
 
 const artStyle = css({
@@ -30,8 +30,6 @@ const artStyle = css({
   placeItems: 'center',
   height: '6.5rem',
   overflow: 'hidden',
-  borderRadius: '16px',
-  cornerShape: 'squircle',
   color: 'var(--card-butter-ink)',
   '@media (max-width: 34rem)': { height: '5.5rem', '& > *': { scale: '0.8' } },
 })
@@ -43,7 +41,7 @@ export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: bool
       mix={css({
         display: 'grid',
         gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${handle.props.narrow ? '14.5rem' : '17rem'}), 1fr))`,
-        gap: '1rem',
+        gap: '1.75rem',
         margin: 0,
         padding: 0,
         listStyle: 'none',
@@ -51,7 +49,7 @@ export function Tiles(handle: Handle<{ items: readonly TileItem[]; narrow?: bool
     >
       {handle.props.items.map((item) => (
         <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
-          <div aria-hidden="true" style={{ background: `var(--card-${item.tone})` }} mix={artStyle}>
+          <div aria-hidden="true" style={{ background: `var(--card-${item.tone})` }} mix={[wellStyle, artStyle]}>
             {item.art}
           </div>
           <h3>{item.title}</h3>

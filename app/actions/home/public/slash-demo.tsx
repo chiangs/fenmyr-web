@@ -2,6 +2,7 @@ import { clientEntry, css, on } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { SlashCommand, SlashCopy, SlashGroup } from '../../../content/content.ts'
+import { cardStyle } from '../../../ui/public/card.ts'
 import { Myra } from '../../../ui/public/myra.tsx'
 import { MyraMoveEvent } from '../../../ui/public/myra-event.ts'
 
@@ -46,7 +47,7 @@ const listStyle = css({
   '&:empty': { display: 'none' },
   '& [data-group]': {
     padding: '0.625rem 0.625rem 0.25rem',
-    color: 'var(--card-white-soft)',
+    color: 'var(--on-raised-soft)',
     fontSize: '0.75rem',
     fontWeight: 600,
     letterSpacing: '0.06em',
@@ -56,13 +57,14 @@ const listStyle = css({
     display: 'grid',
     gap: '0.0625rem',
     padding: '0.4375rem 0.625rem',
-    borderRadius: '10px',
+    borderRadius: 'var(--row-r, 10px)',
+    cornerShape: 'var(--corner, squircle)',
     cursor: 'pointer',
   },
   '& [aria-selected="true"]': { background: 'var(--card-butter)', color: 'var(--card-butter-ink)' },
   '& code': { fontSize: '0.9375rem', fontWeight: 600 },
   '& code span': { opacity: 0.6, fontWeight: 400 },
-  '& [role="option"] > span': { color: 'var(--card-white-soft)', fontSize: '0.875rem' },
+  '& [role="option"] > span': { color: 'var(--on-raised-soft)', fontSize: '0.875rem' },
   '& [aria-selected="true"] > span': { color: 'var(--card-butter-ink)' },
 })
 
@@ -168,17 +170,7 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
           '@media (max-width: 52rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
         })}
       >
-        <div
-          mix={css({
-            overflow: 'hidden',
-            borderRadius: '20px',
-            cornerShape: 'squircle',
-            background: 'var(--card-white)',
-            color: 'var(--card-white-ink)',
-            boxShadow:
-              'var(--card-edge, 0 0 0 0 transparent), 0 14px 40px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k)))',
-          })}
-        >
+        <div mix={[cardStyle, css({ overflow: 'hidden' })]}>
           {/* a fixed height, so filtering shortens the list without moving the input, Myra or the page below. The
               list sits at the bottom, against the input, in its usual order, so the space collects above it; it
               scrolls itself, so the scrolling box is the labelled listbox. Its rows move as it filters, so the browser must not anchor the
@@ -220,29 +212,34 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               })}
             </ul>
             {shown.length === 0 ? (
-              <p mix={css({ padding: '0.875rem 1rem', color: 'var(--card-white-soft)' })}>{copy.empty}</p>
+              <p mix={css({ padding: '0.875rem 1rem', color: 'var(--on-raised-soft)' })}>{copy.empty}</p>
             ) : null}
           </div>
-          {/* rendered on the server too, so the row takes its space before the island starts; hidden without JavaScript */}
+          {/* rendered on the server too, so the row takes its space before the island starts; hidden without JavaScript.
+              The field is a well sunk into the panel, as Myra's chat field is in the app; a solid theme keeps the strip
+              along the panel's foot */}
             <div
               mix={css({
                 ':root:not([data-js]) &': { display: 'none' },
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                padding: '0.75rem 1rem',
-                borderTop: '1px solid var(--border)',
+                margin: '0 var(--well-pad, 0) var(--well-pad, 0)',
+                padding: '0.75rem 1.125rem',
+                borderRadius: 'var(--r-full, 0)',
+                cornerShape: 'var(--corner, squircle)',
+                boxShadow: 'var(--inset-shadow, inset 0 1px 0 var(--border))',
                 '& input': {
                   flex: 1,
                   minWidth: 0,
                   border: 0,
                   outline: 0,
                   background: 'transparent',
-                  color: 'var(--card-white-ink)',
+                  color: 'var(--on-raised)',
                   font: '600 1rem ui-monospace, SFMono-Regular, Menlo, monospace',
                 },
-                '&:focus-within': { boxShadow: 'inset 0 0 0 2px var(--select)' },
-                '& span': { color: 'var(--card-white-soft)', fontSize: '0.875rem' },
+                '&:focus-within': { boxShadow: 'var(--inset-shadow, inset 0 1px 0 var(--border)), inset 0 0 0 2px var(--select)' },
+                '& span': { color: 'var(--on-raised-soft)', fontSize: '0.875rem' },
               })}
             >
               <input
@@ -304,13 +301,13 @@ export const SlashDemo = clientEntry(import.meta.url, function SlashDemo(handle:
               maxWidth: '16rem',
               padding: '0.625rem 1rem',
               borderRadius: '20px',
-              cornerShape: 'squircle',
+              cornerShape: 'var(--corner, squircle)',
               background: 'var(--card-butter)',
               color: 'var(--card-butter-ink)',
               fontFamily: 'var(--hand)',
               fontSize: '1.0625rem',
               lineHeight: 1.4,
-              boxShadow: '0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k)))',
+              boxShadow: 'var(--float-shadow, 0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k))))',
             })}
           >
             <span>{reply || copy.bubbles[welcome]}</span>
