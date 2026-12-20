@@ -70,22 +70,22 @@ export const details: Pick<
     title: 'Built to last',
     lead: 'Fenmyr is made with care, so your boards stay safe and each update keeps what you rely on.',
     points: [
-      <>
-        <strong>Your work survives a crash.</strong> Each board is saved to a temporary file that is swapped in when it
-        is complete, so a crash mid-save never leaves half a board.
-      </>,
-      <>
-        <strong>Nothing is lost between versions.</strong> An older Fenmyr keeps the cards it can't read and saves them
-        back exactly as they were.
-      </>,
-      <>
-        <strong>The board stays in its lane.</strong> The canvas runs sandboxed and reaches your computer only through
-        one list of checked actions.
-      </>,
-      <>
-        <strong>Nothing changes by accident.</strong> Before a change ships, the app's screens are compared pixel by
-        pixel with the version before.
-      </>,
+      {
+        label: 'Your work survives a crash',
+        body: 'Each board is saved to a temporary file that is swapped in when it is complete, so a crash mid-save never leaves half a board.',
+      },
+      {
+        label: 'Nothing is lost between versions',
+        body: "An older Fenmyr keeps the cards it can't read and saves them back exactly as they were.",
+      },
+      {
+        label: 'The board stays in its lane',
+        body: 'The canvas runs sandboxed and reaches your computer only through one list of checked actions.',
+      },
+      {
+        label: 'Nothing changes by accident',
+        body: "Before a change ships, the app's screens are compared pixel by pixel with the version before.",
+      },
     ],
     maker: {
       quote:

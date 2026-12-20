@@ -65,9 +65,9 @@ export interface HomeSectionsCopy {
   connections: SectionCopy & ConnectionsCopy
   local: FeatureCopy & { tiles: Record<LocalTile, TileCopy> }
   access: FeatureCopy & { points: RemixNode[] }
-  // maker is a note in the maker's own words, signed
+  // each point is a note card: its label, then its body. maker is a note in the maker's own words, signed by its label
   built: FeatureCopy & {
-    points: RemixNode[]
+    points: { label: string; body: string }[]
     maker: { quote: string; by: string }
     codeMap: string
     codeMapButton: string

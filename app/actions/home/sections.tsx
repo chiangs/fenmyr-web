@@ -10,6 +10,7 @@ import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
 import { TextTiles, Tiles } from '../../ui/tile.tsx'
 import { ProcessDrawing } from '../../ui/tile-art/process.tsx'
+import { BuiltNotes } from './built-notes.tsx'
 import { Connections } from './connections.tsx'
 import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
@@ -96,7 +97,6 @@ function Points(handle: Handle<{ items: RemixNode[] }>) {
           color: 'var(--on-raised-soft)',
           '& li': { padding: '1rem 1.375rem' },
           '& li + li': { borderInlineStart: '1px solid var(--border)' },
-          '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
           '@media (max-width: 52rem)': {
             gridAutoFlow: 'row',
             padding: '0.25rem 0.5rem',
@@ -247,26 +247,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="built" tone="peach">
           {built.lead}
         </Lead>
-        <Points items={built.points} />
-        <figure
-          mix={css({
-            display: 'grid',
-            gap: '0.5rem',
-            maxWidth: '44rem',
-            margin: 0,
-            padding: '1.25rem 1.5rem',
-            borderRadius: 'var(--panel-r, 24px)',
-            cornerShape: 'var(--corner, squircle)',
-            background: 'var(--card-peach)',
-            boxShadow: 'var(--raised-shadow, 0 0 0 0 transparent)',
-            color: 'var(--card-butter-ink)',
-          })}
-        >
-          <blockquote mix={css({ margin: 0, fontSize: '1.125rem', lineHeight: 1.5 })}>
-            <p>{built.maker.quote}</p>
-          </blockquote>
-          <figcaption mix={css({ fontWeight: 700 })}>{built.maker.by}</figcaption>
-        </figure>
+        <BuiltNotes copy={built} />
         <div mix={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem 1.5rem' })}>
           <p mix={css({ maxWidth: '36rem', color: 'var(--ink-soft)' })}>{built.codeMap}</p>
           <ButtonLink href="https://code-map.fenmyr.com/" quiet>
