@@ -35,6 +35,17 @@ const roles: readonly TemplateRole[] = ['designers', 'productLeads', 'facilitato
 
 const block = (background: string, extra: Record<string, string> = {}) => ({ display: 'block', borderRadius: '3px', background, ...extra })
 
+// The thumbnail's well keeps its shapes thumbInset inside its rim, clear of its inset shade, which covers about 6px; with
+// the shapes' 3px corners, that holds in the well's round corners too
+const thumbInset = '0.5rem'
+
+// A scattered shape's place inside the well's padding, as a share of the room left beside and under it: an absolute
+// shape measures from the padding box, so it would otherwise reach into the rim
+const scattered = (x: number, y: number) => ({
+  left: `calc(${thumbInset} + (100% - 2 * ${thumbInset} - 1rem) * ${x})`,
+  top: `calc(${thumbInset} + (100% - 2 * ${thumbInset} - 0.8125rem) * ${y})`,
+})
+
 const thumbStyles: Record<Thumb, ReturnType<typeof css>> = {
   quad: css({
     gridTemplate: '1fr 1fr / 1fr 1fr',
@@ -53,8 +64,8 @@ const thumbStyles: Record<Thumb, ReturnType<typeof css>> = {
     gridTemplateColumns: 'repeat(4, 1fr)',
     alignItems: 'center',
     justifyItems: 'center',
-    '& i': block('var(--card-sky)', { width: '0.875rem', height: '0.875rem', borderRadius: '50%' }),
-    '& i:nth-child(even)': block('var(--pink-deep)', { width: '0.875rem', height: '0.875rem', borderRadius: '50%' }),
+    '& i': block('var(--card-sky)', { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
+    '& i:nth-child(even)': block('var(--pink-deep)', { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
   }),
   tree: css({
     gridTemplate: '1fr 1fr / 1fr 1fr 1fr',
@@ -65,10 +76,10 @@ const thumbStyles: Record<Thumb, ReturnType<typeof css>> = {
     position: 'relative',
     display: 'block',
     '& i': block('var(--card-butter)', { position: 'absolute', width: '1rem', height: '0.8125rem' }),
-    '& i:nth-child(1)': { left: '10%', top: '12%', rotate: '-8deg' },
-    '& i:nth-child(2)': { left: '42%', top: '42%', rotate: '6deg', background: 'var(--card-pink)' },
-    '& i:nth-child(3)': { left: '66%', top: '10%', background: 'var(--card-mint)' },
-    '& i:nth-child(4)': { left: '18%', top: '58%', rotate: '4deg', background: 'var(--card-sky)' },
+    '& i:nth-child(1)': { ...scattered(0.1, 0.05), rotate: '-8deg' },
+    '& i:nth-child(2)': { ...scattered(0.5, 0.5), rotate: '6deg', background: 'var(--card-pink)' },
+    '& i:nth-child(3)': { ...scattered(0.92, 0), background: 'var(--card-mint)' },
+    '& i:nth-child(4)': { ...scattered(0.15, 0.95), rotate: '4deg', background: 'var(--card-sky)' },
   }),
   list: css({
     alignContent: 'center',
@@ -250,7 +261,7 @@ export const TemplateGallery = clientEntry(
                         display: 'grid',
                         gap: '3px',
                         height: '3.5rem',
-                        padding: '0.3125rem',
+                        padding: thumbInset,
                         borderRadius: 'var(--row-r, 10px)',
                         cornerShape: 'var(--corner, squircle)',
                       }),
