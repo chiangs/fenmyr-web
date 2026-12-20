@@ -79,23 +79,35 @@ function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: Tone; childre
   }
 }
 
+// A few short claims in one raised card, side by side with a quiet divider between them, and one above another at 52rem
+// and below
 function Points(handle: Handle<{ items: RemixNode[] }>) {
   return () => (
     <ul
-      mix={css({
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
-        gap: '1.75rem',
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-        '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
-      })}
+      mix={[
+        cardStyle,
+        css({
+          display: 'grid',
+          gridAutoFlow: 'column',
+          gridAutoColumns: '1fr',
+          margin: 0,
+          padding: '0.5rem',
+          listStyle: 'none',
+          color: 'var(--on-raised-soft)',
+          '& li': { padding: '1rem 1.375rem' },
+          '& li + li': { borderInlineStart: '1px solid var(--border)' },
+          '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
+          '@media (max-width: 52rem)': {
+            gridAutoFlow: 'row',
+            padding: '0.25rem 0.5rem',
+            '& li': { padding: '1rem 0.875rem' },
+            '& li + li': { borderInlineStart: 'none', borderBlockStart: '1px solid var(--border)' },
+          },
+        }),
+      ]}
     >
       {handle.props.items.map((item, index) => (
-        <li key={index} mix={[cardStyle, css({ padding: '1.25rem 1.375rem', color: 'var(--on-raised-soft)' })]}>
-          {item}
-        </li>
+        <li key={index}>{item}</li>
       ))}
     </ul>
   )

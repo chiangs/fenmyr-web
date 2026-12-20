@@ -98,7 +98,7 @@ Reach for these before making something new.
 | Block | Where | Use it for |
 |---|---|---|
 | Tiles | `app/ui/tile.tsx`, drawings in `app/ui/tile-art/` | A set of features. Each tile has a drawing, a title and one or two sentences |
-| Points | `Points` in `sections.tsx` | Three or four short claims, each led by a bold phrase |
+| Points | `Points` in `sections.tsx` | Three or four short claims in one raised card, as in Accessible by design: side by side with a `1px` `--border` divider between them, and one above another at `52rem` and below |
 | Logo cards | `app/actions/home/connections.tsx` | Other tools Fenmyr works with |
 | Screenshot | `app/ui/screenshot.tsx` | A real screen of the app, light and dark |
 | Demo | an island in `app/actions/home/public/` | Something visitors try: the slash commands, the template filter |
