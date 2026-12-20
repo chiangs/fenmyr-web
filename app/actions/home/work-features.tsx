@@ -2,7 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css, unsafeHTML } from 'remix/component'
 
 import type { HomeSectionsCopy, WorkFeature } from '../../content/content.ts'
-import { cardStyle, wellStyle } from '../../ui/public/card.ts'
+import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import { Tiles } from '../../ui/tile.tsx'
 import { WiresArt } from '../../ui/tile-art/wires.tsx'
@@ -94,8 +94,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
             <div key={feature} data-work-large={feature} mix={[cardStyle, largeStyle, largePick]}>
               <div
                 aria-hidden="true"
-                style={{ background: `var(--card-${tones.get(feature) ?? 'butter'})` }}
-                mix={[wellStyle, largeArtStyle]}
+                mix={[wellStyle, toneWell(tones.get(feature) ?? 'butter'), largeArtStyle]}
               >
                 <span mix={feature === 'timer' ? undefined : enlarge}>{largeArt(feature, copy.labels)}</span>
               </div>

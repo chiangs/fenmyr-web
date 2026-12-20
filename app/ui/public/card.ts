@@ -1,5 +1,6 @@
 import { css } from 'remix/component'
 
+import type { Tone } from '../tile.tsx'
 import { raisedEdge } from './raised.ts'
 
 // A card is a panel raised off the board, in the board's colour, with the app's panel corner. A solid theme keeps the white
@@ -14,14 +15,29 @@ export const cardStyle = css({
   ...raisedEdge,
 })
 
-// A well sunk into a card, holding a card tone, as a tile's drawing box does. It is the app's --inset-shadow without
-// the wash a dark look lays over a well's inside, so the tone stays the tone it is. The zero shadow in --raised-fill makes
-// the value invalid where the raised variables are initial, so the box falls back to no shadow there.
-export const toneWell =
-  'inset 3px 3px 3px var(--sink-lo), inset 5px 5px 7px var(--sink-lo), inset -3px -3px 6px var(--sink-hi), inset 0 0 0 0 var(--raised-fill)'
+// A well sunk into a card or the board and filled with a card tone, as a tile's drawing box and a Lead's icon are. It is the app's --inset-shadow, with
+// its shade and light worked out from the tone, not the board: a shadow takes the colour of the surface it falls on, so
+// the rim's shade is the tone darker and the light at the far rim the tone lighter. From the board, the light was darker
+// than a pastel tone in a dark look and blurred into it. The zero shadow in --raised-fill makes the value invalid where
+// the raised variables are initial, so the box falls back to no shadow there, as it does where a browser can't read
+// relative colours.
+const toneWells = new Map<Tone, ReturnType<typeof css>>()
+export function toneWell(tone: Tone) {
+  let well = toneWells.get(tone)
+  if (!well) {
+    let fill = `var(--card-${tone})`
+    let shade = `oklch(from ${fill} calc(l - .16) calc(c * 1.3) h)`
+    let light = `oklch(from ${fill} calc(l + .08) calc(c * .7) h)`
+    well = css({
+      background: fill,
+      boxShadow: `inset 3px 3px 3px ${shade}, inset 5px 5px 7px ${shade}, inset -3px -3px 6px ${light}, inset 0 0 0 0 var(--raised-fill)`,
+    })
+    toneWells.set(tone, well)
+  }
+  return well
+}
 
 export const wellStyle = css({
   borderRadius: 'var(--well-r, 16px)',
   cornerShape: 'var(--corner, squircle)',
-  boxShadow: toneWell,
 })

@@ -1,7 +1,7 @@
 import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
-import { cardStyle, wellStyle } from './public/card.ts'
+import { cardStyle, toneWell, wellStyle } from './public/card.ts'
 
 export type Tone = 'butter' | 'pink' | 'mint' | 'sky' | 'lilac' | 'peach'
 
@@ -99,7 +99,7 @@ export function Tiles(
     >
       {handle.props.items.map((item) => (
         <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
-          <div aria-hidden="true" style={{ background: `var(--card-${item.tone})` }} mix={[wellStyle, artStyle]}>
+          <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
             {item.art}
           </div>
           <h3>{item.title}</h3>

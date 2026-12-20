@@ -2,7 +2,8 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { RipeCopy, RipeStep } from '../../content/content.ts'
-import { cardStyle, wellStyle } from '../../ui/public/card.ts'
+import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
+import type { Tone } from '../../ui/tile.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { faint, playOnSeen } from '../../ui/tile-art/base.ts'
 import { KeyCap } from '../../ui/tile-art/key-cap.tsx'
@@ -26,11 +27,11 @@ const ranges: Record<RipeStep, string> = {
   try: 'cover 35% cover 50%',
 }
 
-const tones: Record<RipeStep, string> = {
-  catch: 'var(--card-pink)',
-  sort: 'var(--card-peach)',
-  shape: 'var(--card-sky)',
-  try: 'var(--card-butter)',
+const tones: Record<RipeStep, Tone> = {
+  catch: 'pink',
+  sort: 'peach',
+  shape: 'sky',
+  try: 'butter',
 }
 
 const surface = css({
@@ -274,9 +275,9 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
                 aria-hidden="true"
                 data-tile={step}
                 data-rmx-preserve-attrs="data-seen"
-                style={{ background: tones[step] }}
                 mix={[
                   wellStyle,
+                  toneWell(tones[step]),
                   css({
                     display: 'grid',
                     placeItems: 'center',

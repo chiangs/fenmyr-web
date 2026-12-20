@@ -4,7 +4,8 @@ import { css } from 'remix/component'
 import type { SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
-import { cardStyle } from '../../ui/public/card.ts'
+import { cardStyle, toneWell } from '../../ui/public/card.ts'
+import type { Tone } from '../../ui/tile.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
 import { TextTiles, Tiles } from '../../ui/tile.tsx'
@@ -42,24 +43,23 @@ const leadIcons = {
   work: 1,
 } as const satisfies Record<string, number>
 
-function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; children?: RemixNode }>) {
+function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: Tone; children?: RemixNode }>) {
   return () => {
     let { icon, tone, children } = handle.props
 
     return (
       <div mix={css({ display: 'flex', alignItems: 'flex-start', gap: '1rem', maxWidth: '44rem' })}>
         <span
-          style={{ background: `var(--card-${tone})` }}
-          mix={css({
+          mix={[toneWell(tone), css({
             flex: 'none',
             display: 'grid',
             placeItems: 'center',
             width: '3rem',
             height: '3rem',
-            // a flat disc, fully round in a raised look: it labels the section, and a raised one would read as a button
+            // a well sunk into the board, fully round in a raised look: sunk, not raised, since a raised one would read as a button
             borderRadius: 'var(--r-full, var(--pill-r))',
             cornerShape: 'var(--corner, squircle)',
-          })}
+          })]}
         >
           <span
             aria-hidden="true"

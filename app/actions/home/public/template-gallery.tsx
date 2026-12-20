@@ -253,9 +253,8 @@ export const TemplateGallery = clientEntry(
                         padding: '0.3125rem',
                         borderRadius: 'var(--row-r, 10px)',
                         cornerShape: 'var(--corner, squircle)',
-                        background: 'var(--card-peach)',
-                        boxShadow: toneWell,
                       }),
+                      toneWell('peach'),
                       thumbStyles[template.thumb],
                     ]}
                   >
