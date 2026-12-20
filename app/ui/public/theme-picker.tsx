@@ -1,7 +1,8 @@
-import { clientEntry, on } from 'remix/component'
+import { clientEntry, on, ref } from 'remix/component'
 import type { Handle } from 'remix/component'
 
-import { buttonStyle, hidden, panelStyle, rootStyle, segStyle, swatchesStyle } from './theme-picker-style.ts'
+import { glide } from './glide.ts'
+import { buttonStyle, hidden, panelStyle, rootStyle, segGlide, segStyle, swatchesStyle } from './theme-picker-style.ts'
 
 type Mode = 'light' | 'dark'
 
@@ -54,6 +55,11 @@ function save(key: string, id: string) {
 export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(handle: Handle<ThemePickerProps>) {
   let selected = typeof document === 'undefined' ? '' : (document.documentElement.dataset.theme ?? '')
   let latest = 0
+  let seg: HTMLElement | undefined
+  // sends the mode's pill to the checked mode: gliding when chosen, and still as the picker opens
+  let placeSeg = (still = false) => {
+    if (seg) glide(seg, seg.querySelector<HTMLElement>('label:has(:checked)'), still)
+  }
 
   async function choose(id: string, mode: Mode | null) {
     let ticket = ++latest
@@ -98,6 +104,7 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
   return () => {
     let { label, system, groups } = handle.props
     let view = viewed()
+    handle.queueTask(() => placeSeg())
     let modes = [...groups.map((group) => ({ value: group.mode, label: group.label, mode: group.mode })), { value: 'system', label: system, mode: null }]
 
     return (
@@ -116,7 +123,7 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
             on('toggle', (event) => {
               if (!event.currentTarget.matches(':popover-open')) return
               // the system may have changed its mode since the picker last drew
-              handle.update()
+              handle.update().then(() => placeSeg(true))
               let checked = event.currentTarget.querySelector('[name="theme"]:checked, [name="theme-mode"]:checked')
               if (checked instanceof HTMLElement) checked.focus()
             }),
@@ -124,7 +131,7 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
         >
           <fieldset>
             <legend mix={hidden}>{label}</legend>
-            <div mix={segStyle}>
+            <div mix={[segStyle, segGlide, ref((node) => (seg = node))]}>
               {modes.map((each) => (
                 <label key={each.value}>
                   <input

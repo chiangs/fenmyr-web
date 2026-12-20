@@ -1,5 +1,6 @@
 import { css } from 'remix/component'
 
+import { glideStyle } from './glide.ts'
 import { raisedEdge, raisedHover, raisedPill } from './raised.ts'
 
 // The theme picker's look. Its popup is a raised popup above the page: a segmented Light, Dark and System, then the themes
@@ -72,7 +73,8 @@ export const panelStyle = css({
   },
 })
 
-// The app's segmented control: a sunk pill track, the chosen option a raised pill with its words in the accent
+// The app's segmented control: a sunk pill track, the chosen option marked by a raised pill, which glides to it as
+// glide.ts says, with its words in the accent
 export const segStyle = css({
   display: 'flex',
   padding: '3px',
@@ -90,14 +92,20 @@ export const segStyle = css({
     fontSize: '0.875rem',
     fontWeight: 600,
   },
-  '@media (hover: hover)': { '& label:hover': { background: raisedHover, color: 'var(--on-raised)' } },
+  '@media (hover: hover)': {
+    '& label:not(:has(:checked)):hover': { background: raisedHover, color: 'var(--on-raised)' },
+  },
+  '@media (prefers-reduced-motion: no-preference)': { '& label': { transition: 'color 200ms' } },
   '& label:has(:checked)': {
     background: 'var(--float-fill, var(--card-white))',
     boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px var(--border))',
     color: 'var(--on-raised-link)',
     fontWeight: 700,
   },
+  '&[data-glide] label:has(:checked)': { background: 'none', boxShadow: 'none' },
 })
+
+export const segGlide = glideStyle('& label', 'var(--float-fill, var(--card-white))')
 
 // The app's swatch: a raised disc with the theme as a dot in it, its board with a pip of its accent, and the chosen one
 // pressed in, its dot ringed in the accent, so it is told by shape and by colour and nothing moves. The dot carries the

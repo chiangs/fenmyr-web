@@ -10,6 +10,7 @@ import { glassStyle } from './glass.tsx'
 import { Mark } from './mark.tsx'
 import { cardScheme } from './mode-variant.ts'
 import { raisedEdge, raisedHover, raisedPill } from './public/raised.ts'
+import { PageSwitcher } from './public/page-switcher.tsx'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
 import { modes, themeStorageKey, themes } from './themes.ts'
@@ -45,40 +46,6 @@ const islandStyle = css({
   pointerEvents: 'auto',
   ...raisedEdge,
   [narrow]: { justifyContent: 'space-between', padding: '0.5rem' },
-})
-
-// The app's segmented control: a sunk pill track, with the current page a raised pill in it, its name in the accent
-const switcherStyle = css({
-  [narrow]: { display: 'none' },
-  '& ul': {
-    display: 'flex',
-    margin: 0,
-    padding: '3px',
-    listStyle: 'none',
-    borderRadius: 'var(--r-full, var(--pill-r))',
-    cornerShape: 'var(--corner, squircle)',
-    boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
-  },
-  '& a': {
-    display: 'flex',
-    alignItems: 'center',
-    minHeight: '2.75rem',
-    paddingInline: '1rem',
-    borderRadius: 'var(--r-full, calc(var(--pill-r) - 3px))',
-    cornerShape: 'var(--corner, squircle)',
-    color: 'var(--on-raised-soft)',
-    fontSize: '0.9375rem',
-    fontWeight: 600,
-    textDecoration: 'none',
-    whiteSpace: 'nowrap',
-  },
-  '@media (hover: hover)': { '& a:hover': { background: raisedHover, color: 'var(--on-raised)' } },
-  '& a[aria-current="page"]': {
-    background: 'var(--raised-fill, var(--card-white))',
-    boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px var(--border))',
-    color: 'var(--on-raised-link)',
-    fontWeight: 700,
-  },
 })
 
 const quietLink = css({
@@ -183,17 +150,10 @@ export function SiteHeader(handle: Handle<{ page?: PageId }>) {
               <Mark ground="card" size={css({ width: '2rem', height: '2rem' })} />
               {en.header.brand}
             </a>
-            <nav aria-label={en.header.navLabel} mix={switcherStyle}>
-              <ul>
-                {pages.map((page) => (
-                  <li key={page.id}>
-                    <a href={page.href} aria-current={page === current ? 'page' : undefined}>
-                      {page.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <PageSwitcher
+              label={en.header.navLabel}
+              pages={pages.map((page) => ({ href: page.href, label: page.label, current: page === current }))}
+            />
             <button
               type="button"
               popovertarget="site-menu"

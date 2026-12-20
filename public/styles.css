@@ -51,6 +51,10 @@
     --font: 'Myra Mark', 'Figtree', system-ui, -apple-system, sans-serif;
     --hand: 'Myra Mark', 'Shantell Sans', 'Comic Sans MS', cursive;
     --pill-r: 12px;
+    /* the app's glide for a segmented control's pill: its time, the spring it moves on, and the curve its width follows */
+    --seg-dur: 260ms;
+    --seg-ease: linear(0, 0.03, 0.106, 0.212, 0.333, 0.459, 0.58, 0.691, 0.79, 0.873, 0.94, 0.992, 1.03, 1.056, 1.072, 1.079, 1.08, 1.076, 1.069, 1.06, 1.05, 1.04, 1.03, 1.022, 1.014, 1.008, 1.003, 0.999, 0.997, 0.995, 0.994, 0.994, 0.994, 0.994, 0.995, 0.996, 0.996, 0.997, 0.998, 0.998, 1);
+    --seg-ease-size: linear(0, 0.045, 0.144, 0.264, 0.385, 0.496, 0.594, 0.677, 0.745, 0.801, 0.845, 0.881, 0.908, 0.93, 0.947, 0.96, 0.969, 0.977, 0.983, 0.987, 0.99, 0.993, 0.995, 0.996, 1);
     --glow-red: #e5484d;
     --glow-green: #3fae6a;
     --logo-tile: #ffffff;
