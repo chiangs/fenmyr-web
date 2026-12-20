@@ -3,253 +3,229 @@ import { css } from 'remix/component'
 
 import type { ProcessLabels } from '../../content/content.ts'
 import { cardStyle } from '../public/card.ts'
+import type { Style } from './base.ts'
 import { playOnSeen } from './base.ts'
 
-// Prototype a process's large drawing, after the app: a board with two people's sections of notes joined by arrowed
-// wires, beside the process's Walk through panel, its tabs over the steps in a well with the current one raised. It is a
-// card of its own, as wide as the page, so it is drawn at its own size and not zoomed. When it is seen, a case walks
-// through: the current step moves down the list, from the first to the third, as each step's note is outlined in turn.
-// The still drawing is the third step, the one the line under the list speaks of.
+// Prototype a process's large drawing: a board with two people's sections, Customer above Support, and four notes joined
+// by arrowed wires in a staircase, as a process is drawn on the board. It shows the idea, not the app's Walk through
+// panel, which the tiles under it describe in words, so nothing in it looks like a control. When it is seen, a case walks
+// through: each note it reaches is outlined, and the wire to the next lights in the accent as the case moves along it. At
+// the third note the rule it is checked against holds, and a check pops in. The still drawing is that moment, the one the
+// line under the board speaks of. It is a card of its own, as wide as the page, so it is drawn at its own size.
 
-const narrow = '@media (max-width: 52rem)'
-// a step's row and the gap under it, which the raised row moves by
-const rowHeight = '2.5rem'
-const pitch = '2.75rem'
-// the steps the case walks through: the last of them is the still drawing's current step
-const walked = 3
+const narrow = '@media (max-width: 34rem)'
 
-// The walk: the first step is current until 30%, the second from 36% to 63% and the third from 69%, with a short
-// cross-fade between them. Each walked step's outline and accent words show while it is current, `on`, and its quiet
-// words while it isn't, `off`, so only opacity and the raised row's transform move
-const walk = '2.6s ease-in-out 0.2s both'
+// The walk, in parts of one run: each note is current for its window, and each walked wire lights between two windows
+const walk = '3s ease-in-out 0.2s both'
+const current = [
+  [0, 22],
+  [34, 56],
+  [68, 100],
+] as const
+const lit = [
+  [22, 34],
+  [56, 68],
+] as const
+
 const motion = css({
-  '@keyframes tile-process-row': {
-    '0%, 30%': { transform: 'none' },
-    '36%, 63%': { transform: `translateY(${pitch})` },
-    '69%, 100%': { transform: `translateY(calc(2 * ${pitch}))` },
+  ...Object.fromEntries(
+    current.map(([from, to], step) => [
+      `@keyframes tile-process-note-${step}`,
+      to === 100
+        ? { [`0%, ${from - 2}%`]: { opacity: 0 }, [`${from}%, 100%`]: { opacity: 1 } }
+        : { [`0%, ${from}%`]: { opacity: from === 0 ? 1 : 0 }, [`${from + 2}%, ${to}%`]: { opacity: 1 }, [`${to + 4}%, 100%`]: { opacity: 0 } },
+    ]),
+  ),
+  ...Object.fromEntries(
+    lit.map(([from, to], index) => [
+      `@keyframes tile-process-wire-${index}`,
+      { [`0%, ${from}%`]: { transform: 'scale(0)' }, [`${to}%, 100%`]: { transform: 'none' } },
+    ]),
+  ),
+  '@keyframes tile-process-check': {
+    '0%, 78%': { opacity: 0, transform: 'scale(0.4)' },
+    '84%': { opacity: 1, transform: 'scale(1.15)' },
+    '90%, 100%': { opacity: 1, transform: 'none' },
   },
-  '@keyframes tile-process-on-0': { '0%, 30%': { opacity: 1 }, '36%, 100%': { opacity: 0 } },
-  '@keyframes tile-process-off-0': { '0%, 30%': { opacity: 0 }, '36%, 100%': { opacity: 1 } },
-  '@keyframes tile-process-on-1': { '0%, 30%, 69%, 100%': { opacity: 0 }, '36%, 63%': { opacity: 1 } },
-  '@keyframes tile-process-off-1': { '0%, 30%, 69%, 100%': { opacity: 1 }, '36%, 63%': { opacity: 0 } },
-  '@keyframes tile-process-on-2': { '0%, 63%': { opacity: 0 }, '69%, 100%': { opacity: 1 } },
-  '@keyframes tile-process-off-2': { '0%, 63%': { opacity: 1 }, '69%, 100%': { opacity: 0 } },
 })
 
-// a walked step's part that shows while it is current, or, with `on` 0, while it isn't
-function whileCurrent(step: number, on: 0 | 1) {
-  let still = step === walked - 1 ? on : 1 - on
-  let first = step === 0 ? on : 1 - on
-  return css({
-    opacity: still,
-    ...playOnSeen({ opacity: first }, `tile-process-${on ? 'on' : 'off'}-${step} ${walk}`),
-  })
-}
-
-const well = {
-  borderRadius: 'var(--well-r, 16px)',
-  cornerShape: 'var(--corner, squircle)',
-  background: 'var(--raised-fill, color-mix(in oklab, var(--card-white-ink) 5%, var(--card-white)))',
-  boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
+// the outline on a walked note: shown in the still drawing only on the last, and while it is current as the case walks
+function outlined(step: number): Style {
+  return {
+    opacity: step === current.length - 1 ? 1 : 0,
+    ...playOnSeen({ opacity: step === 0 ? 1 : 0 }, `tile-process-note-${step} ${walk}`),
+  }
 }
 
 const tones = ['butter', 'butter', 'sky', 'mint'] as const
+const wireInk = 'var(--on-raised-soft)'
+const walkedInk = 'var(--pink-deep)'
 
-function Note(handle: Handle<{ label: string; step: number }>) {
+function Note(handle: Handle<{ label: string; step: number; at: Style }>) {
   return () => {
-    let { label, step } = handle.props
+    let { label, step, at } = handle.props
     return (
       <span
         style={{ background: `var(--card-${tones[step] ?? 'butter'})` }}
         mix={css({
+          ...at,
           position: 'relative',
-          flex: 'none',
-          padding: '0.625rem 0.75rem',
+          alignSelf: 'center',
+          padding: '0.75rem 1rem',
           borderRadius: '12px',
           cornerShape: 'squircle',
           color: 'var(--card-butter-ink)',
-          fontSize: '0.875rem',
+          fontSize: '1rem',
           fontWeight: 600,
           lineHeight: 1.3,
-          whiteSpace: 'nowrap',
+          textWrap: 'balance',
           boxShadow: '2px 3px 6px var(--lift-lo, rgba(var(--sh), calc(.18 * var(--sh-k))))',
+          [narrow]: { maxWidth: '6.5rem', padding: '0.5rem 0.5625rem', fontSize: '0.8125rem' },
         })}
       >
         {label}
-        {step < walked ? (
+        {step < current.length ? (
           <span
-            mix={[
-              css({
-                position: 'absolute',
-                inset: '-6px',
-                border: '3px solid var(--pink-deep)',
-                borderRadius: '16px',
-                cornerShape: 'squircle',
-              }),
-              whileCurrent(step, 1),
-            ]}
+            mix={css({
+              ...outlined(step),
+              position: 'absolute',
+              inset: '-6px',
+              border: `3px solid ${walkedInk}`,
+              borderRadius: '16px',
+              cornerShape: 'squircle',
+            })}
           />
         ) : null}
+        {step === current.length - 1 ? <Check /> : null}
       </span>
     )
   }
 }
 
-// an arrowed wire from one note to the next: across where the section has room, and down where it doesn't
-function Wire() {
+// the rule the case is checked against holds: a small mint disc with a tick at the note's top right corner
+function Check() {
   return () => (
-    <>
-      <svg viewBox="0 0 56 14" width="56" height="14" mix={css({ flex: 'none', '@container (width < 24rem)': { display: 'none' } })}>
-        <path d="M2 7h48M44 2l7 5-7 5" fill="none" stroke="var(--on-raised-soft)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <svg
-        viewBox="0 0 14 30"
-        width="14"
-        height="30"
-        mix={css({ display: 'none', marginLeft: '1.5rem', '@container (width < 24rem)': { display: 'block' } })}
-      >
-        <path d="M7 2v22M2 18l5 7 5-7" fill="none" stroke="var(--on-raised-soft)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </>
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      mix={css({
+        position: 'absolute',
+        top: '-14px',
+        right: '-14px',
+        borderRadius: '50%',
+        background: 'var(--card-mint)',
+        boxShadow: '1px 2px 4px var(--lift-lo, rgba(var(--sh), calc(.2 * var(--sh-k))))',
+        ...playOnSeen({ opacity: 0 }, `tile-process-check ${walk}`),
+      })}
+    >
+      <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--card-butter-ink)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 
+// An arrowed wire from one note to the next, across a lane or down from one lane to the other. A walked wire has the
+// accent laid over it, which grows from the wire's start as the case moves along it.
+function Wire(handle: Handle<{ down?: boolean; walked?: number; at: Style }>) {
+  return () => {
+    let { down, walked, at } = handle.props
+    let stroke = (ink: string) => ({ [down ? 'borderLeft' : 'borderTop']: `2px solid ${ink}` })
+    let head = (ink: string) => (
+      <svg viewBox="0 0 12 8" width="12" height="8" mix={css({ flex: 'none', rotate: down ? '90deg' : 'none', margin: down ? '-2px 0 0' : '0 0 0 -3px' })}>
+        <path d="M2 1.5l6 2.5-6 2.5" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )
+    let line = (ink: string) => (
+      <span mix={css({ display: 'flex', flexDirection: down ? 'column' : 'row', alignItems: 'center', width: '100%', height: '100%' })}>
+        <span mix={css({ flex: 1, alignSelf: 'center', ...stroke(ink), ...(down ? { width: 0 } : { width: 'auto' }) })} />
+        {head(ink)}
+      </span>
+    )
+    return (
+      <span mix={css({ ...at, position: 'relative', display: 'grid', alignSelf: 'stretch', minWidth: down ? 0 : '1.25rem', minHeight: down ? '2rem' : 0 })}>
+        <span mix={css({ gridArea: '1 / 1', display: 'grid' })}>{line(wireInk)}</span>
+        {walked === undefined ? null : (
+          <span
+            mix={css({
+              gridArea: '1 / 1',
+              display: 'grid',
+              transformOrigin: down ? 'top' : 'left',
+              ...playOnSeen({ transform: 'scale(0)' }, `tile-process-wire-${walked} ${walk}`),
+            })}
+          >
+            {line(walkedInk)}
+          </span>
+        )}
+      </span>
+    )
+  }
+}
+
+const laneName = css({
+  alignSelf: 'end',
+  color: 'var(--on-raised-soft)',
+  fontSize: '0.75rem',
+  fontWeight: 700,
+  letterSpacing: '0.06em',
+  textTransform: 'uppercase',
+})
+
 export function ProcessDrawing(handle: Handle<{ labels: ProcessLabels }>) {
   return () => {
-    let { lanes, tabs, note } = handle.props.labels
-    let steps = lanes.flatMap((lane) => lane.steps)
+    let { lanes, note } = handle.props.labels
+    let [customer, support] = lanes
+    // a lane's dashed section, behind its name and its notes, reaching a little past them on every side
+    let section = (rows: string): Style => ({
+      gridRow: rows,
+      gridColumn: '1 / -1',
+      margin: '-0.75rem',
+      border: '1.5px dashed color-mix(in oklab, var(--on-raised) 25%, transparent)',
+      borderRadius: 'var(--row-r, 16px)',
+      cornerShape: 'var(--corner, squircle)',
+    })
 
     return (
       <div
         aria-hidden="true"
         data-tile="process"
         data-rmx-preserve-attrs="data-seen"
-        mix={[
-          motion,
-          cardStyle,
-          css({
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
-            gap: '0.875rem',
-            padding: '0.875rem',
-            [narrow]: { gridTemplateColumns: 'minmax(0, 1fr)' },
-          }),
-        ]}
+        mix={[motion, cardStyle, css({ display: 'grid', gap: '0.875rem', padding: '0.875rem' })]}
       >
-        <div mix={css({ ...well, display: 'grid', alignContent: 'center', gap: '0.875rem', padding: 'clamp(0.875rem, 3vw, 1.375rem)', containerType: 'inline-size' })}>
-          {lanes.map((lane, index) => (
-            <div
-              key={lane.name}
-              mix={css({
-                display: 'grid',
-                gap: '0.5rem',
-                padding: '0.75rem',
-                border: '1.5px dashed color-mix(in oklab, var(--on-raised) 25%, transparent)',
-                borderRadius: 'var(--row-r, 16px)',
-                cornerShape: 'var(--corner, squircle)',
-              })}
-            >
-              <p
-                mix={css({
-                  color: 'var(--on-raised-soft)',
-                  fontSize: '0.6875rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                })}
-              >
-                {lane.name}
-              </p>
-              <div
-                mix={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.375rem',
-                  padding: '0.375rem',
-                  '@container (width < 24rem)': { flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' },
-                })}
-              >
-                <Note label={lane.steps[0]} step={index * 2} />
-                <Wire />
-                <Note label={lane.steps[1]} step={index * 2 + 1} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div mix={css({ display: 'grid', alignContent: 'start', gap: '0.875rem', padding: '0.5rem 0.5rem 0.5rem 0.25rem', [narrow]: { padding: '0.25rem' } })}>
+        <div
+          mix={css({
+            display: 'grid',
+            justifyContent: 'center',
+            padding: 'clamp(1.75rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 3rem)',
+            borderRadius: 'var(--well-r, 16px)',
+            cornerShape: 'var(--corner, squircle)',
+            background: 'var(--raised-fill, color-mix(in oklab, var(--card-white-ink) 5%, var(--card-white)))',
+            boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
+          })}
+        >
           <div
             mix={css({
-              display: 'flex',
-              padding: '3px',
-              borderRadius: 'var(--r-full, var(--pill-r))',
-              cornerShape: 'var(--corner, squircle)',
-              boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
-              fontSize: '0.9375rem',
-              '& span': {
-                flex: 1,
-                padding: '0.5rem 0.25rem',
-                borderRadius: 'var(--r-full, calc(var(--pill-r) - 3px))',
-                cornerShape: 'var(--corner, squircle)',
-                color: 'var(--on-raised-soft)',
-                fontWeight: 600,
-                textAlign: 'center',
-                whiteSpace: 'nowrap',
-              },
-              '& span:first-child': {
-                background: 'var(--raised-fill, var(--card-white))',
-                boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px var(--border))',
-                color: 'var(--on-raised-link)',
-                fontWeight: 700,
-              },
+              display: 'grid',
+              // a note, a wire, a note, a wire, a note: Customer's notes in the first three, Support's in the last three
+              gridTemplateColumns: 'auto minmax(1.25rem, 7rem) auto minmax(1.25rem, 7rem) auto',
+              gridTemplateRows: 'auto auto 1rem auto auto',
+              rowGap: '0.625rem',
+              [narrow]: { gridTemplateColumns: 'auto minmax(1rem, 1fr) auto minmax(1rem, 1fr) auto', gridTemplateRows: 'auto auto 0.75rem auto auto', rowGap: '0.5rem' },
             })}
           >
-            {tabs.map((tab) => (
-              <span key={tab}>{tab}</span>
-            ))}
+            <span mix={css(section('1 / 3'))} />
+            <span mix={css(section('4 / 6'))} />
+            <span mix={[laneName, css({ gridArea: '1 / 1 / 2 / 3' })]}>{customer.name}</span>
+            <Note label={customer.steps[0]} step={0} at={{ gridArea: '2 / 1' }} />
+            <Wire walked={0} at={{ gridArea: '2 / 2' }} />
+            <Note label={customer.steps[1]} step={1} at={{ gridArea: '2 / 3', justifySelf: 'center' }} />
+            <Wire down walked={1} at={{ gridArea: '3 / 3 / 5 / 4', justifySelf: 'center', marginBlock: '-0.625rem' }} />
+            <span mix={[laneName, css({ gridArea: '4 / 1 / 5 / 3' })]}>{support.name}</span>
+            <Note label={support.steps[0]} step={2} at={{ gridArea: '5 / 3', justifySelf: 'center' }} />
+            <Wire at={{ gridArea: '5 / 4' }} />
+            <Note label={support.steps[1]} step={3} at={{ gridArea: '5 / 5' }} />
           </div>
-          <div mix={css({ ...well, position: 'relative', display: 'grid', gap: `calc(${pitch} - ${rowHeight})`, padding: '0.625rem' })}>
-            <span
-              mix={css({
-                position: 'absolute',
-                top: '0.625rem',
-                insetInline: '0.625rem',
-                height: rowHeight,
-                borderRadius: 'var(--row-r, 12px)',
-                cornerShape: 'var(--corner, squircle)',
-                background: 'var(--raised-fill, var(--card-white))',
-                boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px var(--border))',
-                transform: `translateY(calc(${walked - 1} * ${pitch}))`,
-                ...playOnSeen({ transform: 'none' }, `tile-process-row ${walk}`),
-              })}
-            />
-            {steps.map((step, index) => {
-              let label = `${index + 1} · ${step}`
-              return (
-                <span
-                  key={step}
-                  mix={css({
-                    position: 'relative',
-                    display: 'grid',
-                    alignItems: 'center',
-                    height: rowHeight,
-                    paddingInline: '0.875rem',
-                    fontSize: '0.9375rem',
-                    whiteSpace: 'nowrap',
-                    '& > span': { gridArea: '1 / 1', overflow: 'hidden', textOverflow: 'ellipsis' },
-                  })}
-                >
-                  <span mix={[css({ color: 'var(--on-raised-soft)', fontWeight: 600 }), index < walked ? whileCurrent(index, 0) : []]}>
-                    {label}
-                  </span>
-                  {index < walked ? (
-                    <span mix={[css({ color: 'var(--on-raised-link)', fontWeight: 700 }), whileCurrent(index, 1)]}>{label}</span>
-                  ) : null}
-                </span>
-              )
-            })}
-          </div>
-          <p mix={css({ paddingInline: '0.5rem', color: 'var(--on-raised-soft)', fontSize: '0.875rem', lineHeight: 1.5 })}>{note}</p>
         </div>
+        <p mix={css({ paddingInline: '0.5rem', color: 'var(--on-raised-soft)', fontSize: '0.875rem', lineHeight: 1.5 })}>{note}</p>
       </div>
     )
   }

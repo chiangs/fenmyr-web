@@ -64,7 +64,7 @@ describe('root controller', () => {
     let section = html.slice(start, html.indexOf('</section>', start))
     assert.equal(section.split('data-tile=').length - 1, 1, 'the drawing should be the one tile that plays')
     for (let lane of en.sections.process.labels.lanes) {
-      assert.ok(section.includes(`>${lane.name}</p>`), `no section for ${lane.name}`)
+      assert.ok(section.includes(`>${lane.name}<`), `no section for ${lane.name}`)
       for (let step of lane.steps) assert.ok(section.includes(step), `no note "${step}"`)
     }
     for (let tile of Object.values(en.sections.process.tiles)) assert.ok(section.includes(`>${tile.title}</h3>`), `no tile "${tile.title}"`)

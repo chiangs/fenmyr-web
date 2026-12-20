@@ -72,7 +72,6 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'process' | 'ripe' |
         { name: 'Customer', steps: ['Asks for a refund', 'Sends the receipt'] },
         { name: 'Support', steps: ['Checks the order', 'Approves it'] },
       ],
-      tabs: ['Walk through', 'Time', 'Simulate'],
       note: 'Case 3 of 12. The rules say a receipt comes before Support checks the order.',
     },
   },

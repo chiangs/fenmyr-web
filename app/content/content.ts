@@ -38,10 +38,9 @@ export interface WorkLabels {
 }
 
 // the words inside Prototype a process's drawing: the two people's sections with their notes, in the order a case
-// walks through them, the Walk through panel's tabs, and the line under its steps
+// walks through them, and the line under the board
 export interface ProcessLabels {
   lanes: readonly [{ name: string; steps: readonly [string, string] }, { name: string; steps: readonly [string, string] }]
-  tabs: readonly [string, string, string]
   note: string
 }
 
