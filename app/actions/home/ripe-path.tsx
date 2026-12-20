@@ -280,7 +280,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
                   css({
                     display: 'grid',
                     placeItems: 'center',
-                    height: '6.5rem',
+                    height: '7.5rem',
                     overflow: 'hidden',
                     color: 'var(--card-butter-ink)',
                   }),

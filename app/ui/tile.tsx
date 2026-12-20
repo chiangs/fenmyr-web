@@ -28,10 +28,11 @@ const artStyle = css({
   position: 'relative',
   display: 'grid',
   placeItems: 'center',
-  height: '6.5rem',
+  // room for a drawing's motion and the well's shade, which covers about 6px inside its rim
+  height: '7.5rem',
   overflow: 'hidden',
   color: 'var(--card-butter-ink)',
-  '@media (max-width: 34rem)': { height: '5.5rem', '& > *': { scale: '0.8' } },
+  '@media (max-width: 34rem)': { height: '6.25rem', '& > *': { scale: '0.8' } },
 })
 
 const gutter = 'clamp(1rem, 4vw, 2rem)'

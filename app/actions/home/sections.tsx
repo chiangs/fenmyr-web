@@ -4,7 +4,7 @@ import { css } from 'remix/component'
 import type { SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
-import { cardStyle, toneWell } from '../../ui/public/card.ts'
+import { cardStyle } from '../../ui/public/card.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
 import { TextTiles, Tiles } from '../../ui/tile.tsx'
@@ -56,10 +56,9 @@ function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; child
             placeItems: 'center',
             width: '3rem',
             height: '3rem',
-            // a well sunk into the board, fully round in a raised look
+            // a flat disc, fully round in a raised look: it labels the section, and a raised one would read as a button
             borderRadius: 'var(--r-full, var(--pill-r))',
             cornerShape: 'var(--corner, squircle)',
-            boxShadow: toneWell,
           })}
         >
           <span

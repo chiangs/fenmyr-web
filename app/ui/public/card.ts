@@ -14,7 +14,7 @@ export const cardStyle = css({
   ...raisedEdge,
 })
 
-// A well sunk into a card, holding a card tone: a tile's drawing box, a Lead's icon. It is the app's --inset-shadow without
+// A well sunk into a card, holding a card tone, as a tile's drawing box does. It is the app's --inset-shadow without
 // the wash a dark look lays over a well's inside, so the tone stays the tone it is. The zero shadow in --raised-fill makes
 // the value invalid where the raised variables are initial, so the box falls back to no shadow there.
 export const toneWell =

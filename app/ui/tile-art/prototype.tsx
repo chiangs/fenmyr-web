@@ -90,7 +90,7 @@ const paper = 'var(--paper)'
 const pen = 'var(--paper-ink)'
 const pencil = 'color-mix(in oklab, var(--paper-ink) 40%, var(--paper))'
 
-const landStart = { opacity: 0, transform: 'translateY(-16px) rotate(-8deg) scale(1.08)' }
+const landStart = { opacity: 0, transform: 'translateY(-6px) rotate(-6deg) scale(1.04)' }
 const penStart = { strokeDasharray: '1 2', strokeDashoffset: 1 }
 
 const paperMotion = css({

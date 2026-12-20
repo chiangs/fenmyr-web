@@ -1,4 +1,5 @@
 import type { RemixNode } from 'remix/component'
+import { css } from 'remix/component'
 
 import type { BetaTile, LocalTile, MyraTile, ProcessTile, PrototypeTile, TileCopy, WorkFeature } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
@@ -54,7 +55,15 @@ export const myraTiles = tilesOf<MyraTile>(myra.tiles, [
 
 // all five of Ideas and the work around them: the page hides the tile of the one it picks to show large
 export const workTiles = tilesOf<WorkFeature>(work.features, [
-  ['timer', 'peach', <TimerChip time={work.labels.timer.time} purpose={work.labels.timer.purpose} />],
+  [
+    'timer',
+    'peach',
+    // the chip at its real size in the large card is almost a tile's width, so the tile shows it smaller; transform, not
+    // scale, so it composes with the scale a narrow tile gives its drawing
+    <span mix={css({ display: 'block', transform: 'scale(0.85)' })}>
+      <TimerChip time={work.labels.timer.time} purpose={work.labels.timer.purpose} />
+    </span>,
+  ],
   ['due', 'pink', <DueList labels={work.labels.due.when} />],
   ['collections', 'mint', <Columns />],
   ['docs', 'lilac', <DocTile />],
