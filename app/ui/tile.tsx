@@ -2,6 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
 import { cardStyle, toneWell, wellStyle } from './public/card.ts'
+import { TileDots } from './public/tile-dots.tsx'
 
 export type Tone = 'butter' | 'pink' | 'mint' | 'sky' | 'lilac' | 'peach'
 
@@ -52,7 +53,7 @@ const narrowGrid = css({ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%
 // screen's width, so the next one shows at the edge, and snapping into place. The row runs to the screen's edges, past the
 // page's margins, with room above and below for the tiles' shadows. It is labelled, with the section's title, and takes
 // focus, so the arrow keys scroll it; on a wider screen it is the same list, a stop for the keyboard that scrolls nothing.
-// Where the browser draws scroll markers, a dot under the row stands for each tile and the current one is filled.
+// Under the row, the island in public/tile-dots.tsx draws a dot for each tile and fills the current one.
 const rowStyle = css({
   '@media (max-width: 52rem)': {
     gridTemplateColumns: 'none',
@@ -67,18 +68,8 @@ const rowStyle = css({
     scrollSnapType: 'x mandatory',
     scrollPaddingInline: gutter,
     scrollbarWidth: 'none',
-    scrollMarkerGroup: 'after',
     '&:focus-visible': { outlineOffset: '-3px' },
     '& > li': { scrollSnapAlign: 'start' },
-    '&::scroll-marker-group': { display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '0.25rem' },
-    '& > li::scroll-marker': {
-      content: '""',
-      width: '0.5rem',
-      height: '0.5rem',
-      borderRadius: '50%',
-      background: 'color-mix(in oklab, var(--ink-soft) 35%, transparent)',
-    },
-    '& > li::scroll-marker:target-current': { background: 'var(--accent-text)' },
   },
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
 })
@@ -88,25 +79,28 @@ export function Tiles(
   handle: Handle<{ items: readonly TileItem[]; label: string; narrow?: boolean; itemStyle?: ReturnType<typeof css> }>,
 ) {
   return () => (
-    <ul
-      aria-label={handle.props.label}
-      tabIndex={0}
-      mix={[
-        gridStyle,
-        handle.props.narrow ? narrowGrid : undefined,
-        rowStyle,
-      ]}
-    >
-      {handle.props.items.map((item) => (
-        <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
-          <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
-            {item.art}
-          </div>
-          <h3>{item.title}</h3>
-          <p>{item.body}</p>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul
+        aria-label={handle.props.label}
+        tabIndex={0}
+        mix={[
+          gridStyle,
+          handle.props.narrow ? narrowGrid : undefined,
+          rowStyle,
+        ]}
+      >
+        {handle.props.items.map((item) => (
+          <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
+            <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
+              {item.art}
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))}
+      </ul>
+      <TileDots count={handle.props.items.length} />
+    </>
   )
 }
 
