@@ -111,7 +111,30 @@ export interface TextTileItem {
 }
 
 // Tiles without a drawing, under a section's large drawing, which shows them. Above 52rem they are cards in a row of
-// three. At 52rem and below they are rows in one well, since a swipe row of words alone would hide most of them.
+// three. At 52rem and below they are rows in one well, since a swipe row of words alone would hide most of them: the
+// app's well, in the board's colour with --inset-shadow, the well's corner and padding, and its rows flat, with the row's
+// corner and no shade, so the cards they are above 52rem lose their look. Clear and Lantern draw the well as the white
+// card with its edge, holding the rows.
+const textTilesStyle = css({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17rem), 1fr))',
+  gap: '1.75rem',
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  '@media (max-width: 52rem)': {
+    gap: '0.25rem',
+    padding: 'var(--well-pad, 0.5rem)',
+    borderRadius: 'var(--well-r, 24px)',
+    cornerShape: 'var(--corner, squircle)',
+    background: 'var(--raised-fill, var(--card-white))',
+    boxShadow:
+      'var(--inset-shadow, var(--card-edge, 0 0 0 0 transparent), 0 10px 30px rgba(var(--sh), calc(.10 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))',
+  },
+  '@media (max-width: 52rem) and (prefers-contrast: more), (max-width: 52rem) and (prefers-reduced-transparency: reduce), (max-width: 52rem) and (forced-colors: active)':
+    { outline: '1px solid var(--border)', outlineOffset: '-1px' },
+})
+
 const textTileStyle = css({
   display: 'grid',
   alignContent: 'start',
@@ -121,34 +144,28 @@ const textTileStyle = css({
   '& h3': { fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--on-raised)' },
   '& p': { fontSize: '0.96875rem', lineHeight: 1.5 },
   '@media (max-width: 52rem)': {
-    padding: '0.75rem 0.875rem',
+    gap: '0.25rem',
+    padding: '0.875rem 1rem',
+    borderRadius: 'var(--row-r, 16px)',
+    position: 'relative',
     background: 'none',
     boxShadow: 'none',
-    color: 'var(--ink-soft)',
-    '& h3': { color: 'var(--ink)' },
+    outline: 'none',
+    // a hairline between rows, in line with their words, so three rows of words read as rows and not as one text
+    '& + &::before': {
+      content: '""',
+      position: 'absolute',
+      top: '-0.125rem',
+      insetInline: '1rem',
+      height: '1px',
+      background: 'color-mix(in oklab, var(--on-raised) 14%, transparent)',
+    },
   },
 })
 
 export function TextTiles(handle: Handle<{ items: readonly TextTileItem[]; label: string }>) {
   return () => (
-    <ul
-      aria-label={handle.props.label}
-      mix={css({
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17rem), 1fr))',
-        gap: '1.75rem',
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-        '@media (max-width: 52rem)': {
-          gap: '0.125rem',
-          padding: 'var(--well-pad, 0.5rem)',
-          borderRadius: 'var(--well-r, 16px)',
-          cornerShape: 'var(--corner, squircle)',
-          boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
-        },
-      })}
-    >
+    <ul aria-label={handle.props.label} mix={textTilesStyle}>
       {handle.props.items.map((item) => (
         <li key={item.key} mix={[cardStyle, textTileStyle]}>
           <h3>{item.title}</h3>
