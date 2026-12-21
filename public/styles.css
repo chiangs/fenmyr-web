@@ -176,3 +176,86 @@
   animation-duration: 350ms;
   animation-timing-function: ease;
 }
+
+/* The page glide, started by app/actions/public/page-glide.ts. The header stays put. The leaving page's main and footer
+   and the arriving page's are named apart, so each fades on its own and none morphs into the other. The board is the
+   root: both of its pictures pan together, three dot spacings apart, so their dots meet and it moves as one board. With
+   reduced motion none of this applies, and the script changes the page at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(page-glide, page-fade) {
+    & body > header {
+      view-transition-name: site-header;
+    }
+    &[data-glide='out'] main {
+      view-transition-name: page-out;
+    }
+    &[data-glide='out'] body > footer {
+      view-transition-name: foot-out;
+    }
+    &[data-glide='in'] main {
+      view-transition-name: page-in;
+    }
+    &[data-glide='in'] body > footer {
+      view-transition-name: foot-in;
+    }
+    &::view-transition-group(site-header) {
+      animation-duration: 0s;
+    }
+    &::view-transition-old(page-out),
+    &::view-transition-old(foot-out) {
+      animation: 200ms cubic-bezier(0.4, 0, 1, 1) both page-leave;
+    }
+    &::view-transition-new(page-in),
+    &::view-transition-new(foot-in) {
+      animation: 300ms cubic-bezier(0, 0, 0.2, 1) 170ms both page-arrive;
+    }
+  }
+
+  :root:active-view-transition-type(page-glide) {
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      mix-blend-mode: normal;
+      opacity: 1;
+      animation: 460ms cubic-bezier(0.3, 0, 0.15, 1) both;
+    }
+    &::view-transition-old(root) {
+      animation-name: board-leave;
+    }
+    &::view-transition-new(root) {
+      animation-name: board-arrive;
+    }
+  }
+
+  :root:active-view-transition-type(page-fade) {
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes board-leave {
+  to {
+    translate: calc(-1 * var(--glide-x, 0px)) var(--glide-y, 0px);
+  }
+}
+
+@keyframes board-arrive {
+  from {
+    translate: var(--glide-x, 0px) calc(-1 * var(--glide-y, 0px));
+  }
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    translate: calc(-0.4 * var(--glide-x, 0px)) 0;
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    translate: calc(0.4 * var(--glide-x, 0px)) 0;
+  }
+}

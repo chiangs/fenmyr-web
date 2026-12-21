@@ -5,7 +5,10 @@ import {
 } from 'remix/multiple-import-maps-polyfill'
 import { run } from 'remix/component'
 
+import { resolveFrame } from './page-glide.ts'
+
 const app = run({
+  resolveFrame,
   async loadModule(moduleUrl, exportName) {
     let mod = await importModule(moduleUrl)
     let Component = mod[exportName]

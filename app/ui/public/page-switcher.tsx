@@ -62,7 +62,7 @@ export const PageSwitcher = clientEntry(import.meta.url, function PageSwitcher(h
     })
 
     return (
-      <nav aria-label={label} mix={switcherStyle}>
+      <nav aria-label={label} data-pages mix={switcherStyle}>
         <ul mix={[trackGlide, ref((node) => (track = node))]}>
           {pages.map((page) => (
             <li key={page.href}>
