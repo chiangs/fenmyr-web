@@ -141,8 +141,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* full width as a block was, since a flex item with auto margins would shrink to its content */
   body > main {
     flex-grow: 1;
+    inline-size: 100%;
   }
 
   h1,
