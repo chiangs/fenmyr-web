@@ -6,7 +6,7 @@ import { buttonStyle, hidden, panelStyle, rootStyle, segGlide, segStyle, swatche
 
 type Mode = 'light' | 'dark'
 
-export interface ThemePickerGroup {
+interface ThemePickerGroup {
   mode: Mode
   label: string
   choices: { id: string; name: string }[]

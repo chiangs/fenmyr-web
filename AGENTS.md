@@ -9,7 +9,7 @@ Each rule names the check that enforces it. `npm run check` runs every check tha
 1. **A rule comes with its check.** When a decision becomes a rule, the same change adds what keeps it true. If nothing can check it, the rule says so.
 2. **Strict TypeScript.** No `any`. No `as`, except right after parsing outside data. Outside data stays `unknown` until it is checked where it enters. Check: `tsc` and the budget's `any` and `casts` counts.
 3. **Colours come from tokens.** Use `var(--token)`. Make a shade with `color-mix()` of tokens. A new colour becomes a token first: in `public/styles.css` when every theme shares it, or in the `tokens` list of `tools/themes.ts` when a theme changes it. Shadows are the app's raised tokens, such as `var(--raised-shadow, …)`, with `rgba(var(--sh), …)` in their fallbacks. Check: the budget's `rawColours` count.
-4. **No dead code.** Check: `noUnusedLocals` and `noUnusedParameters` in `tsconfig.json`. Unused files, exports and dependencies with knip: not checked yet, [#6](https://github.com/chiangs/fenmyr-web/issues/6).
+4. **No dead code.** Check: `noUnusedLocals` and `noUnusedParameters` in `tsconfig.json`, and `npm run knip` for unused files, exports, types and dependencies, with its entry points in `knip.json`. An export used only in its own file loses `export`.
 5. **Small modules.** One area per file, at most 400 lines. Check: the budget's `longFiles` count.
 6. **Copy follows the Words rules in the app's [DESIGN.md](https://github.com/chiangs/fenmyr/blob/main/DESIGN.md).** British English. ✦ at most once, and only in Myra's voice. One exception to DESIGN.md's two voices: a note signed by the maker, such as the one in Built to last, speaks as "I". One exception to all of them: the app's own words, quoted, such as its release notes on What's new, keep their brackets and the rest as the app wrote them, inside a `<blockquote data-quoted>` that cites the app's repository. The tagline at most once per page. No long dashes, and no brackets inside sentences. Check: `app/actions/copy.test.ts`, which skips the Words checks inside such a quote, and only there. Myra's voice versus the neutral voice: nothing checks it; review does.
 7. **Page weight rises only on purpose.** Each page has a budget of compressed bytes per type. A change that adds weight raises the line in the same commit. Not checked yet: [#5](https://github.com/chiangs/fenmyr-web/issues/5).
@@ -62,6 +62,7 @@ npm run start
 npm test
 npm run typecheck
 npm run budget
+npm run knip
 npm run images
 npm run themes
 npm run whatsnew
