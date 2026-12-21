@@ -10,6 +10,8 @@ import { glassStyle } from './glass.tsx'
 import { Mark } from './mark.tsx'
 import { cardScheme } from './mode-variant.ts'
 import { raisedEdge, raisedHover, raisedPill } from './public/raised.ts'
+import { ChapterNav } from './public/chapter-nav.tsx'
+import type { ChapterNavProps } from './public/chapter-nav.tsx'
 import { PageSwitcher } from './public/page-switcher.tsx'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
@@ -45,7 +47,7 @@ const islandStyle = css({
     'var(--rest-shadow, var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k))))',
   pointerEvents: 'auto',
   ...raisedEdge,
-  [narrow]: { justifyContent: 'space-between', padding: '0.5rem' },
+  [narrow]: { justifyContent: 'space-between', columnGap: '0.5rem', padding: '0.5rem' },
 })
 
 const quietLink = css({
@@ -86,7 +88,8 @@ const menuButtonStyle = css({
 
 const markSize = css({ width: '2.25rem', height: '2.25rem' })
 
-export function SiteHeader(handle: Handle<{ page?: PageId }>) {
+// A page with chapters, the home page, passes them, and the header shows them after the pages
+export function SiteHeader(handle: Handle<{ page?: PageId; chapters?: ChapterNavProps['chapters'] }>) {
   return () => {
     let home = routes.home.href()
     let current = pages.find((page) => page.id === handle.props.page)
@@ -184,6 +187,14 @@ export function SiteHeader(handle: Handle<{ page?: PageId }>) {
                 { href: sponsor, label: en.header.sponsor },
               ]}
             />
+            {handle.props.chapters && (
+              <ChapterNav
+                label={en.chapters.label}
+                onThisPage={en.chapters.onThisPage}
+                jump={en.chapters.jump}
+                chapters={handle.props.chapters}
+              />
+            )}
             <div
               mix={css({
                 display: 'flex',

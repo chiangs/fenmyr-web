@@ -11,7 +11,7 @@ import { Myra } from '../../ui/public/myra.tsx'
 import { TileMotion } from '../../ui/public/tile-motion.tsx'
 import { Document } from '../document.tsx'
 import { OnPhone } from './on-phone.tsx'
-import { sections } from './sections.tsx'
+import { chapters, sections } from './sections.tsx'
 import { StructuredData } from './structured-data.tsx'
 
 const hero = 'board'
@@ -19,7 +19,14 @@ const hero = 'board'
 export function HomePage() {
   return () => (
     <Document hero={hero} path={routes.home.href()} head={<StructuredData />}>
-      <SiteHeader page="home" />
+      <SiteHeader
+        page="home"
+        chapters={chapters.map((chapter) => ({
+          id: chapter.id,
+          name: en.chapters.names[chapter.id],
+          sections: chapter.sections.map((section) => ({ id: section.id, title: section.title })),
+        }))}
+      />
       <main
         mix={css({
           maxWidth: '72rem',

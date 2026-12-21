@@ -1,7 +1,7 @@
 import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
-import type { SectionId } from '../../content/content.ts'
+import type { ChapterId, SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle, toneWell } from '../../ui/public/card.ts'
@@ -23,6 +23,7 @@ const { prototype, process, myra, work, local, access, built, beta, install, sup
 
 export interface HomeSection {
   id: SectionId
+  chapter: ChapterId
   title: string
   content: RemixNode
 }
@@ -115,7 +116,21 @@ function Points(handle: Handle<{ items: RemixNode[] }>) {
 
 export const sections: readonly HomeSection[] = [
   {
+    id: 'ripe',
+    chapter: 'prototype',
+    title: en.sections.ripe.title,
+    content: (
+      <>
+        <Lead icon="mark-outline" tone="butter">
+          {en.sections.ripe.lead}
+        </Lead>
+        <RipePath copy={en.sections.ripe} />
+      </>
+    ),
+  },
+  {
     id: 'prototype',
+    chapter: 'prototype',
     title: prototype.title,
     content: (
       <>
@@ -132,6 +147,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'process',
+    chapter: 'prototype',
     title: process.title,
     content: (
       <>
@@ -144,19 +160,8 @@ export const sections: readonly HomeSection[] = [
     ),
   },
   {
-    id: 'ripe',
-    title: en.sections.ripe.title,
-    content: (
-      <>
-        <Lead icon="mark-outline" tone="butter">
-          {en.sections.ripe.lead}
-        </Lead>
-        <RipePath copy={en.sections.ripe} />
-      </>
-    ),
-  },
-  {
     id: 'myra',
+    chapter: 'myra',
     title: myra.title,
     content: (
       <>
@@ -169,6 +174,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'slash',
+    chapter: 'myra',
     title: en.sections.slash.title,
     content: (
       <>
@@ -181,6 +187,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'work',
+    chapter: 'board',
     title: work.title,
     content: (
       <>
@@ -193,6 +200,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'templates',
+    chapter: 'board',
     title: en.sections.templates.title,
     content: (
       <>
@@ -205,6 +213,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'connections',
+    chapter: 'board',
     title: en.sections.connections.title,
     content: (
       <>
@@ -217,6 +226,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'local',
+    chapter: 'yours',
     title: local.title,
     content: (
       <>
@@ -229,6 +239,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'access',
+    chapter: 'yours',
     title: access.title,
     content: (
       <>
@@ -241,6 +252,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'built',
+    chapter: 'yours',
     title: built.title,
     content: (
       <>
@@ -259,6 +271,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'beta',
+    chapter: 'install',
     title: beta.title,
     content: (
       <>
@@ -279,6 +292,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'install',
+    chapter: 'install',
     title: install.title,
     content: (
       <>
@@ -332,6 +346,7 @@ export const sections: readonly HomeSection[] = [
   },
   {
     id: 'support',
+    chapter: 'install',
     title: support.title,
     content: (
       <div
@@ -358,3 +373,17 @@ export const sections: readonly HomeSection[] = [
     ),
   },
 ]
+
+export interface Chapter {
+  id: ChapterId
+  sections: readonly HomeSection[]
+}
+
+// The chapters, in the page's order, each with its run of sections. app/actions/controller.test.ts fails when a chapter's
+// sections are split by another chapter's
+export const chapters: readonly Chapter[] = sections.reduce<Chapter[]>((list, section) => {
+  let last = list.at(-1)
+  if (last?.id === section.chapter) last.sections = [...last.sections, section]
+  else list.push({ id: section.chapter, sections: [section] })
+  return list
+}, [])
