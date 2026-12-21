@@ -28,8 +28,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      # fails, and GitHub emails the owner, when the release notes use a form tools/whatsnew.ts doesn't read
+      # fails, and GitHub emails the owner, when a release's tag or notes use a form the tools don't read
       - id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run app-release
       # A pull request opened with the workflow's own GITHUB_TOKEN starts no other workflow, so `npm run check` would
       # never run on it and the ruleset would hold it. APP_RELEASE_TOKEN is a fine-grained token with Contents and Pull
@@ -47,16 +49,17 @@ jobs:
           fi
           branch="app-release/$TAG"
           gh auth setup-git
-          # one pull request for each release, however often this runs before it merges
-          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
-            echo "$branch is already open."
+          # one open pull request for each release, however often this runs before it merges; a branch left without
+          # one, by a failed run or a closed pull request, is pushed again and gets a new one
+          if [ "$(gh pr list --head "$branch" --state open --json number --jq length)" != 0 ]; then
+            echo "The pull request for $branch is already open."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
           git commit -a -s -m "chore: show Fenmyr ${TAG#v} on What's new"
-          git push origin "$branch"
+          git push --force origin "$branch"
           note=''
           if [ "$OWN_TOKEN" = 'true' ]; then
             note=$'\n\nThis was opened without `APP_RELEASE_TOKEN`, so no checks have run. Close and reopen it to start them.'
