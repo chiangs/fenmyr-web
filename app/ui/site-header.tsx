@@ -1,35 +1,102 @@
 import { css, unsafeHTML } from 'remix/component'
+import type { Handle } from 'remix/component'
 
-import { sections } from '../actions/home/sections.tsx'
+import type { PageId } from '../content/content.ts'
 import { en } from '../content/en.tsx'
+import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { ButtonLink } from './button-link.tsx'
-import { GlassRipple, glassStyle, solidGlassStyle } from './glass.tsx'
+import { glassStyle } from './glass.tsx'
 import { Mark } from './mark.tsx'
 import { cardScheme } from './mode-variant.ts'
+import { raisedEdge, raisedHover, raisedPill } from './public/raised.ts'
+import { PageSwitcher } from './public/page-switcher.tsx'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
-import { modes, themeStorageKey, themes } from './themes.ts'
+import { modes, systemThemes, themeStorageKey, themes } from './themes.ts'
 
 // Keeps --header-h at the header's real height, so the place held for it, the scroll padding and its popovers follow it
-// when large text wraps its links onto a second row. Without JavaScript they use --header-min.
+// when large text wraps the island onto a second row. Without JavaScript they use --header-min.
 const heightScript = unsafeHTML(
   `(()=>{let h=document.currentScript.previousElementSibling,r=document.documentElement;new ResizeObserver(()=>r.style.setProperty('--header-h',h.offsetHeight+'px')).observe(h)})()`,
 )
 
-export function SiteHeader() {
+const github = 'https://github.com/chiangs/fenmyr'
+const sponsor = 'https://github.com/sponsors/chiangs'
+const wide = '@media (width > 52rem)'
+const narrow = '@media (max-width: 52rem)'
+
+// The island rests on the page as the app's widgets rest in its window: the board's colour with the panel's shade and no
+// light. Clear and Lantern draw it as glass instead, in glass.tsx.
+const islandStyle = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '0.5rem 1rem',
+  maxWidth: '72rem',
+  minHeight: 'calc(var(--header-min) - var(--island-gap))',
+  marginInline: 'auto',
+  padding: '0.375rem 0.5rem 0.375rem 1.125rem',
+  borderRadius: 'var(--panel-r, 24px)',
+  cornerShape: 'var(--corner, squircle)',
+  background: 'var(--raised-fill)',
+  color: 'var(--on-raised)',
+  boxShadow:
+    'var(--rest-shadow, var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k))))',
+  pointerEvents: 'auto',
+  ...raisedEdge,
+  [narrow]: { justifyContent: 'space-between', padding: '0.5rem' },
+})
+
+const quietLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '2.75rem',
+  paddingInline: '1rem',
+  borderRadius: 'var(--r-full, var(--pill-r))',
+  cornerShape: 'var(--corner, squircle)',
+  color: 'var(--on-raised-soft)',
+  fontSize: '0.9375rem',
+  fontWeight: 600,
+  textDecoration: 'none',
+  '@media (hover: hover)': { '&:hover': { background: raisedHover, color: 'var(--on-raised)' } },
+})
+
+// On a phone the page menu's button shows where you are: the logo, the page's name and a chevron that turns as the menu
+// opens above it
+const menuButtonStyle = css({
+  ...raisedPill,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '0.625rem',
+  minWidth: 0,
+  height: '3rem',
+  padding: '0 1rem 0 0.375rem',
+  border: 0,
+  font: 'inherit',
+  fontWeight: 700,
+  cursor: 'pointer',
+  '& > span': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  '& svg': { flex: 'none' },
+  ':root:has(#site-menu:popover-open) & svg': { rotate: '180deg' },
+  '@media (hover: hover)': { '&:hover': { background: raisedHover } },
+  [wide]: { display: 'none' },
+  '@supports not selector(:popover-open)': { display: 'none' },
+})
+
+const markSize = css({ width: '2.25rem', height: '2.25rem' })
+
+export function SiteHeader(handle: Handle<{ page?: PageId }>) {
   return () => {
     let home = routes.home.href()
-    let links = [
-      ...sections.flatMap((section) => (section.nav ? [{ label: section.nav, href: `${home}#${section.id}` }] : [])),
-      { label: en.header.github, href: 'https://github.com/chiangs/fenmyr' },
-    ]
+    let current = pages.find((page) => page.id === handle.props.page)
     let { theme } = en.header
     let groups = modes.map((mode) => ({
       mode,
       label: theme.modes[mode],
       choices: themes.filter((item) => item.mode === mode).map((item) => ({ id: item.id, name: theme.names[item.id] })),
     }))
+    let here = current?.label ?? en.header.brand
 
     return (
       <>
@@ -39,7 +106,7 @@ export function SiteHeader() {
           aria-hidden="true"
           mix={css({
             height: 'var(--header-h)',
-            '@media (max-width: 52rem)': { display: 'none' },
+            [narrow]: { display: 'none' },
             '@media print': { display: 'none' },
           })}
         />
@@ -56,7 +123,7 @@ export function SiteHeader() {
             // printed once, at the top, not over every sheet
             '@media print': { position: 'static' },
             // on a phone the island floats at the bottom, where a thumb reaches it
-            '@media (max-width: 52rem)': {
+            [narrow]: {
               top: 'auto',
               bottom: 0,
               paddingTop: 0,
@@ -64,147 +131,82 @@ export function SiteHeader() {
             },
           })}
         >
-          <GlassRipple />
-          <div
-            mix={[
-              css({
-                display: 'grid',
-                gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-                gridTemplateAreas: '"brand nav cta"',
-                alignItems: 'center',
-                gap: '0.75rem 1.5rem',
-                maxWidth: '72rem',
-                minHeight: 'calc(var(--header-min) - var(--island-gap))',
-                marginInline: 'auto',
-                padding: '0.375rem 0.625rem 0.375rem 1.25rem',
-                borderRadius: '24px',
-                cornerShape: 'squircle',
-                boxShadow:
-                  'var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k)))',
-                pointerEvents: 'auto',
-                '@media (max-width: 52rem)': {
-                  gridTemplateColumns: '1fr auto auto',
-                  gridTemplateAreas: '"brand cta menu"',
-                  gap: '0.5rem',
-                  paddingInline: '0.875rem 0.375rem',
-                },
-                '@media (52rem < width <= 64rem)': { columnGap: '0.75rem' },
-                '@media (width < 25rem)': {
-                  gap: '0.375rem',
-                  paddingLeft: '0.625rem',
-                },
-              }),
-              cardScheme,
-              glassStyle,
-              solidGlassStyle,
-            ]}
-          >
+          <div mix={[islandStyle, cardScheme, glassStyle]}>
             <a
               href={home}
               mix={css({
-                gridArea: 'brand',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                color: 'var(--card-white-ink)',
+                marginRight: '0.5rem',
+                color: 'var(--on-raised)',
                 fontSize: '1.375rem',
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
                 textDecoration: 'none',
-                '@media (width < 25rem)': {
-                  gap: '0.375rem',
-                  fontSize: '1.125rem',
-                },
+                [narrow]: { display: 'none' },
               })}
             >
-              <Mark
-                ground="card"
-                size={css({
-                  width: '2rem',
-                  height: '2rem',
-                  '@media (width < 25rem)': {
-                    width: '1.75rem',
-                    height: '1.75rem',
-                  },
-                })}
-              />
-              <span
-                mix={css({
-                  '@media (width < 22.5rem)': {
-                    position: 'absolute',
-                    width: '1px',
-                    height: '1px',
-                    overflow: 'hidden',
-                    clipPath: 'inset(50%)',
-                    whiteSpace: 'nowrap',
-                  },
-                })}
-              >
-                {en.header.brand}
-              </span>
+              <Mark ground="card" size={css({ width: '2rem', height: '2rem' })} />
+              {en.header.brand}
             </a>
-            <nav
-              aria-label={en.header.navLabel}
-              mix={css({
-                gridArea: 'nav',
-                '@media (max-width: 52rem)': { display: 'none' },
-              })}
+            <PageSwitcher
+              label={en.header.navLabel}
+              pages={pages.map((page) => ({ href: page.href, label: page.label, current: page === current }))}
+            />
+            <button
+              type="button"
+              popovertarget="site-menu"
+              aria-label={`${here}, ${en.header.menu}`}
+              mix={menuButtonStyle}
             >
-              <ul
-                mix={css({
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'center',
-                  gap: '0.25rem',
-                  margin: 0,
-                  padding: 0,
-                  listStyle: 'none',
-                  '@media (width <= 64rem)': { gap: 0 },
-                  '& a': {
-                    display: 'block',
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: 'var(--pill-r)',
-                    cornerShape: 'squircle',
-                    color: 'var(--card-white-ink)',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    whiteSpace: 'nowrap',
-                    '@media (width <= 64rem)': { paddingInline: '0.5rem' },
-                  },
-                  '@media (hover: hover)': {
-                    '& a:hover': {
-                      background: 'color-mix(in oklab, var(--card-white-ink) 7%, transparent)',
-                      color: 'var(--card-white-ink)',
-                    },
-                  },
-                })}
+              <Mark ground="card" size={markSize} />
+              <span>{here}</span>
+              <svg
+                viewBox="0 0 24 24"
+                width={16}
+                height={16}
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+                <path d="M6 15l6-6 6 6" />
+              </svg>
+            </button>
+            <SiteMenu
+              navLabel={en.header.navLabel}
+              pages={pages.map((page) => ({ href: page.href, label: page.label, current: page === current }))}
+              links={[
+                { href: github, label: en.header.github },
+                { href: sponsor, label: en.header.sponsor },
+              ]}
+            />
             <div
               mix={css({
-                gridArea: 'cta',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                '@media (width < 25rem)': { gap: '0.375rem' },
+                marginLeft: 'auto',
+                [narrow]: { marginLeft: 0 },
               })}
             >
-              <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>
-              <ThemePicker label={theme.label} system={theme.system} groups={groups} storageKey={themeStorageKey} />
-            </div>
-            <div
-              mix={css({
-                gridArea: 'menu',
-                '@media (width > 52rem)': { display: 'none' },
-              })}
-            >
-              <SiteMenu label={en.header.menu} navLabel={en.header.navLabel} links={links} />
+              <a href={github} mix={[quietLink, css({ [narrow]: { display: 'none' } })]}>
+                {en.header.github}
+              </a>
+              <ThemePicker
+                label={theme.label}
+                system={theme.system}
+                groups={groups}
+                storageKey={themeStorageKey}
+                systemThemes={systemThemes}
+              />
+              {/* no Download on a phone, which Fenmyr doesn't run on */}
+              <span mix={css({ display: 'contents', [narrow]: { display: 'none' } })}>
+                <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>
+              </span>
             </div>
           </div>
         </header>

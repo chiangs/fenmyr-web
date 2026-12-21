@@ -10,6 +10,7 @@ import { SiteHeader } from '../../ui/site-header.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { TileMotion } from '../../ui/public/tile-motion.tsx'
 import { Document } from '../document.tsx'
+import { OnPhone } from './on-phone.tsx'
 import { sections } from './sections.tsx'
 import { StructuredData } from './structured-data.tsx'
 
@@ -18,7 +19,7 @@ const hero = 'board'
 export function HomePage() {
   return () => (
     <Document hero={hero} path={routes.home.href()} head={<StructuredData />}>
-      <SiteHeader />
+      <SiteHeader page="home" />
       <main
         mix={css({
           maxWidth: '72rem',
@@ -49,11 +50,23 @@ export function HomePage() {
             <p mix={css({ maxWidth: '40rem', color: 'var(--ink-soft)' })}>
               {en.hero.body}
             </p>
-            <div mix={css({ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.75rem', marginTop: '0.5rem' })}>
+            <div
+              mix={css({
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '0.75rem',
+                marginTop: '0.5rem',
+                '@media (max-width: 52rem)': { display: 'none' },
+              })}
+            >
               <ButtonLink href="#install">{en.hero.download}</ButtonLink>
               <ButtonLink href="https://github.com/chiangs/fenmyr" quiet>
                 {en.hero.github}
               </ButtonLink>
+            </div>
+            <div mix={css({ marginTop: '0.5rem' })}>
+              <OnPhone center />
             </div>
           </div>
           <div>
@@ -75,13 +88,13 @@ export function HomePage() {
                   marginBottom: '4.5rem',
                   padding: '0.75rem 1rem',
                   borderRadius: '24px',
-                  cornerShape: 'squircle',
+                  cornerShape: 'var(--corner, squircle)',
                   background: 'var(--card-butter)',
                   color: 'var(--card-butter-ink)',
                   fontFamily: 'var(--hand)',
                   fontSize: '1.0625rem',
                   lineHeight: 1.4,
-                  boxShadow: '0 8px 24px rgba(var(--sh), calc(.2 * var(--sh-k)))',
+                  boxShadow: 'var(--float-shadow, 0 8px 24px rgba(var(--sh), calc(.2 * var(--sh-k))))',
                 })}
               >
                 {en.hero.bubble}

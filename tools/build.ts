@@ -13,6 +13,7 @@ const assetUrl = /\/assets\/[^"'`\s<>()\\?#]+/g
 const importMap = /<script[^>]*type="importmap"[^>]*>(.*?)<\/script>/gs
 const pages = [
   { route: 'home', file: 'index.html', url: routes.home.href(), status: 200 },
+  { route: 'whatsNew', file: 'whats-new.html', url: routes.whatsNew.href(), status: 200 },
   { route: 'licences', file: 'licences.txt', url: routes.licences.href(), status: 200 },
   { route: null, file: '404.html', url: '/404', status: 404 },
 ]
@@ -79,12 +80,15 @@ for (let file of publicFiles) {
   await copyFile(path.join(root, 'public', file), path.join(staticDir, file), constants.COPYFILE_EXCL)
 }
 
-let overrides = Object.fromEntries(
-  (await filesUnder(staticDir))
+// a page other than the home page is served at its address without .html, as /whats-new
+let cleanUrls = pages.filter((page) => page.file.endsWith('.html') && page.url !== '/' && page.status === 200)
+let overrides = Object.fromEntries([
+  ...(await filesUnder(staticDir))
     .filter((file) => /\.tsx?$/.test(file))
     .sort()
     .map((file) => [file, { contentType: 'text/javascript; charset=utf-8' }]),
-)
+  ...cleanUrls.map((page) => [page.file, { path: page.url.slice(1) }]),
+])
 
 let config = {
   version: 3,

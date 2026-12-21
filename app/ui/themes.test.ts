@@ -61,9 +61,13 @@ describe('themes', () => {
   }
 
   for (let theme of themes) {
-    it(`${theme.id} is ${theme.contrast} contrast, as its --card-edge says`, () => {
-      let edged = all.some((block) => block.selectors.includes(`[data-theme="${theme.id}"]`) && block.names.has('--card-edge'))
-      assert.equal(edged ? 'high' : 'standard', theme.contrast)
+    it(`${theme.id} draws ${theme.surface} surfaces, as its raised variables say`, () => {
+      let block = [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+        ([, selector = '', body = '']) => selector.includes(`[data-theme="${theme.id}"]`) && body.includes('--raised-shadow:'),
+      )
+      let value = /--raised-shadow:\s*([^;]+);/.exec(block?.[2] ?? '')?.[1]
+      assert.ok(value, `public/themes.css sets no --raised-shadow for ${theme.id}`)
+      assert.equal(value === 'initial' ? 'solid' : 'raised', theme.surface)
     })
   }
 

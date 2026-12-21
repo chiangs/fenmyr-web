@@ -2,7 +2,8 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
 import type { RipeCopy, RipeStep } from '../../content/content.ts'
-import { cardStyle } from '../../ui/card.ts'
+import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
+import type { Tone } from '../../ui/tile.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { faint, playOnSeen } from '../../ui/tile-art/base.ts'
 import { KeyCap } from '../../ui/tile-art/key-cap.tsx'
@@ -26,11 +27,11 @@ const ranges: Record<RipeStep, string> = {
   try: 'cover 35% cover 50%',
 }
 
-const tones: Record<RipeStep, string> = {
-  catch: 'var(--card-pink)',
-  sort: 'var(--card-peach)',
-  shape: 'var(--card-sky)',
-  try: 'var(--card-butter)',
+const tones: Record<RipeStep, Tone> = {
+  catch: 'pink',
+  sort: 'peach',
+  shape: 'sky',
+  try: 'butter',
 }
 
 const surface = css({
@@ -147,33 +148,36 @@ function Notes() {
 
 const order: readonly RipeStep[] = ['catch', 'sort', 'shape', 'try']
 
+// room between the raised steps for their light and shade, which the dashed connectors span
+const stepGap = '1.75rem'
+
 const stepStyle = css({
   position: 'relative',
   display: 'grid',
   alignContent: 'start',
   gap: '0.75rem',
   padding: '0.875rem 0.875rem 1.25rem',
-  color: 'var(--card-white-soft)',
+  color: 'var(--on-raised-soft)',
   '& p': { paddingInline: '0.375rem', fontSize: '0.96875rem', lineHeight: 1.5 },
-  '& strong, & code': { color: 'var(--card-white-ink)' },
+  '& strong, & code': { color: 'var(--on-raised)' },
   '& strong': { fontWeight: 800 },
   // the dashed connector to the next step: across on wide screens, down on narrow ones
   '&:not(:last-child)::after': {
     content: '""',
     position: 'absolute',
     top: '50%',
-    right: '-1rem',
-    width: '1rem',
+    right: `calc(-1 * ${stepGap})`,
+    width: stepGap,
     borderTop: '2px dashed var(--pink-deep)',
   },
   '@media (max-width: 52rem)': {
     '&:not(:last-child)::after': {
       top: 'auto',
       right: 'auto',
-      bottom: '-1rem',
+      bottom: `calc(-1 * ${stepGap})`,
       left: '2.25rem',
       width: 0,
-      height: '1rem',
+      height: stepGap,
       borderTop: 0,
       borderLeft: '2px dashed var(--pink-deep)',
     },
@@ -225,12 +229,13 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             mix={css({
               padding: '0.625rem 1rem',
               borderRadius: '20px 20px 20px 6px',
+              cornerShape: 'var(--corner, squircle)',
               background: 'var(--card-butter)',
               color: 'var(--card-butter-ink)',
               fontFamily: 'var(--hand)',
               fontSize: '1.0625rem',
               lineHeight: 1.4,
-              boxShadow: '0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k)))',
+              boxShadow: 'var(--float-shadow, 0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k))))',
             })}
           >
             {copy.bubble}
@@ -240,7 +245,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
           mix={css({
             display: 'grid',
             gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            gap: '1rem',
+            gap: stepGap,
             margin: 0,
             padding: 0,
             listStyle: 'none',
@@ -260,7 +265,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
                   fontSize: '1.375rem',
                   fontWeight: 500,
                   letterSpacing: 0,
-                  color: 'var(--card-white-ink)',
+                  color: 'var(--on-raised)',
                 })}
               >
                 <span aria-hidden="true" style={{ background: berries[step] }} mix={[berryStyle, rangeStyles[step]]} />
@@ -270,16 +275,17 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
                 aria-hidden="true"
                 data-tile={step}
                 data-rmx-preserve-attrs="data-seen"
-                style={{ background: tones[step] }}
-                mix={css({
-                  display: 'grid',
-                  placeItems: 'center',
-                  height: '6.5rem',
-                  overflow: 'hidden',
-                  borderRadius: '16px',
-                  cornerShape: 'squircle',
-                  color: 'var(--card-butter-ink)',
-                })}
+                mix={[
+                  wellStyle,
+                  toneWell(tones[step]),
+                  css({
+                    display: 'grid',
+                    placeItems: 'center',
+                    height: '7.5rem',
+                    overflow: 'hidden',
+                    color: 'var(--card-butter-ink)',
+                  }),
+                ]}
               >
                 {art[step]}
               </div>

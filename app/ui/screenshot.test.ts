@@ -6,6 +6,7 @@ import { describe, it } from 'remix/test'
 import { router } from '../router.tsx'
 import { routes } from '../routes.ts'
 import { screenshots } from './screenshots.ts'
+import { themes } from './themes.ts'
 
 const publicDir = path.resolve(import.meta.dirname, '../../public')
 
@@ -31,8 +32,8 @@ describe('screenshots', () => {
       for (let extension of ['.avif', '.webp', '.png']) {
         assert.ok(own.some((file) => file.endsWith(extension)), `no ${extension} image for ${name}`)
       }
-      for (let theme of ['dark', 'light']) {
-        assert.ok(own.includes(`/images/${name}-${theme}.png`), `no ${theme} PNG fallback for ${name}`)
+      for (let theme of themes) {
+        assert.ok(own.includes(`/images/${name}-${theme.id}.png`), `no ${theme.id} PNG fallback for ${name}`)
       }
     }
     for (let file of paths) {

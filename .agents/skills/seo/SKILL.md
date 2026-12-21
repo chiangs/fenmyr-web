@@ -30,7 +30,7 @@ Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/
 
 ## The preview image
 
-`public/images/og.jpg` is 1200 × 630, the size Open Graph previews expect. `npm run images` crops it from the top of the light board screenshot. `preview` in `app/site.ts` names its source and size. Keep it under 300 kB so every chat app shows it. It is a real screenshot, like all app footage on the site. Nothing checks that it matches a changed `board-light.png`, so run `npm run images` after changing the screenshot.
+`public/images/og.jpg` is 1200 × 630, the size Open Graph previews expect. `npm run images` crops it from the top of the board screenshot in the default light theme. `preview` in `app/site.ts` names its source and size. Keep it under 300 kB so every chat app shows it. It is a real screenshot, like all app footage on the site. Nothing checks that it matches a changed `board-default-light.png`, so run `npm run images` after changing the screenshot.
 
 ## robots.txt and the sitemap
 
@@ -41,7 +41,8 @@ Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/
 1. Add the route and its entry in `pages` in `tools/build.ts`, as AGENTS.md says.
 2. Pass `path`, a `title` and a `description` to `Document`, with the words in `app/content/en.tsx`, and pass its JSON-LD as `head`: at least a `WebPage`, or what the page is about.
 3. Add its canonical URL to `public/sitemap.xml`.
-4. Run `npm run check`.
+4. Add it to the list in `app/pages.ts`, so the header, the page menu and the footer link to it.
+5. Run `npm run check`.
 
 A second language, [#3](https://github.com/chiangs/fenmyr-web/issues/3), adds `hreflang` alternate links on every page and in the sitemap.
 

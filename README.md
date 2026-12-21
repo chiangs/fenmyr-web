@@ -23,7 +23,7 @@ The site is not documentation. Install details, shortcuts and troubleshooting st
 
 Scope:
 
-- The first public version is the homepage only. What's new, a web demo and later ideas are [GitHub issues](https://github.com/chiangs/fenmyr-web/issues) in this repository.
+- The first public version is the homepage and a What's new page, with the app's release notes. A web demo and later ideas are [GitHub issues](https://github.com/chiangs/fenmyr-web/issues) in this repository.
 - The site is in English first, in British English. It is built so other languages can be added later.
 - There is no launch date yet.
 
@@ -54,7 +54,8 @@ npm run hmr
 | `npm run seo` | Audits the built site's titles, descriptions, link previews, structured data, robots.txt and sitemap |
 | `npm run budget` | Counts `any`, casts, raw colours and long files against `tools/budget.json` |
 | `npm run images` | Makes the AVIF and WebP screenshots, and the link preview image, from the PNGs in `public/images/`. Run it after adding or changing one |
-| `npm run themes` | Writes `public/themes.css` from the app's six themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
+| `npm run themes` | Writes `public/themes.css` from the app's eight themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
+| `npm run whatsnew` | Writes `app/content/releases.ts`, the What's new page's release notes, from the app's `WHATSNEW.md` at the commit pinned in `tools/whatsnew.ts`. Add `-- --check` to compare without writing |
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the types |
 

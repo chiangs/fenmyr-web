@@ -1,0 +1,43 @@
+import { css } from 'remix/component'
+
+import type { Tone } from '../tile.tsx'
+import { raisedEdge } from './raised.ts'
+
+// A card is a panel raised off the board, in the board's colour, with the app's panel corner. A solid theme keeps the white
+// squircle card with its warm shadows and its --card-edge.
+export const cardStyle = css({
+  borderRadius: 'var(--panel-r, 24px)',
+  cornerShape: 'var(--corner, squircle)',
+  background: 'var(--raised-fill, var(--card-white))',
+  color: 'var(--on-raised)',
+  boxShadow:
+    'var(--raised-shadow, var(--card-edge, 0 0 0 0 transparent), 0 10px 30px rgba(var(--sh), calc(.10 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))',
+  ...raisedEdge,
+})
+
+// A well sunk into a card or the board and filled with a card tone, as a tile's drawing box and a Lead's icon are. It is the app's --inset-shadow, with
+// its shade and light worked out from the tone, not the board: a shadow takes the colour of the surface it falls on, so
+// the rim's shade is the tone darker and the light at the far rim the tone lighter. From the board, the light was darker
+// than a pastel tone in a dark look and blurred into it. The zero shadow in --raised-fill makes the value invalid where
+// the raised variables are initial, so the box falls back to no shadow there, as it does where a browser can't read
+// relative colours.
+const toneWells = new Map<Tone, ReturnType<typeof css>>()
+export function toneWell(tone: Tone) {
+  let well = toneWells.get(tone)
+  if (!well) {
+    let fill = `var(--card-${tone})`
+    let shade = `oklch(from ${fill} calc(l - .16) calc(c * 1.3) h)`
+    let light = `oklch(from ${fill} calc(l + .08) calc(c * .7) h)`
+    well = css({
+      background: fill,
+      boxShadow: `inset 3px 3px 3px ${shade}, inset 5px 5px 7px ${shade}, inset -3px -3px 6px ${light}, inset 0 0 0 0 var(--raised-fill)`,
+    })
+    toneWells.set(tone, well)
+  }
+  return well
+}
+
+export const wellStyle = css({
+  borderRadius: 'var(--well-r, 16px)',
+  cornerShape: 'var(--corner, squircle)',
+})

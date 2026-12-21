@@ -16,19 +16,22 @@ export const en: Content = {
   },
   header: {
     brand: 'Fenmyr',
-    navLabel: 'Main',
+    navLabel: 'Pages',
     menu: 'Menu',
     github: 'GitHub',
+    sponsor: 'Sponsor',
     download: 'Download',
     theme: {
       label: 'Theme',
-      system: 'Match my system',
+      system: 'System',
       modes: { light: 'Light', dark: 'Dark' },
       names: {
         'default-light': 'Default',
+        'fog-light': 'Fog',
         midsummer: 'Midsummer',
         clear: 'Clear',
         'default-dark': 'Default',
+        'fog-dark': 'Fog',
         'polar-night': 'Polar Night',
         lantern: 'Lantern',
       },
@@ -48,6 +51,27 @@ export const en: Content = {
   sections: {
     ...showcase,
     ...details,
+  },
+  onPhone: {
+    star: 'Star on GitHub',
+    copy: 'Copy link',
+    copied: 'Copied',
+    failed: "Couldn't copy",
+    line: 'Fenmyr is for Linux and Mac. Open this page on your computer to install it.',
+  },
+  pages: {
+    home: 'Home',
+    whatsNew: "What's new",
+  },
+  whatsNew: {
+    title: "What's new in Fenmyr · Updates to the idea canvas",
+    description:
+      'What changed in Fenmyr, the free idea canvas for Linux and macOS: each update in short lines, newest first.',
+    heading: "What's new",
+    lead: 'Each update in short lines, newest first. Fenmyr shows the same lines in Settings when an update is ready.',
+    releases: 'Releases',
+    latest: 'Latest',
+    download: 'Download',
   },
   footer: {
     brand: 'Fenmyr',

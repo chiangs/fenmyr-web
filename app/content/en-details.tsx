@@ -45,12 +45,7 @@ export const details: Pick<
       },
       files: {
         title: 'Plain files',
-        body: (
-          <>
-            Each board is one JSON file under <code>~/.local/share/fenmyr</code>. Back it up or copy it like any
-            other file.
-          </>
-        ),
+        body: 'Each board is a JSON file, and its pictures are files of their own. Back them up or copy them like any other file.',
       },
       ask: {
         title: 'AI only when you ask',
@@ -58,7 +53,7 @@ export const details: Pick<
       },
       export: {
         title: 'Take it with you',
-        body: 'Export a board, a folder or a whole project as a zip, and open it on another computer.',
+        body: 'Export a board, a folder or a whole project as a zip to open elsewhere. A project linked to GitHub opens whole on another computer, boards and prototypes too.',
       },
     },
   },
@@ -75,22 +70,22 @@ export const details: Pick<
     title: 'Built to last',
     lead: 'Fenmyr is made with care, so your boards stay safe and each update keeps what you rely on.',
     points: [
-      <>
-        <strong>Your work survives a crash.</strong> Each board is saved to a temporary file that is swapped in when it
-        is complete, so a crash mid-save never leaves half a board.
-      </>,
-      <>
-        <strong>Nothing is lost between versions.</strong> An older Fenmyr keeps the cards it can't read and saves them
-        back exactly as they were.
-      </>,
-      <>
-        <strong>The board stays in its lane.</strong> The canvas runs sandboxed and reaches your computer only through
-        one list of checked actions.
-      </>,
-      <>
-        <strong>Nothing changes by accident.</strong> Before a change ships, the app's screens are compared pixel by
-        pixel with the version before.
-      </>,
+      {
+        label: 'Your work survives a crash',
+        body: 'Each board is saved to a temporary file that is swapped in when it is complete, so a crash mid-save never leaves half a board.',
+      },
+      {
+        label: 'Nothing is lost between versions',
+        body: "An older Fenmyr keeps the cards it can't read and saves them back exactly as they were.",
+      },
+      {
+        label: 'The board stays in its lane',
+        body: 'The canvas runs sandboxed and reaches your computer only through one list of checked actions.',
+      },
+      {
+        label: 'Nothing changes by accident',
+        body: "Before a change ships, the app's screens are compared pixel by pixel with the version before.",
+      },
     ],
     maker: {
       quote:
@@ -132,7 +127,6 @@ export const details: Pick<
   },
   install: {
     title: 'Install on Linux or Mac',
-    nav: 'Install',
     lead: 'Fenmyr runs on Linux and on Macs with Apple Silicon or Intel.',
     needs: (
       <>
@@ -157,7 +151,6 @@ export const details: Pick<
   },
   support: {
     title: 'Support Fenmyr',
-    nav: 'Support',
     myraAlt: 'Myra with heart eyes, hearts floating up',
     pitch: 'Fenmyr is free and made in spare hours. If it helps you think, you can help it grow.',
     star: (

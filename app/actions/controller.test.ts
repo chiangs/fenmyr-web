@@ -4,11 +4,13 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { router } from '../router.tsx'
+import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
 import { en } from '../content/en.tsx'
+import { releases } from '../content/releases.ts'
 import { screenshots, srcset } from '../ui/screenshots.ts'
 import { themeStorageKey, themes } from '../ui/themes.ts'
-import type { Mode } from '../ui/themes.ts'
+import type { ThemeId } from '../ui/themes.ts'
 import { sections } from './home/sections.tsx'
 
 function runThemeScript(script: string, stored: string | null, systemDark = false) {
@@ -52,6 +54,31 @@ describe('root controller', () => {
       let tiles = Object.values(en.sections[id].tiles)
       assert.equal(section.split('data-tile=').length - 1, tiles.length, `${id} renders a different number of tiles`)
       for (let tile of tiles) assert.ok(section.includes(`>${tile.title}</h3>`), `${id} is missing the tile "${tile.title}"`)
+    }
+  })
+
+  it('GET / shows a process walking through after From idea to prototype, then its three tiles', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    assert.equal(sections[sections.findIndex((section) => section.id === 'prototype') + 1]?.id, 'process')
+    let start = html.indexOf('id="process"')
+    let section = html.slice(start, html.indexOf('</section>', start))
+    assert.equal(section.split('data-tile=').length - 1, 1, 'the drawing should be the one tile that plays')
+    for (let lane of en.sections.process.labels.lanes) {
+      assert.ok(section.includes(`>${lane.name}<`), `no section for ${lane.name}`)
+      for (let step of lane.steps) assert.ok(section.includes(step), `no note "${step}"`)
+    }
+    for (let tile of Object.values(en.sections.process.tiles)) assert.ok(section.includes(`>${tile.title}</h3>`), `no tile "${tile.title}"`)
+  })
+
+  it('GET / offers Star on GitHub and Copy link beside Download in the hero and in Install, for phones', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let hero = html.slice(html.indexOf('id="hero-title"'), html.indexOf('id="prototype"'))
+    let start = html.indexOf('id="install"')
+    let install = html.slice(start, html.indexOf('</section>', start))
+    for (let [name, part] of [['the hero', hero], ['Install', install]] as const) {
+      assert.ok(part.includes(`>${en.onPhone.star}</a>`), `${name} has no Star on GitHub`)
+      assert.ok(part.includes(`>${en.onPhone.copy}</span>`), `${name} has no Copy link`)
+      assert.ok(part.includes(en.onPhone.line), `${name} doesn't say to open the page on a computer`)
     }
   })
 
@@ -122,27 +149,33 @@ describe('root controller', () => {
     assert.doesNotMatch(html, /myra-(hello|love)\.png/)
   })
 
-  it('GET / has a popover menu with every header link and a labelled button', async () => {
-    let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
-    let html = await response.text()
+  it('GET / and /whats-new mark their own page in the header and in the page menu', async () => {
+    for (let page of pages) {
+      let html = await (await router.fetch(new URL(page.href, 'http://localhost'))).text()
+      let header = html.slice(html.indexOf('<header'), html.indexOf('</header>'))
 
-    let button = html.match(/<button[^>]*popovertarget="site-menu"[^>]*>/)?.[0] ?? ''
-    assert.ok(button.includes(`aria-label="${en.header.menu}"`), 'the menu button has no label')
-    let menuStart = html.search(/<div[^>]*id="site-menu"/)
-    assert.ok(menuStart >= 0, 'no site-menu element')
-    let menuTag = html.slice(menuStart, html.indexOf('>', menuStart) + 1)
-    assert.match(menuTag, /\spopover[\s=>]/)
-    let menu = html.slice(menuStart, html.indexOf('</nav>', menuStart))
-    let links = [
-      ...sections.flatMap((section) => (section.nav ? [{ label: section.nav, href: `/#${section.id}` }] : [])),
-      { label: en.header.github, href: 'https://github.com/chiangs/fenmyr' },
-    ]
-    for (let link of links) {
-      assert.ok(menu.includes(`<a href="${link.href}">${link.label}</a>`), `menu is missing "${link.label}"`)
+      let switcher = header.slice(header.indexOf('<nav'), header.indexOf('</nav>'))
+      for (let each of pages) {
+        let current = each === page ? ' aria-current="page"' : ''
+        assert.ok(switcher.includes(`<a href="${each.href}"${current}>${each.label}</a>`), `the switcher on ${page.href} shows ${each.label} wrongly`)
+      }
+
+      let button = header.match(/<button[^>]*popovertarget="site-menu"[^>]*>/)?.[0] ?? ''
+      assert.ok(button.includes(`aria-label="${page.label.replaceAll("'", '&#39;')}, ${en.header.menu}"`), `the page menu's button on ${page.href} doesn't name the page`)
+      let menuStart = header.search(/<div[^>]*id="site-menu"/)
+      assert.ok(menuStart >= 0, 'no site-menu element')
+      assert.match(header.slice(menuStart, header.indexOf('>', menuStart) + 1), /\spopover[\s=>]/)
+      let menu = header.slice(menuStart)
+      for (let each of pages) {
+        let current = each === page ? ' aria-current="page"' : ''
+        assert.ok(menu.includes(`<a href="${each.href}"${current}>${each.label}</a>`), `the page menu on ${page.href} shows ${each.label} wrongly`)
+      }
+      for (let link of [en.header.github, en.header.sponsor]) assert.ok(menu.includes(`>${link}</a>`), `the page menu has no ${link}`)
+      assert.doesNotMatch(header, /href="\/#(?!install)/, 'the header still links to a section')
     }
   })
 
-  it('GET / has a theme picker with "Match my system" and the six themes, labelled', async () => {
+  it('GET / has a theme picker with Light, Dark and System, and every theme, labelled', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
     let { theme } = en.header
@@ -152,17 +185,18 @@ describe('root controller', () => {
     let start = html.search(/<div[^>]*id="theme-picker"/)
     assert.ok(start >= 0, 'no theme-picker element')
     assert.match(html.slice(start, html.indexOf('>', start) + 1), /\spopover[\s=>]/)
-    let picker = html.slice(start, html.indexOf('</div>', start))
+    let picker = html.slice(start, html.indexOf('</header>', start))
 
-    let values = [...picker.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map(([input]) => {
-      assert.match(input, /name="theme"/)
-      return input.match(/value="([^"]*)"/)?.[1]
-    })
-    assert.deepEqual(values, ['', ...themes.map((item) => item.id)])
+    let radios = (name: string) =>
+      [...picker.matchAll(/<input[^>]*type="radio"[^>]*>/g)]
+        .filter(([input]) => input.includes(`name="${name}"`))
+        .map(([input]) => input.match(/value="([^"]*)"/)?.[1])
+    assert.deepEqual(radios('theme-mode'), ['light', 'dark', 'system'])
+    assert.deepEqual(radios('theme'), themes.map((item) => item.id))
     for (let legend of [theme.label, theme.modes.light, theme.modes.dark]) {
-      assert.ok(picker.includes(`<legend>${legend}</legend>`), `no legend "${legend}"`)
+      assert.match(picker, new RegExp(`<legend[^>]*>${legend}</legend>`), `no legend "${legend}"`)
     }
-    for (let name of [theme.system, ...themes.map((item) => theme.names[item.id])]) {
+    for (let name of [theme.modes.light, theme.modes.dark, theme.system, ...themes.map((item) => theme.names[item.id])]) {
       assert.ok(picker.includes(`<span>${name}</span>`), `no choice named "${name}"`)
     }
   })
@@ -186,26 +220,59 @@ describe('root controller', () => {
     }
   })
 
-  it('GET / preloads the hero screenshot in the mode the theme script chose', async () => {
+  it('GET / preloads the hero screenshot in the theme the theme script chose', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
     let script = html.slice(html.indexOf('<script>') + '<script>'.length, html.indexOf('</script>'))
-    let preload = (mode: Mode) => ({
+    let preload = (theme: ThemeId) => ({
       rel: 'preload',
       as: 'image',
       type: 'image/avif',
       fetchPriority: 'high',
-      imageSrcset: srcset('board', mode, 'avif'),
+      imageSrcset: srcset('board', theme, 'avif'),
       imageSizes: screenshots.board.sizes,
     })
 
     for (let theme of themes) {
       for (let systemDark of [false, true]) {
-        assert.deepEqual(runThemeScript(script, theme.id, systemDark).added, [preload(theme.mode)])
+        assert.deepEqual(runThemeScript(script, theme.id, systemDark).added, [preload(theme.id)])
       }
     }
-    assert.deepEqual(runThemeScript(script, null, false).added, [preload('light')])
-    assert.deepEqual(runThemeScript(script, null, true).added, [preload('dark')])
+    assert.deepEqual(runThemeScript(script, null, false).added, [preload('default-light')])
+    assert.deepEqual(runThemeScript(script, null, true).added, [preload('default-dark')])
+  })
+
+  it("GET /whats-new shows the What's new page, indexed at its own address", async () => {
+    let response = await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))
+
+    assert.equal(response.status, 200)
+    let html = await response.text()
+    assert.match(html, new RegExp(`<h1[^>]*>${en.whatsNew.heading}</h1>`))
+    assert.ok(html.includes(`<link rel="canonical" href="https://www.fenmyr.com${routes.whatsNew.href()}"`), 'no canonical link')
+  })
+
+  it("GET /whats-new lists every release, links to each, and shows the newest open, quoted from the app", async () => {
+    let html = await (await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))).text()
+    let nav = html.slice(html.search(/<nav[^>]*data-releases/), html.indexOf('</nav>', html.search(/<nav[^>]*data-releases/)))
+    assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id), releases.map((release) => release.id))
+    assert.deepEqual([...html.matchAll(/<article[^>]*id="([^"]+)"/g)].map(([, id]) => id), releases.map((release) => release.id))
+    let [latest, ...earlier] = releases
+    let first = html.slice(html.indexOf(`id="${latest.id}"`), html.indexOf('</article>', html.indexOf(`id="${latest.id}"`)))
+    assert.ok(first.includes(`>${en.whatsNew.latest}</span>`), 'the newest release has no Latest pill')
+    assert.doesNotMatch(first, /<details/, 'the newest release is closed')
+    assert.equal(html.split('<details').length - 1, earlier.length, 'every older release should be closed')
+    assert.equal(html.split('<blockquote').length - 1, releases.length)
+    assert.equal(html.split('data-quoted').length - 1, releases.length, "a release's lines aren't marked as quoted")
+  })
+
+  it('the pages registry lists every page once, and the footer links to each', async () => {
+    assert.deepEqual(
+      pages.map((page) => page.id),
+      Object.keys(en.pages),
+    )
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let footer = html.slice(html.indexOf('<footer'))
+    for (let page of pages) assert.ok(footer.includes(`href="${page.href}"`), `the footer has no link to ${page.href}`)
   })
 
   it('GET an unknown path shows the not found page', async () => {

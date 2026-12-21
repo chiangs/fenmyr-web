@@ -1,10 +1,9 @@
 import type { HomeSectionsCopy } from './content.ts'
 
 // the home page's showcase sections, in British English. en.tsx spreads them into its sections
-export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 'slash' | 'work' | 'templates'> = {
+export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'process' | 'ripe' | 'myra' | 'slash' | 'work' | 'templates'> = {
   prototype: {
     title: 'From idea to prototype',
-    nav: 'Why Fenmyr',
     lead: 'Make any board a prototype board. Myra turns its cards into a clickable React and Tailwind preview through Claude Code, so you can experiment with the idea and test it. Each prototype board keeps its own rules and design cards, and every build reads them.',
     screenshotAlt:
       "A prototype board: the board's cards, the preview at phone width, the code pane, and Myra's chat after a build, with its files and Undo this build",
@@ -13,7 +12,10 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
         title: 'Start on paper',
         body: 'Photograph a paper sketch and drop it in, or draw on the board. Myra builds from what she sees, wireframes too.',
       },
-      run: { title: 'See it run', body: 'The preview sits beside the board at any device width.' },
+      run: {
+        title: 'See it run',
+        body: 'The preview sits beside the board at any device width. Capture it as you go, and every build can be undone.',
+      },
       live: {
         title: 'Change it live',
         body: (
@@ -32,14 +34,45 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
           </>
         ),
       },
-      versions: {
-        title: 'Compare versions',
-        body: 'Capture the preview as you go, and the pictures line up side by side on the board. Click one to see that version run again. Every build can be undone.',
+      vibe: {
+        title: 'Set the mood with /vibe',
+        body: (
+          <>
+            Gather pictures, colours, fonts and songs on a board. Myra names the mood and builds a prototype that
+            carries it, and <strong>Keep the look</strong> saves it for later builds.
+          </>
+        ),
       },
       git: {
         title: 'Git, explained',
         body: 'The code lives in your own git repository. Myra explains each git step in plain words, and waits for your yes before she commits, pushes or pulls.',
       },
+    },
+    labels: { vibe: '/vibe', type: 'Aa' },
+  },
+  process: {
+    title: 'Prototype a process',
+    lead: 'Put the steps on notes, join them with arrowed wires and give each person a section. Myra builds a process you can walk through one case at a time.',
+    tiles: {
+      walk: {
+        title: 'Walk through a case',
+        body: "Step through one case and see who does what next, checked against the process's rules.",
+      },
+      time: {
+        title: 'See where the time goes',
+        body: "The Time tab shows where a case's time goes and which change would save the most.",
+      },
+      simulate: {
+        title: 'Simulate, an early version',
+        body: 'Run many cases through a model built from your cards to see where they pile up, and set changes side by side.',
+      },
+    },
+    labels: {
+      lanes: [
+        { name: 'Customer', steps: ['Asks for a refund', 'Sends the receipt'] },
+        { name: 'Support', steps: ['Checks the order', 'Approves it'] },
+      ],
+      note: 'Case 3 of 12. The rules say a receipt comes before Support checks the order.',
     },
   },
   ripe: {
@@ -246,7 +279,6 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
   },
   templates: {
     title: 'Start from a template',
-    nav: 'Templates',
     lead: 'Templates for designers, product leads, workshop facilitators and makers. Each one comes with an instruction card, so you never face a blank board. Make your own, too.',
     filter: 'Show templates for',
     all: 'All',
@@ -257,7 +289,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
       facilitators: 'Facilitators',
       makers: 'Makers',
     },
-    groups: { think: 'Think', capture: 'Capture', plan: 'Plan', lookBack: 'Look back', build: 'Build' },
+    groups: { think: 'Think', capture: 'Capture', plan: 'Plan', map: 'Map', lookBack: 'Look back', build: 'Build' },
     // names and lines as the app's template picker shows them
     items: {
       empathy: { name: 'Empathy map', line: 'What they say, think, do and feel' },
@@ -266,15 +298,18 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'ripe' | 'myra' | 's
       hmw: { name: 'How might we', line: 'Turn problems into questions' },
       opportunity: { name: 'Opportunity map', line: 'Outcome → opportunities → solutions' },
       impact: { name: 'Impact / effort', line: 'Sort ideas into four boxes' },
-      moodboard: { name: 'Moodboard', line: 'Pictures, colours and fonts for a feeling' },
+      moodboard: { name: 'Moodboard', line: 'Images, colours and fonts for a feeling' },
       brainDump: { name: 'Brain dump', line: "Empty your head, then I'll sort it" },
       okrs: { name: 'OKRs and opportunities', line: 'A vision, its key results and an opportunity tree' },
       kickoff: { name: 'Product kickoff', line: 'Why, who for, the edges and the first steps' },
       appPlan: { name: 'App plan', line: "Who it's for, the problem, the screens" },
       workshop: { name: 'Workshop planning', line: 'Define, design, prepare, run and follow up a workshop' },
+      betaTesting: { name: 'Beta testing', line: "Try Fenmyr's features and send back what you notice" },
       kanban: { name: 'Kanban', line: 'Cards move from to do to done' },
+      orgChart: { name: 'Org chart', line: 'A team as a hierarchy, with wire moves to try' },
+      flowChart: { name: 'Flow chart', line: 'Steps, a decision and a loop, with wire moves to try' },
       retro: { name: 'Start, stop, continue', line: 'A quick, kind retro' },
-      prototype: { name: 'Prototype', line: 'A clickable prototype Myra codes from your wireframes and notes' },
+      prototype: { name: 'Prototype', line: 'A clickable prototype Myra codes from your screens and notes. Needs Claude Code and git. GitHub is optional.' },
     },
   },
 }

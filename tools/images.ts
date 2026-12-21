@@ -5,7 +5,7 @@ import type { Sharp } from 'sharp'
 
 import { preview } from '../app/site.ts'
 import { encodedPath, formats, screenshots, sourcePath } from '../app/ui/screenshots.ts'
-import { modes } from '../app/ui/themes.ts'
+import { themes } from '../app/ui/themes.ts'
 import type { Format } from '../app/ui/screenshots.ts'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -42,8 +42,8 @@ async function save(file: string, bytes: Buffer) {
 }
 
 for (let [name, shot] of Object.entries(screenshots)) {
-  for (let mode of modes) {
-    let source = path.join(publicDir, sourcePath(name, mode))
+  for (let { id } of themes) {
+    let source = path.join(publicDir, sourcePath(name, id))
     let { width, height } = await sharp(source).metadata()
     let { isOpaque } = await sharp(source).stats()
     if (width !== shot.width || height !== shot.height) {
@@ -53,7 +53,7 @@ for (let [name, shot] of Object.entries(screenshots)) {
     if (tooWide) throw new Error(`${name} lists width ${tooWide}, wider than its ${shot.width} px source`)
     let jobs = shot.widths.flatMap((w) =>
       formats.map(async (format) => {
-        let file = path.join(publicDir, encodedPath(name, mode, w, format))
+        let file = path.join(publicDir, encodedPath(name, id, w, format))
         expected.add(file)
         await save(file, await encoders[format](isOpaque ? sharp(source).removeAlpha().resize(w) : sharp(source).resize(w)).toBuffer())
       }),
@@ -62,7 +62,7 @@ for (let [name, shot] of Object.entries(screenshots)) {
   }
 }
 
-// the link preview: the top of the light board, cropped to the 1.91:1 that Open Graph previews show
+// the link preview: the top of the board in the default light theme, cropped to the 1.91:1 that Open Graph previews show
 let previewSource = path.join(publicDir, preview.from)
 let { width: sourceWidth = 0 } = await sharp(previewSource).metadata()
 let crop = { left: 0, top: 0, width: sourceWidth, height: Math.round((sourceWidth * preview.height) / preview.width) }
@@ -71,10 +71,12 @@ await save(
   await sharp(previewSource).removeAlpha().extract(crop).resize(preview.width, preview.height).jpeg({ quality: 82, mozjpeg: true }).toBuffer(),
 )
 
-let encoded = /^[a-z0-9-]+-(?:dark|light)-\d+\.(?:avif|webp)$/
+// an encoded file is a screenshot's name, then anything, such as an old theme or mode, then a width
+let encoded = (entry: string) =>
+  Object.keys(screenshots).some((name) => entry.startsWith(`${name}-`)) && /-\d+\.(?:avif|webp)$/.test(entry)
 for (let entry of await readdir(imagesDir)) {
   let file = path.join(imagesDir, entry)
-  if (encoded.test(entry) && !expected.has(file)) {
+  if (encoded(entry) && !expected.has(file)) {
     await rm(file)
     console.log(`removed ${path.relative(root, file)}`)
   }

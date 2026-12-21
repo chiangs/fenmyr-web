@@ -4,23 +4,26 @@ import { css } from 'remix/component'
 import type { SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
-import { cardStyle } from '../../ui/card.ts'
+import { cardStyle, toneWell } from '../../ui/public/card.ts'
+import type { Tone } from '../../ui/tile.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
-import { Tiles } from '../../ui/tile.tsx'
+import { TextTiles, Tiles } from '../../ui/tile.tsx'
+import { ProcessDrawing } from '../../ui/tile-art/process.tsx'
+import { BuiltNotes } from './built-notes.tsx'
 import { Connections } from './connections.tsx'
-import { betaTiles, localTiles, myraTiles, prototypeTiles } from './home-tiles.tsx'
+import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
+import { OnPhone } from './on-phone.tsx'
 import { RipePath } from './ripe-path.tsx'
 import { WorkFeatures } from './work-features.tsx'
 
-const { prototype, myra, work, local, access, built, beta, install, support } = en.sections
+const { prototype, process, myra, work, local, access, built, beta, install, support } = en.sections
 
 export interface HomeSection {
   id: SectionId
   title: string
-  nav?: string
   content: RemixNode
 }
 
@@ -37,26 +40,27 @@ const leadIcons = {
   platforms: 1,
   prototype: 1,
   templates: 1,
+  users: 1,
   work: 1,
 } as const satisfies Record<string, number>
 
-function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; children?: RemixNode }>) {
+function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: Tone; children?: RemixNode }>) {
   return () => {
     let { icon, tone, children } = handle.props
 
     return (
       <div mix={css({ display: 'flex', alignItems: 'flex-start', gap: '1rem', maxWidth: '44rem' })}>
         <span
-          style={{ background: `var(--card-${tone})` }}
-          mix={css({
+          mix={[toneWell(tone), css({
             flex: 'none',
             display: 'grid',
             placeItems: 'center',
             width: '3rem',
             height: '3rem',
-            borderRadius: 'var(--pill-r)',
-            cornerShape: 'squircle',
-          })}
+            // a well sunk into the board, fully round in a raised look: sunk, not raised, since a raised one would read as a button
+            borderRadius: 'var(--r-full, var(--pill-r))',
+            cornerShape: 'var(--corner, squircle)',
+          })]}
         >
           <span
             aria-hidden="true"
@@ -76,23 +80,34 @@ function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: string; child
   }
 }
 
+// A few short claims in one raised card, side by side with a quiet divider between them, and one above another at 52rem
+// and below
 function Points(handle: Handle<{ items: RemixNode[] }>) {
   return () => (
     <ul
-      mix={css({
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
-        gap: '1rem',
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-        '& strong': { color: 'var(--card-white-ink)', fontWeight: 800 },
-      })}
+      mix={[
+        cardStyle,
+        css({
+          display: 'grid',
+          gridAutoFlow: 'column',
+          gridAutoColumns: '1fr',
+          margin: 0,
+          padding: '0.5rem',
+          listStyle: 'none',
+          color: 'var(--on-raised-soft)',
+          '& li': { padding: '1rem 1.375rem' },
+          '& li + li': { borderInlineStart: '1px solid var(--border)' },
+          '@media (max-width: 52rem)': {
+            gridAutoFlow: 'row',
+            padding: '0.25rem 0.5rem',
+            '& li': { padding: '1rem 0.875rem' },
+            '& li + li': { borderInlineStart: 'none', borderBlockStart: '1px solid var(--border)' },
+          },
+        }),
+      ]}
     >
       {handle.props.items.map((item, index) => (
-        <li key={index} mix={[cardStyle, css({ padding: '1.25rem 1.375rem', color: 'var(--card-white-soft)' })]}>
-          {item}
-        </li>
+        <li key={index}>{item}</li>
       ))}
     </ul>
   )
@@ -102,7 +117,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'prototype',
     title: prototype.title,
-    nav: prototype.nav,
     content: (
       <>
         <Lead icon="prototype" tone="butter">
@@ -112,7 +126,20 @@ export const sections: readonly HomeSection[] = [
           name="proto-built"
           alt={prototype.screenshotAlt}
         />
-        <Tiles items={prototypeTiles} />
+        <Tiles items={prototypeTiles} label={prototype.title} />
+      </>
+    ),
+  },
+  {
+    id: 'process',
+    title: process.title,
+    content: (
+      <>
+        <Lead icon="users" tone="mint">
+          {process.lead}
+        </Lead>
+        <ProcessDrawing labels={process.labels} />
+        <TextTiles items={processTiles} label={process.title} />
       </>
     ),
   },
@@ -136,7 +163,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="myra" tone="pink">
           {myra.lead}
         </Lead>
-        <Tiles items={myraTiles} />
+        <Tiles items={myraTiles} label={myra.title} />
       </>
     ),
   },
@@ -167,7 +194,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'templates',
     title: en.sections.templates.title,
-    nav: en.sections.templates.nav,
     content: (
       <>
         <Lead icon="templates" tone="mint">
@@ -197,7 +223,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="local" tone="mint">
           {local.lead}
         </Lead>
-        <Tiles items={localTiles} narrow />
+        <Tiles items={localTiles} label={local.title} narrow />
       </>
     ),
   },
@@ -221,25 +247,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="built" tone="peach">
           {built.lead}
         </Lead>
-        <Points items={built.points} />
-        <figure
-          mix={css({
-            display: 'grid',
-            gap: '0.5rem',
-            maxWidth: '44rem',
-            margin: 0,
-            padding: '1.25rem 1.5rem',
-            borderRadius: '24px',
-            cornerShape: 'squircle',
-            background: 'var(--card-peach)',
-            color: 'var(--card-butter-ink)',
-          })}
-        >
-          <blockquote mix={css({ margin: 0, fontSize: '1.125rem', lineHeight: 1.5 })}>
-            <p>{built.maker.quote}</p>
-          </blockquote>
-          <figcaption mix={css({ fontWeight: 700 })}>{built.maker.by}</figcaption>
-        </figure>
+        <BuiltNotes copy={built} />
         <div mix={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem 1.5rem' })}>
           <p mix={css({ maxWidth: '36rem', color: 'var(--ink-soft)' })}>{built.codeMap}</p>
           <ButtonLink href="https://code-map.fenmyr.com/" quiet>
@@ -257,7 +265,7 @@ export const sections: readonly HomeSection[] = [
         <Lead icon="beta" tone="pink">
           {beta.lead}
         </Lead>
-        <Tiles items={betaTiles} />
+        <Tiles items={betaTiles} label={beta.title} />
         <div mix={css({ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' })}>
           <ButtonLink href="https://github.com/chiangs/fenmyr" quiet>
             {beta.follow}
@@ -272,33 +280,35 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'install',
     title: install.title,
-    nav: install.nav,
     content: (
       <>
         <Lead icon="platforms" tone="sky">
           {install.lead}
         </Lead>
+        <OnPhone lineFirst />
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.needs}</p>
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.linux}</p>
         <div
           mix={css({
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
-            gap: '1.25rem',
+            gap: '1.75rem',
           })}
         >
           <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
             <h3 mix={css({ fontSize: '1.375rem' })}>{install.fromCode.title}</h3>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.note}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.note}</p>
+            {/* a well sunk into the card; a solid theme keeps the tinted box */}
             <pre
               mix={css({
                 margin: 0,
                 padding: '1rem 1.125rem',
                 overflowX: 'auto',
-                borderRadius: 'var(--pill-r)',
-                cornerShape: 'squircle',
-                background: 'color-mix(in oklab, var(--card-white-ink) 7%, var(--card-white))',
-                color: 'var(--card-white-ink)',
+                borderRadius: 'var(--row-r, var(--pill-r))',
+                cornerShape: 'var(--corner, squircle)',
+                background: 'var(--raised-fill, color-mix(in oklab, var(--card-white-ink) 7%, var(--card-white)))',
+                boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
+                color: 'var(--on-raised)',
                 lineHeight: 1.7,
               })}
             >
@@ -306,13 +316,13 @@ export const sections: readonly HomeSection[] = [
                 {'git clone https://github.com/chiangs/fenmyr.git\ncd fenmyr\n./install.sh'}
               </code>
             </pre>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.result}</p>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.fromCode.updates}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.result}</p>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.updates}</p>
           </div>
           <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
             <h3 mix={css({ fontSize: '1.375rem' })}>{install.appImage.title}</h3>
-            <p mix={css({ color: 'var(--card-white-soft)' })}>{install.appImage.note}</p>
-            <div>
+            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.appImage.note}</p>
+            <div mix={css({ '@media (max-width: 52rem)': { display: 'none' } })}>
               <ButtonLink href="https://github.com/chiangs/fenmyr/releases">{install.appImage.button}</ButtonLink>
             </div>
           </div>
@@ -323,7 +333,6 @@ export const sections: readonly HomeSection[] = [
   {
     id: 'support',
     title: support.title,
-    nav: support.nav,
     content: (
       <div
         mix={[
@@ -338,9 +347,9 @@ export const sections: readonly HomeSection[] = [
         ]}
       >
         <Myra pose="love" label={support.myraAlt} size="6.375rem" lazy />
-        <div mix={css({ flex: '1 1 20rem', display: 'grid', gap: '1rem', color: 'var(--card-white-soft)' })}>
-          <p mix={css({ fontSize: '1.1875rem', color: 'var(--card-white-ink)' })}>{support.pitch}</p>
-          <p mix={css({ '& a': { color: 'var(--card-white-link)' } })}>{support.star}</p>
+        <div mix={css({ flex: '1 1 20rem', display: 'grid', gap: '1rem', color: 'var(--on-raised-soft)' })}>
+          <p mix={css({ fontSize: '1.1875rem', color: 'var(--on-raised)' })}>{support.pitch}</p>
+          <p mix={css({ '& a': { color: 'var(--on-raised-link)' } })}>{support.star}</p>
           <div>
             <ButtonLink href="https://github.com/sponsors/chiangs">{support.sponsor}</ButtonLink>
           </div>

@@ -4,7 +4,6 @@ import type { Mode, ThemeId } from '../ui/themes.ts'
 
 export interface SectionCopy {
   title: string
-  nav?: string
 }
 
 export interface FeatureCopy extends SectionCopy {
@@ -16,7 +15,8 @@ export interface TileCopy {
   body: RemixNode
 }
 
-export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'versions' | 'git'
+export type PrototypeTile = 'paper' | 'run' | 'live' | 'code' | 'vibe' | 'git'
+export type ProcessTile = 'walk' | 'time' | 'simulate'
 export type LocalTile = 'offline' | 'files' | 'ask' | 'export'
 export type BetaTile = 'update' | 'channel' | 'report'
 export type WorkFeature = 'timer' | 'due' | 'collections' | 'docs' | 'wires'
@@ -37,23 +37,36 @@ export interface WorkLabels {
   wires: { idea: string; brief: string; becomes: string; shows: string }
 }
 
+// the words inside Prototype a process's drawing: the two people's sections with their notes, in the order a case
+// walks through them, and the line under the board
+export interface ProcessLabels {
+  lanes: readonly [{ name: string; steps: readonly [string, string] }, { name: string; steps: readonly [string, string] }]
+  note: string
+}
+
 export interface HomeSectionsCopy {
   prototype: FeatureCopy & {
-    nav: string
     screenshotAlt: string
     tiles: Record<PrototypeTile, TileCopy>
+    // the words inside the /vibe tile's drawing: the command, and the letters that stand for a font
+    labels: { vibe: string; type: string }
+  }
+  // process's tiles have no drawing: the large drawing above them shows the process
+  process: FeatureCopy & {
+    tiles: Record<ProcessTile, TileCopy>
+    labels: ProcessLabels
   }
   ripe: SectionCopy & RipeCopy
   slash: SectionCopy & SlashCopy
   myra: FeatureCopy & { tiles: Record<MyraTile, TileCopy>; labels: { add: string; undo: string; stop: string } }
   work: FeatureCopy & { features: Record<WorkFeature, WorkFeatureCopy>; labels: WorkLabels }
-  templates: SectionCopy & TemplatesCopy & { nav: string }
+  templates: SectionCopy & TemplatesCopy
   connections: SectionCopy & ConnectionsCopy
   local: FeatureCopy & { tiles: Record<LocalTile, TileCopy> }
   access: FeatureCopy & { points: RemixNode[] }
-  // maker is a note in the maker's own words, signed
+  // each point is a note card: its label, then its body. maker is a note in the maker's own words, signed by its label
   built: FeatureCopy & {
-    points: RemixNode[]
+    points: { label: string; body: string }[]
     maker: { quote: string; by: string }
     codeMap: string
     codeMapButton: string
@@ -66,14 +79,12 @@ export interface HomeSectionsCopy {
   }
   // install also says which computers Fenmyr runs on, with the Linux desktops in linux
   install: FeatureCopy & {
-    nav: string
     needs: RemixNode
     fromCode: { title: string; note: string; result: string; updates: string }
     appImage: { title: string; note: string; button: string }
     linux: string
   }
   support: SectionCopy & {
-    nav: string
     myraAlt: string
     pitch: string
     star: RemixNode
@@ -83,15 +94,33 @@ export interface HomeSectionsCopy {
 
 export type SectionId = keyof HomeSectionsCopy
 
+// One release in the app's WHATSNEW.md, as tools/whatsnew.ts reads it into app/content/releases.ts: its version, its
+// month as the heading names it, an id to link to, and its lines in the app's own words. Each line is a list of inline
+// parts, plain text, bold or code, as the markdown has them.
+export type ReleasePart = { text: string } | { bold: string } | { code: string }
+
+export interface Release {
+  id: string
+  version: string
+  month: string
+  lines: readonly (readonly ReleasePart[])[]
+}
+
+// the site's pages; app/pages.ts lists them in order with their addresses
+export type PageId = 'home' | 'whatsNew'
+
 export interface Content {
   // title and description are what search results show; previewAlt describes the picture a shared link shows
   // platforms and author are what the structured data tells search engines
   document: { title: string; description: string; previewAlt: string; platforms: string; author: string }
   header: {
     brand: string
+    // navLabel names the list of pages, in the header and in the page menu; menu is said after the page's name on the
+    // button that opens the page menu
     navLabel: string
     menu: string
     github: string
+    sponsor: string
     download: string
     theme: { label: string; system: string; modes: Record<Mode, string>; names: Record<ThemeId, string> }
   }
@@ -106,6 +135,13 @@ export interface Content {
     screenshotAlt: string
   }
   sections: HomeSectionsCopy
+  // what the hero and Install offer on a phone, where Fenmyr can't be installed: star is the main action, copy copies the
+  // page's address, and copied or failed says how that went
+  onPhone: { star: string; copy: string; copied: string; failed: string; line: string }
+  // each page's name, as the header's page switcher, the page menu and the footer show it
+  pages: Record<PageId, string>
+  // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer
+  whatsNew: { title: string; description: string; heading: string; lead: string; releases: string; latest: string; download: string }
   footer: {
     brand: string
     navLabel: string
@@ -172,10 +208,13 @@ export type TemplateId =
   | 'kickoff'
   | 'appPlan'
   | 'workshop'
+  | 'betaTesting'
   | 'kanban'
+  | 'orgChart'
+  | 'flowChart'
   | 'retro'
   | 'prototype'
-export type TemplateGroup = 'think' | 'capture' | 'plan' | 'lookBack' | 'build'
+export type TemplateGroup = 'think' | 'capture' | 'plan' | 'map' | 'lookBack' | 'build'
 export type TemplateRole = 'designers' | 'productLeads' | 'facilitators' | 'makers'
 
 export interface TemplatesCopy {
