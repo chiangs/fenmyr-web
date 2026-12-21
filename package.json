@@ -9,9 +9,10 @@
     "test": "NODE_ENV=test remix test",
     "typecheck": "tsc --noEmit",
     "budget": "node tools/budget.ts",
+    "knip": "knip",
     "images": "node tools/images.ts",
     "build": "NODE_ENV=production node --import remix/node-tsx tools/build.ts",
-    "check": "npm run typecheck && npm run budget && npm test && npm run build && npm run seo",
+    "check": "npm run typecheck && npm run budget && npm run knip && npm test && npm run build && npm run seo",
     "seo": "node tools/seo.ts",
     "themes": "node tools/themes.ts",
     "whatsnew": "node tools/whatsnew.ts"
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "knip": "6.57.0",
     "sharp": "0.35.6",
     "typescript": "7.0.2"
   }
