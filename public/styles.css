@@ -185,6 +185,8 @@
   :root:active-view-transition-type(page-glide, page-fade) {
     & body > header {
       view-transition-name: site-header;
+      /* captured on its own, the header's glass has nothing behind it to blur, so it is solid until the glide ends */
+      --glass-tint: 100%;
     }
     &[data-glide='out'] main {
       view-transition-name: page-out;

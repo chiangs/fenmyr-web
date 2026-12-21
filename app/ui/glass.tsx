@@ -26,7 +26,8 @@ const glass = {
   '&::before': { ...layer, backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' },
   '&::after': {
     ...layer,
-    background: 'color-mix(in oklab, var(--card-white) 88%, transparent)',
+    // --glass-tint is solid while the page glide runs, which captures the header apart from the page it would blur
+    background: 'color-mix(in oklab, var(--card-white) var(--glass-tint, 88%), transparent)',
     boxShadow: 'var(--card-edge, 0 0 0 0 transparent)',
   },
 } as const

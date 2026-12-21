@@ -69,6 +69,8 @@ export const resolveFrame: ResolveFrame = (src, options) => {
         types: [way ? 'page-glide' : 'page-fade'],
         update: async () => {
           await commitFrame()
+          // a later navigation can cancel this one, and then nothing rendered and the page shown keeps its scroll
+          if (signal.aborted) return
           scrollNewPage(to, kind === 'traverse')
           // the new page may sit at another scroll, so the board also drifts by the difference to keep its dots aligned
           root.style.setProperty('--glide-y', `${before - dotShift()}px`)
