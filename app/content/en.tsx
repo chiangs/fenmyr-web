@@ -63,6 +63,18 @@ export const en: Content = {
     home: 'Home',
     whatsNew: "What's new",
   },
+  chapters: {
+    label: 'Chapters',
+    onThisPage: 'On this page',
+    jump: 'Jump to a section',
+    names: {
+      prototype: 'Prototype',
+      myra: 'Myra',
+      board: 'Board',
+      yours: 'Yours',
+      install: 'Install',
+    },
+  },
   whatsNew: {
     title: "What's new in Fenmyr · Updates to the idea canvas",
     description:

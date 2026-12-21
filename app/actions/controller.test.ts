@@ -11,7 +11,7 @@ import { releases } from '../content/releases.ts'
 import { screenshots, srcset } from '../ui/screenshots.ts'
 import { themeStorageKey, themes } from '../ui/themes.ts'
 import type { ThemeId } from '../ui/themes.ts'
-import { sections } from './home/sections.tsx'
+import { chapters, sections } from './home/sections.tsx'
 
 function runThemeScript(script: string, stored: string | null, systemDark = false) {
   let dataset: Record<string, string> = {}
@@ -283,6 +283,26 @@ describe('root controller', () => {
       let hrefs = [...(navs[0] ?? '').matchAll(/href="([^"]*)"/g)].map((match) => match[1])
       assert.deepEqual(hrefs, pages.map((each) => each.href), `${page} lists the pages out of order`)
     }
+  })
+
+  it('GET / names its chapters in the header, each a run of sections, and links to the first of each', async () => {
+    let seen = new Set<string>()
+    for (let chapter of chapters) {
+      assert.ok(!seen.has(chapter.id), `the ${chapter.id} chapter's sections are split by another chapter's`)
+      seen.add(chapter.id)
+    }
+    assert.deepEqual([...seen].sort(), Object.keys(en.chapters.names).sort(), 'a chapter has no sections or no name')
+    assert.equal(sections[0]?.id, 'ripe', 'From budding idea to harvest should open the page')
+
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let header = html.slice(html.indexOf('<header'), html.indexOf('</header>'))
+    let nav = header.match(new RegExp(`<nav aria-label="${en.chapters.label}"[\\s\\S]*?</nav>`))?.[0] ?? ''
+    let links = [...nav.matchAll(/<a href="#([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((match) => [match[1], match[2]])
+    assert.deepEqual(links, chapters.map((chapter) => [chapter.sections[0]?.id, en.chapters.names[chapter.id]]))
+    for (let section of sections) assert.ok(header.includes(`href="#${section.id}"`), `the list of sections misses ${section.id}`)
+
+    let whatsNew = await (await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))).text()
+    assert.ok(!whatsNew.includes(`aria-label="${en.chapters.label}"`), "What's new shows chapters")
   })
 
   it('GET an unknown path shows the not found page', async () => {

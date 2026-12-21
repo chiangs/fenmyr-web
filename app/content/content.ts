@@ -109,6 +109,9 @@ export interface Release {
 // the site's pages; app/pages.ts lists them in order with their addresses
 export type PageId = 'home' | 'whatsNew'
 
+// The home page's chapters, in order: each is a run of its sections, which app/actions/home/sections.tsx assigns
+export type ChapterId = 'prototype' | 'myra' | 'board' | 'yours' | 'install'
+
 export interface Content {
   // title and description are what search results show; previewAlt describes the picture a shared link shows
   // platforms and author are what the structured data tells search engines
@@ -140,6 +143,10 @@ export interface Content {
   onPhone: { star: string; copy: string; copied: string; failed: string; line: string }
   // each page's name, as the header's page switcher, the page menu and the footer show it
   pages: Record<PageId, string>
+  // the home page's chapters, as the header names them. label names the header's list of chapters. On a phone a box in
+  // the header shows the chapter and section in view and opens a list of every section: onThisPage names that list and
+  // labels the box above the first chapter, where jump stands in for a section's name
+  chapters: { label: string; onThisPage: string; jump: string; names: Record<ChapterId, string> }
   // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer
   whatsNew: { title: string; description: string; heading: string; lead: string; releases: string; latest: string; download: string }
   footer: {
