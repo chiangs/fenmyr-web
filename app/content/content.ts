@@ -2,11 +2,11 @@ import type { RemixNode } from 'remix/component'
 
 import type { Mode, ThemeId } from '../ui/themes.ts'
 
-export interface SectionCopy {
+interface SectionCopy {
   title: string
 }
 
-export interface FeatureCopy extends SectionCopy {
+interface FeatureCopy extends SectionCopy {
   lead: string
 }
 
@@ -24,7 +24,7 @@ export type MyraTile = 'sees' | 'asks' | 'undo' | 'stop' | 'research' | 'setting
 
 // A feature of Ideas and the work around them: one sentence when it is a tile, and its paragraphs when the page picks it
 // to show large
-export interface WorkFeatureCopy extends TileCopy {
+interface WorkFeatureCopy extends TileCopy {
   more: readonly [RemixNode, ...RemixNode[]]
 }
 

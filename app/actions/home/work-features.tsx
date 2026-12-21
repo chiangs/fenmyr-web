@@ -15,7 +15,7 @@ type WorkCopy = HomeSectionsCopy['work']
 // Ideas and the work around them: five features, one shown large and the other four as tiles. Each visit picks the large
 // one at random. The script that picks runs as the page is read, before the section is drawn, and marks <html> with
 // data-work-pick, so the section never draws one feature large and then swaps it. Without JavaScript the timer is large.
-export const workFeatures = ['timer', 'due', 'collections', 'docs', 'wires'] as const satisfies readonly WorkFeature[]
+const workFeatures = ['timer', 'due', 'collections', 'docs', 'wires'] as const satisfies readonly WorkFeature[]
 
 // each feature's tone, as its tile has it
 const tones = new Map<string, Tone>(workTiles.map((tile) => [tile.key, tile.tone]))

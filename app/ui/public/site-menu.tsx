@@ -3,7 +3,7 @@ import type { Handle } from 'remix/component'
 
 import { closePopup, islandInset, popupStyle } from './popup.ts'
 
-export interface SiteMenuLink {
+interface SiteMenuLink {
   label: string
   href: string
 }
