@@ -290,7 +290,11 @@ describe('root controller', () => {
 
     assert.equal(response.status, 404)
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
-    assert.match(await response.text(), /Page not found/)
+    let html = await response.text()
+    assert.match(html, /Page not found/)
+    assert.ok(html.includes(en.notFound.bubble), 'Myra says nothing on the not found page')
+    assert.ok(html.includes(`alt="${en.notFound.myraAlt}"`), 'the not found page has no still Myra, labelled')
+    assert.ok(html.includes('/images/myra-search-still.png'), 'Myra is not searching on the not found page')
   })
 
   it('GET /licences.txt serves the notices, including Mochiboard\'s MIT licence', async () => {

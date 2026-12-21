@@ -89,5 +89,8 @@ export const en: Content = {
     heading: 'Page not found',
     body: 'Nothing lives at this address. The link may be old or mistyped.',
     home: 'Go to the home page',
+    bubble: 'Uh oh! The rotten 404.',
+    myraAlt: 'Myra, searching with her magnifying glass',
+    hop: 'Make Myra hop',
   },
 }

@@ -153,7 +153,8 @@ export interface Content {
     site: string
     linkedIn: string
   }
-  notFound: { title: string; heading: string; body: string; home: string }
+  // bubble is Myra's, beside her on the note; myraAlt says what she is doing, and hop names her button
+  notFound: { title: string; heading: string; body: string; home: string; bubble: string; myraAlt: string; hop: string }
 }
 
 export type RipeStep = 'catch' | 'sort' | 'shape' | 'try'
