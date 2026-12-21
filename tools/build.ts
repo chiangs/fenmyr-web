@@ -104,7 +104,9 @@ let config = {
   routes: [
     { src: '^/.*$', headers: { 'X-Content-Type-Options': 'nosniff' }, continue: true },
     { handle: 'filesystem' },
-    // after a miss: the 404 page, with Vercel's default caching, so a browser never keeps a missing file's answer
+    // after a miss: a missing module answers 404 with no file behind it, so the hit phase below can't run for it and a
+    // browser never keeps that answer; any other path gets the 404 page
+    { src: '^/assets/.*$', status: 404 },
     { src: '^/(.*)$', dest: '/404.html', status: 404 },
     // after a hit only: a fingerprinted module that exists, cached for a year, as Vercel's own Next.js builder does
     { handle: 'hit' },
