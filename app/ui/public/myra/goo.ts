@@ -112,17 +112,18 @@ export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
       g.globalAlpha = 1
     }
     if (pose === 'search') {
-      // the magnifying glass over her right eye, its handle down to the side, bobbing a little as she reads
+      // the magnifying glass over her right eye, its handle down to the side, bobbing a little as she reads. It sits a cell
+      // further in than the app's, so the handle's end stays inside her 17-cell canvas
       const bob = still ? 0 : Math.sin(t * 1.6) * 0.3,
         cell = (x: number, y: number, w = 1, h = 1) => g.fillRect(ox + x * px, oy + y * px, w * px, h * px)
       g.globalAlpha = 0.3
       g.fillStyle = glass
-      cell(10.5, 7 + bob, 4, 4)
+      cell(9.5, 7 + bob, 4, 4)
       g.globalAlpha = 1
       g.fillStyle = lens
-      LENS.forEach((row, y) => [...row].forEach((c, x) => c === 'R' && cell(9.5 + x, 6 + bob + y)))
+      LENS.forEach((row, y) => [...row].forEach((c, x) => c === 'R' && cell(8.5 + x, 6 + bob + y)))
       g.fillStyle = handle
-      for (const [x, y] of [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]] as const) cell(14.5 + x, 11.5 + bob + y)
+      for (const [x, y] of [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]] as const) cell(13.5 + x, 11.5 + bob + y)
     }
     g.restore()
   }

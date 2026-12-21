@@ -128,6 +128,7 @@ export const Myra = clientEntry(import.meta.url, function Myra(handle: Handle<My
 
     let canvas = (
       <canvas
+        id={handle.id}
         role="img"
         aria-label={label}
         width={136}
@@ -146,6 +147,8 @@ export const Myra = clientEntry(import.meta.url, function Myra(handle: Handle<My
       <button
         type="button"
         aria-label={press}
+        // a button's content is not read, so her label describes it
+        aria-describedby={handle.id}
         mix={[
           pressStyle,
           on('click', () => {

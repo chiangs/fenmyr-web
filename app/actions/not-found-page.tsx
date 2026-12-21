@@ -27,9 +27,10 @@ const placeStyle = css({
 const perchStyle = css({
   position: 'absolute',
   insetBlockEnd: 'calc(100% - 1.25rem)',
-  insetInlineEnd: 'clamp(0.5rem, 4vw, 1.75rem)',
+  insetInline: 'clamp(0.5rem, 4vw, 1.75rem)',
   zIndex: 1,
   display: 'flex',
+  justifyContent: 'flex-end',
   alignItems: 'flex-start',
   gap: '0.25rem',
 })
@@ -46,7 +47,9 @@ const bubbleStyle = css({
   fontFamily: 'var(--hand)',
   fontSize: '1.0625rem',
   lineHeight: 1.35,
-  whiteSpace: 'nowrap',
+  // on a narrow screen the bubble wraps beside her rather than running off the page
+  minWidth: 0,
+  textWrap: 'balance',
   boxShadow: 'var(--float-shadow, 0 8px 24px rgba(var(--sh), calc(.2 * var(--sh-k))))',
 })
 
