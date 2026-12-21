@@ -1,6 +1,15 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "googlechrome": {
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance",
+        "ref": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0"
+      }
+    }
+  },
   "enabledPlugins": {
-    "modern-web-guidance@claude-plugins-official": true
+    "modern-web-guidance@googlechrome": true
   }
 }
