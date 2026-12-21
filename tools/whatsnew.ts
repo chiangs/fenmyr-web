@@ -2,14 +2,15 @@ import { readFile, writeFile } from 'node:fs/promises'
 import * as path from 'node:path'
 
 import type { Release, ReleasePart } from '../app/content/content.ts'
+import { appRelease } from './app-release-pin.ts'
 
-// Writes app/content/releases.ts from the app's WHATSNEW.md at a pinned commit, so the What's new page shows the app's
-// own lines. It reads only what the file holds today: a # title and its paragraph, then a ## heading per release,
+// Writes app/content/releases.ts from the app's WHATSNEW.md at its newest release, which npm run app-release pins in
+// tools/app-release-pin.ts, so the What's new page shows the app's own lines. It reads only what the file holds today: a # title and its paragraph, then a ## heading per release,
 // "<Month> <year> · <version>", over one line per change, each with **bold** and `code` inside. Anything else fails, so
 // a new form in the file is a change here first.
 
 const app = 'chiangs/fenmyr'
-const commit = '59ead6620f77c4d227ada972f304e5a5d6fb80dc'
+const { commit } = appRelease
 const root = path.resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
 const output = path.resolve(process.argv.slice(2).find((arg) => arg !== '--check') ?? path.join(root, 'app/content/releases.ts'))
