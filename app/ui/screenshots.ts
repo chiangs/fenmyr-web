@@ -1,4 +1,4 @@
-import type { Mode } from './themes.ts'
+import type { ThemeId } from './themes.ts'
 
 export const formats = ['avif', 'webp'] as const
 
@@ -23,14 +23,15 @@ export const screenshots = {
 
 export type ScreenshotName = keyof typeof screenshots
 
-export function sourcePath(name: string, mode: Mode) {
-  return `/images/${name}-${mode}.png`
+// a screenshot has one version for each theme, taken in the app in that theme
+export function sourcePath(name: string, theme: ThemeId) {
+  return `/images/${name}-${theme}.png`
 }
 
-export function encodedPath(name: string, mode: Mode, width: number, format: Format) {
-  return `/images/${name}-${mode}-${width}.${format}`
+export function encodedPath(name: string, theme: ThemeId, width: number, format: Format) {
+  return `/images/${name}-${theme}-${width}.${format}`
 }
 
-export function srcset(name: ScreenshotName, mode: Mode, format: Format) {
-  return screenshots[name].widths.map((width) => `${encodedPath(name, mode, width, format)} ${width}w`).join(', ')
+export function srcset(name: ScreenshotName, theme: ThemeId, format: Format) {
+  return screenshots[name].widths.map((width) => `${encodedPath(name, theme, width, format)} ${width}w`).join(', ')
 }

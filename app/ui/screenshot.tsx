@@ -1,10 +1,10 @@
 import type { Handle } from 'remix/component'
 import { css } from 'remix/component'
 
-import { modeVariant } from './mode-variant.ts'
+import { themeVariant } from './mode-variant.ts'
 import { formats, screenshots, sourcePath, srcset } from './screenshots.ts'
 import type { ScreenshotName } from './screenshots.ts'
-import { modes } from './themes.ts'
+import { themes } from './themes.ts'
 
 export interface ScreenshotProps {
   name: ScreenshotName
@@ -28,18 +28,18 @@ export function Screenshot(handle: Handle<ScreenshotProps>) {
             'var(--raised-shadow, 0 18px 48px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 2px 6px rgba(var(--sh), calc(.08 * var(--sh-k))))',
         })}
       >
-        {modes.map((mode) => (
-          <picture key={mode} data-variant={mode} mix={modeVariant}>
+        {themes.map(({ id }) => (
+          <picture key={id} data-variant={id} mix={themeVariant}>
             {formats.map((format) => (
               <source
                 key={format}
                 type={`image/${format}`}
-                srcset={srcset(name, mode, format)}
+                srcset={srcset(name, id, format)}
                 sizes={sizes}
               />
             ))}
             <img
-              src={sourcePath(name, mode)}
+              src={sourcePath(name, id)}
               alt={alt}
               width={width}
               height={height}

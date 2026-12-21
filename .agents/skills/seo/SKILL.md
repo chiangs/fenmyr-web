@@ -30,7 +30,7 @@ Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/
 
 ## The preview image
 
-`public/images/og.jpg` is 1200 × 630, the size Open Graph previews expect. `npm run images` crops it from the top of the light board screenshot. `preview` in `app/site.ts` names its source and size. Keep it under 300 kB so every chat app shows it. It is a real screenshot, like all app footage on the site. Nothing checks that it matches a changed `board-light.png`, so run `npm run images` after changing the screenshot.
+`public/images/og.jpg` is 1200 × 630, the size Open Graph previews expect. `npm run images` crops it from the top of the board screenshot in the default light theme. `preview` in `app/site.ts` names its source and size. Keep it under 300 kB so every chat app shows it. It is a real screenshot, like all app footage on the site. Nothing checks that it matches a changed `board-default-light.png`, so run `npm run images` after changing the screenshot.
 
 ## robots.txt and the sitemap
 

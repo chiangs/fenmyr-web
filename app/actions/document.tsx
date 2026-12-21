@@ -7,7 +7,7 @@ import { en } from '../content/en.tsx'
 import { absolute, preview } from '../site.ts'
 import { screenshots, srcset } from '../ui/screenshots.ts'
 import type { ScreenshotName } from '../ui/screenshots.ts'
-import { modes, themeStorageKey, themes } from '../ui/themes.ts'
+import { systemThemes, themeStorageKey, themes } from '../ui/themes.ts'
 
 export interface DocumentProps {
   children?: RemixNode
@@ -50,7 +50,7 @@ function SearchMeta(handle: Handle<{ description: string; path?: string; title: 
 const modeOf = JSON.stringify(Object.fromEntries(themes.map((theme) => [theme.id, theme.mode])))
 function themeScript(hero: ScreenshotName | undefined) {
   let preload = hero
-    ? `let s=${JSON.stringify(Object.fromEntries(modes.map((mode) => [mode, srcset(hero, mode, 'avif')])))},l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.fetchPriority="high";l.imageSrcset=s[d.dataset.mode||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")];l.imageSizes=${JSON.stringify(screenshots[hero].sizes)};document.head.append(l)`
+    ? `let s=${JSON.stringify(Object.fromEntries(themes.map(({ id }) => [id, srcset(hero, id, 'avif')])))},l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";l.fetchPriority="high";l.imageSrcset=s[d.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?${JSON.stringify(systemThemes.dark)}:${JSON.stringify(systemThemes.light)})];l.imageSizes=${JSON.stringify(screenshots[hero].sizes)};document.head.append(l)`
     : ''
   return unsafeHTML(
     `(()=>{let d=document.documentElement,m=${modeOf};d.dataset.js="";try{let t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(t&&Object.hasOwn(m,t)){d.dataset.theme=t;d.dataset.mode=m[t]}}catch{}${preload}})()`,

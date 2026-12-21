@@ -101,7 +101,7 @@ Reach for these before making something new.
 | Tiles | `app/ui/tile.tsx`, drawings in `app/ui/tile-art/` | A set of features. Each tile has a drawing, a title and one or two sentences |
 | Points | `Points` in `sections.tsx` | Three or four short claims in one raised card, as in Accessible by design: side by side with a `1px` `--border` divider between them, and one above another at `52rem` and below |
 | Logo cards | `app/actions/home/connections.tsx` | Other tools Fenmyr works with |
-| Screenshot | `app/ui/screenshot.tsx` | A real screen of the app, light and dark |
+| Screenshot | `app/ui/screenshot.tsx` | A real screen of the app, in the visitor's theme |
 | Demo | an island in `app/actions/home/public/` | Something visitors try: the slash commands, the template filter |
 | Myra with a bubble | `app/ui/public/myra.tsx` | Myra saying one thing, in her voice |
 | Note cards | `BuiltNotes` in `app/actions/home/built-notes.tsx` | Claims shown as Fenmyr's notes on the board, as in Built to last: pastel cards raised in one large well, each with a label for its opening phrase and a body |
@@ -174,9 +174,9 @@ Check: nothing in `npm run check` runs the motion. Review measures it in a brows
 
 ## Images and video
 
-- **App screenshots are real,** with a light and a dark version, served as AVIF, WebP and PNG. AGENTS.md's Images pattern has the details.
+- **App screenshots are real,** taken in each of the eight themes, and the page shows the one in the visitor's theme. They are served as AVIF, WebP and PNG. AGENTS.md's Images pattern has the details.
 - **App footage is always a real recording, never generated.** The video plan is [#23](https://github.com/chiangs/fenmyr-web/issues/23).
-- **The link preview,** `public/images/og.jpg`, is cropped from the light board screenshot by `npm run images`.
+- **The link preview,** `public/images/og.jpg`, is cropped from the board screenshot in the default light theme by `npm run images`.
 - **Other tools' logos** come only from their owners, unchanged except for size or one colour where their brand rules allow it. Each is listed in NOTICE.
 
 ## Words

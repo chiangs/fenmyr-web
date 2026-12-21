@@ -18,4 +18,7 @@ export type Mode = Theme['mode']
 
 export const modes = ['light', 'dark'] as const satisfies readonly Mode[]
 
+// the theme a page without data-theme draws in each mode, as it follows the system
+export const systemThemes = { light: 'default-light', dark: 'default-dark' } as const satisfies Record<Mode, ThemeId>
+
 export const themeStorageKey = 'fenmyr-theme'

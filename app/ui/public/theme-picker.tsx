@@ -17,15 +17,12 @@ export interface ThemePickerProps {
   system: string
   groups: ThemePickerGroup[]
   storageKey: string
+  // the theme the page draws in each mode as it follows the system
+  systemThemes: Record<Mode, string>
 }
 
 function systemMode(): Mode {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-function shownMode(): Mode {
-  let mode = document.documentElement.dataset.mode
-  return mode === 'light' || mode === 'dark' ? mode : systemMode()
 }
 
 function near(element: Element | null) {
@@ -34,9 +31,10 @@ function near(element: Element | null) {
   return bottom > -innerHeight && top < innerHeight * 2
 }
 
-async function loadScreenshots(mode: Mode) {
+// loads the pictures the next theme shows: a screenshot's version for the theme, and any other picture's for its mode
+async function loadScreenshots(theme: string, mode: Mode) {
   let images = Array.from(
-    document.querySelectorAll<HTMLImageElement>(`picture[data-variant="${mode}"] img, img[data-variant="${mode}"]`),
+    document.querySelectorAll<HTMLImageElement>(`picture[data-variant="${theme}"] img, img[data-variant="${mode}"]`),
   ).filter((image) => near(image.closest('picture')?.parentElement ?? image.parentElement))
   for (let image of images) image.loading = 'eager'
   await Promise.race([
@@ -81,7 +79,7 @@ export const ThemePicker = clientEntry(import.meta.url, function ThemePicker(han
       return
     }
     let next = mode ?? systemMode()
-    if (next !== shownMode()) await loadScreenshots(next)
+    await loadScreenshots(id || handle.props.systemThemes[next], next)
     if (ticket !== latest) return
     document.startViewTransition(apply).ready.catch(() => {})
   }

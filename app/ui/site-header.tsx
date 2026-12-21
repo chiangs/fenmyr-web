@@ -13,7 +13,7 @@ import { raisedEdge, raisedHover, raisedPill } from './public/raised.ts'
 import { PageSwitcher } from './public/page-switcher.tsx'
 import { SiteMenu } from './public/site-menu.tsx'
 import { ThemePicker } from './public/theme-picker.tsx'
-import { modes, themeStorageKey, themes } from './themes.ts'
+import { modes, systemThemes, themeStorageKey, themes } from './themes.ts'
 
 // Keeps --header-h at the header's real height, so the place held for it, the scroll padding and its popovers follow it
 // when large text wraps the island onto a second row. Without JavaScript they use --header-min.
@@ -196,7 +196,13 @@ export function SiteHeader(handle: Handle<{ page?: PageId }>) {
               <a href={github} mix={[quietLink, css({ [narrow]: { display: 'none' } })]}>
                 {en.header.github}
               </a>
-              <ThemePicker label={theme.label} system={theme.system} groups={groups} storageKey={themeStorageKey} />
+              <ThemePicker
+                label={theme.label}
+                system={theme.system}
+                groups={groups}
+                storageKey={themeStorageKey}
+                systemThemes={systemThemes}
+              />
               {/* no Download on a phone, which Fenmyr doesn't run on */}
               <span mix={css({ display: 'contents', [narrow]: { display: 'none' } })}>
                 <ButtonLink href={`${home}#install`}>{en.header.download}</ButtonLink>

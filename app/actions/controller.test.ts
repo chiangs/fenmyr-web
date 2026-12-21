@@ -10,7 +10,7 @@ import { en } from '../content/en.tsx'
 import { releases } from '../content/releases.ts'
 import { screenshots, srcset } from '../ui/screenshots.ts'
 import { themeStorageKey, themes } from '../ui/themes.ts'
-import type { Mode } from '../ui/themes.ts'
+import type { ThemeId } from '../ui/themes.ts'
 import { sections } from './home/sections.tsx'
 
 function runThemeScript(script: string, stored: string | null, systemDark = false) {
@@ -220,26 +220,26 @@ describe('root controller', () => {
     }
   })
 
-  it('GET / preloads the hero screenshot in the mode the theme script chose', async () => {
+  it('GET / preloads the hero screenshot in the theme the theme script chose', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
     let script = html.slice(html.indexOf('<script>') + '<script>'.length, html.indexOf('</script>'))
-    let preload = (mode: Mode) => ({
+    let preload = (theme: ThemeId) => ({
       rel: 'preload',
       as: 'image',
       type: 'image/avif',
       fetchPriority: 'high',
-      imageSrcset: srcset('board', mode, 'avif'),
+      imageSrcset: srcset('board', theme, 'avif'),
       imageSizes: screenshots.board.sizes,
     })
 
     for (let theme of themes) {
       for (let systemDark of [false, true]) {
-        assert.deepEqual(runThemeScript(script, theme.id, systemDark).added, [preload(theme.mode)])
+        assert.deepEqual(runThemeScript(script, theme.id, systemDark).added, [preload(theme.id)])
       }
     }
-    assert.deepEqual(runThemeScript(script, null, false).added, [preload('light')])
-    assert.deepEqual(runThemeScript(script, null, true).added, [preload('dark')])
+    assert.deepEqual(runThemeScript(script, null, false).added, [preload('default-light')])
+    assert.deepEqual(runThemeScript(script, null, true).added, [preload('default-dark')])
   })
 
   it("GET /whats-new shows the What's new page, indexed at its own address", async () => {
