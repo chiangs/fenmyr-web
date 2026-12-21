@@ -15,7 +15,8 @@
     "check": "npm run typecheck && npm run budget && npm run knip && npm test && npm run build && npm run seo",
     "seo": "node tools/seo.ts",
     "themes": "node tools/themes.ts",
-    "whatsnew": "node tools/whatsnew.ts"
+    "whatsnew": "node tools/whatsnew.ts",
+    "app-release": "node tools/app-release.ts"
   },
   "engines": {
     "node": ">=24.3.0"

@@ -1,0 +1,68 @@
+# Once a day, and by hand, pins the app's newest release and opens a pull request when What's new changed, so a
+# release reaches the site without anyone remembering to move the pin.
+name: app release
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: app-release
+
+jobs:
+  follow:
+    name: follow the app's newest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # fails, and GitHub emails the owner, when a release's tag or notes use a form the tools don't read
+      - id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run app-release
+      # A pull request opened with the workflow's own GITHUB_TOKEN starts no other workflow, so `npm run check` would
+      # never run on it and the ruleset would hold it. APP_RELEASE_TOKEN is a fine-grained token with Contents and Pull
+      # requests write on this repository; without it the pull request opens, and closing and reopening it starts the
+      # checks.
+      - name: Open a pull request when the pin moved
+        env:
+          GH_TOKEN: ${{ secrets.APP_RELEASE_TOKEN || github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          OWN_TOKEN: ${{ secrets.APP_RELEASE_TOKEN == '' }}
+        run: |
+          if git diff --quiet; then
+            echo "What's new already shows $TAG."
+            exit 0
+          fi
+          branch="app-release/$TAG"
+          gh auth setup-git
+          # one open pull request for each release, however often this runs before it merges; a branch left without
+          # one, by a failed run or a closed pull request, is pushed again and gets a new one
+          if [ "$(gh pr list --head "$branch" --state open --json number --jq length)" != 0 ]; then
+            echo "The pull request for $branch is already open."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -a -s -m "chore: show Fenmyr ${TAG#v} on What's new"
+          git push --force origin "$branch"
+          note=''
+          if [ "$OWN_TOKEN" = 'true' ]; then
+            note=$'\n\nThis was opened without `APP_RELEASE_TOKEN`, so no checks have run. Close and reopen it to start them.'
+          fi
+          gh pr create --base main --head "$branch" --title "chore: show Fenmyr ${TAG#v} on What's new" \
+            --body "The app has released [${TAG}](https://github.com/chiangs/fenmyr/releases/tag/${TAG}). This pins it in \`tools/app-release-pin.ts\` and writes What's new from its \`WHATSNEW.md\` with \`npm run app-release\`.${note}"
