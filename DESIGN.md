@@ -104,7 +104,8 @@ Reach for these before making something new.
 | Screenshot | `app/ui/screenshot.tsx` | A real screen of the app, in the visitor's theme |
 | Demo | an island in `app/actions/home/public/` | Something visitors try: the slash commands, the template filter |
 | Myra with a bubble | `app/ui/public/myra.tsx` | Myra saying one thing, in her voice |
-| Note cards | `BuiltNotes` in `app/actions/home/built-notes.tsx` | Claims shown as Fenmyr's notes on the board, as in Built to last: pastel cards raised in one large well, each with a label for its opening phrase and a body |
+| Note cards | `BuiltNotes` in `app/actions/home/built-notes.tsx`, their lift in `app/ui/note.ts` | Claims shown as Fenmyr's notes on the board, as in Built to last: pastel cards raised in one large well, each with a label for its opening phrase and a body |
+| Dropped note | `app/actions/not-found-page.tsx` | A page that is only a message, such as the 404: one sky note with the same lift, tilted `-2deg` as if dropped by hand, its words in the neutral voice and Myra on its top corner with her bubble. Only the note tilts, so her pixels stay square |
 | Maker's note | the note card that closes Built to last | The maker speaking for himself, signed by its label |
 | KeyCap | `app/ui/tile-art/key-cap.tsx` | A key or a button's name inside a drawing |
 | Segmented control | the page switcher in `public/page-switcher.tsx`, the mode in `theme-picker.tsx`, both gliding with `public/glide.ts` | One choice among a few, all in view: a sunk pill track with the chosen one marked by one raised pill that glides to it, its words in the accent at weight 700 |
@@ -135,7 +136,8 @@ Check: `app/ui/screenshot.test.ts` fails when the page points at a picture that 
 
 The app's DESIGN.md describes who Myra is. On the site:
 
-- **She has only the hello and love poses, and the hop.** No copy or alt text claims anything else, such as a wave.
+- **She has only the hello and love poses, searching with the app's magnifying glass, and the hop.** No copy or alt text claims anything else, such as a wave. She searches only on the 404 page, for the page that isn't there.
+- **On the 404 page she can be pressed.** Pressing her makes her hop twice, as `/animate hop` does, and she hops once as the page arrives. With reduced motion she is a still picture and no button.
 - **Every Myra has a label in the copy.** A test in `app/actions/controller.test.ts` checks the labels it lists, so a new Myra adds hers to that list.
 - **Keep her pixels whole.** Her canvas is 17 art units wide, so widths in multiples of 17 px stay crisp: `2.125rem`, `4.25rem` or `6.375rem`. A size that grows with the screen starts on one of these. Nothing checks this; review does.
 - **She speaks only in bubbles,** in her voice, with ✦ at most once. Everywhere else the page uses the neutral voice.

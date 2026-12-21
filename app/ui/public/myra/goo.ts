@@ -1,11 +1,22 @@
 import { grid } from './pixels.ts'
 
-export type Pose = 'hello' | 'love'
+// search is the app's magnifier look: the glass over her right eye while her eyes read along a line
+export type Pose = 'hello' | 'love' | 'search'
 
 function context2d(canvas: HTMLCanvasElement) {
   const g = canvas.getContext('2d')
   if (!g) throw new Error('no 2D canvas for Myra')
   return g
+}
+
+const LENS = ['.RRRR.', 'R....R', 'R....R', 'R....R', 'R....R', '.RRRR.']
+
+// where her eyes go while she searches: along a line left to right, then quickly back for the next, as in the app
+function reading(t: number, still: boolean) {
+  if (still) return { dx: 0, dy: 0.5 }
+  const ph = (t * 0.7) % 1,
+    along = ph < 0.85 ? ph / 0.85 : 1 - (ph - 0.85) / 0.15
+  return { dx: Math.round((along * 2 - 1) * 2) / 2, dy: 0.5 }
 }
 
 export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
@@ -28,7 +39,10 @@ export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
   }
   const ink = token('ink'),
     blush = token('blush'),
-    heart = token('heart')
+    heart = token('heart'),
+    lens = token('lens'),
+    glass = token('glass'),
+    handle = token('handle')
   let hopT = -9,
     look = 0,
     lookTo = 0,
@@ -60,7 +74,8 @@ export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
       })
     })
     const blink = t % 3.3 > 3.15,
-      ex = Math.round(look)
+      ex = Math.round(look),
+      eyes = pose === 'search' ? reading(t, still) : { dx: ex, dy: 0 }
     if (pose === 'love') {
       g.fillStyle = heart
       for (const c of [3, 10]) {
@@ -72,7 +87,7 @@ export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
     } else {
       g.fillStyle = ink
       for (const c of [4, 11]) {
-        g.fillRect(ox + (c + ex) * px, oy + (blink ? 8.5 : 8) * px, px, blink ? px * 0.4 : px * 2)
+        g.fillRect(ox + (c + eyes.dx) * px, oy + (blink ? 8.5 : 8 + eyes.dy) * px, px, blink ? px * 0.4 : px * 2)
       }
     }
     g.fillStyle = blush
@@ -95,6 +110,19 @@ export function Goo(canvas: HTMLCanvasElement, pose: Pose) {
         g.fillRect(hx + u, hy + u * 2, u, u)
       }
       g.globalAlpha = 1
+    }
+    if (pose === 'search') {
+      // the magnifying glass over her right eye, its handle down to the side, bobbing a little as she reads
+      const bob = still ? 0 : Math.sin(t * 1.6) * 0.3,
+        cell = (x: number, y: number, w = 1, h = 1) => g.fillRect(ox + x * px, oy + y * px, w * px, h * px)
+      g.globalAlpha = 0.3
+      g.fillStyle = glass
+      cell(10.5, 7 + bob, 4, 4)
+      g.globalAlpha = 1
+      g.fillStyle = lens
+      LENS.forEach((row, y) => [...row].forEach((c, x) => c === 'R' && cell(9.5 + x, 6 + bob + y)))
+      g.fillStyle = handle
+      for (const [x, y] of [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]] as const) cell(14.5 + x, 11.5 + bob + y)
     }
     g.restore()
   }
