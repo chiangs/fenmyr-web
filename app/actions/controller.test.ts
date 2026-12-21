@@ -275,6 +275,16 @@ describe('root controller', () => {
     for (let page of pages) assert.ok(footer.includes(`href="${page.href}"`), `the footer has no link to ${page.href}`)
   })
 
+  it('every page lists the pages in order in one data-pages nav, which the page glide reads for its direction', async () => {
+    for (let page of [...pages.map((each) => each.href), '/does-not-exist']) {
+      let html = await (await router.fetch(new URL(page, 'http://localhost'))).text()
+      let navs = html.match(/<nav\b[^>]*\bdata-pages\b[\s\S]*?<\/nav>/g) ?? []
+      assert.equal(navs.length, 1, `${page} has ${navs.length} data-pages navs`)
+      let hrefs = [...(navs[0] ?? '').matchAll(/href="([^"]*)"/g)].map((match) => match[1])
+      assert.deepEqual(hrefs, pages.map((each) => each.href), `${page} lists the pages out of order`)
+    }
+  })
+
   it('GET an unknown path shows the not found page', async () => {
     let response = await router.fetch(new URL('/does-not-exist', 'http://localhost'))
 
