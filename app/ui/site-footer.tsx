@@ -1,11 +1,17 @@
 import { css } from 'remix/component'
 
 import { en } from '../content/en.tsx'
+import { releases } from '../content/releases.ts'
 import { pages } from '../pages.ts'
 import { routes } from '../routes.ts'
+import { shortVersion } from './app-version.ts'
 import { Mark } from './mark.tsx'
+import { raisedHover, raisedPill } from './public/raised.ts'
 
 export function SiteFooter() {
+  // the newest release, which What's new shows first and npm run app-release keeps current
+  let [newest] = releases
+  let version = shortVersion(newest.version)
   return () => (
     <footer
       mix={css({
@@ -49,6 +55,24 @@ export function SiteFooter() {
           >
             <Mark size={css({ width: '1.75rem', height: '1.75rem' })} />
             {en.footer.brand}
+            {/* the app's version, as What's new's Latest pill, leading to that release's notes */}
+            <a
+              href={`${routes.whatsNew.href()}#${newest.id}`}
+              aria-label={`${en.footer.version} ${version}`}
+              mix={css({
+                ...raisedPill,
+                marginLeft: '0.25rem',
+                padding: '0.125rem 0.75rem',
+                color: 'var(--on-raised-link)',
+                fontSize: '0.8125rem',
+                fontWeight: 800,
+                letterSpacing: 'normal',
+                textDecoration: 'none',
+                '@media (hover: hover)': { '&:hover': { background: raisedHover } },
+              })}
+            >
+              {version}
+            </a>
           </span>
           <nav aria-label={en.footer.navLabel}>
             <ul

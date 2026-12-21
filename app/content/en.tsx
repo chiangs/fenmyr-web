@@ -87,6 +87,8 @@ export const en: Content = {
   },
   footer: {
     brand: 'Fenmyr',
+    beta: 'beta',
+    version: "What's new in Fenmyr",
     navLabel: 'Footer',
     github: 'GitHub',
     sponsor: 'Sponsor',

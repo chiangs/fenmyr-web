@@ -149,8 +149,12 @@ export interface Content {
   chapters: { label: string; onThisPage: string; jump: string; names: Record<ChapterId, string> }
   // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer
   whatsNew: { title: string; description: string; heading: string; lead: string; releases: string; latest: string; download: string }
+  // beta follows the app's version on the badge beside the brand, as in 1.1 beta; version names its link, before the
+  // version, as in What's new in Fenmyr 1.1 beta
   footer: {
     brand: string
+    beta: string
+    version: string
     navLabel: string
     github: string
     sponsor: string
