@@ -11,6 +11,9 @@ const output = path.join(root, '.vercel/output')
 const staticDir = path.join(output, 'static')
 const assetUrl = /\/assets\/[^"'`\s<>()\\?#]+/g
 const importMap = /<script[^>]*type="importmap"[^>]*>(.*?)<\/script>/gs
+// a module with the asset server's content fingerprint, ".@<hash>" before the extension: its name changes whenever its
+// contents do, so it can be cached for a year. Vercel matches it against the request path, where @ may come encoded.
+const fingerprinted = '^/assets/.+\\.(?:@|%40)[A-Za-z0-9_-]+\\.[A-Za-z0-9]+$'
 const pages = [
   { route: 'home', file: 'index.html', url: routes.home.href(), status: 200 },
   { route: 'whatsNew', file: 'whats-new.html', url: routes.whatsNew.href(), status: 200 },
@@ -74,6 +77,11 @@ for (let url of queue) {
   await write(url.split('/').map(decodeURIComponent).join('/'), body)
 }
 
+// every module must match the pattern, so the year-long cache below reaches all of them
+let modules = await filesUnder(path.join(staticDir, 'assets'))
+let plain = modules.filter((file) => !new RegExp(fingerprinted).test(`/assets/${file}`))
+if (plain.length > 0) throw new Error(`assets with no fingerprint: ${plain.join(', ')}`)
+
 let publicFiles = await filesUnder(path.join(root, 'public'))
 for (let file of publicFiles) {
   await mkdir(path.dirname(path.join(staticDir, file)), { recursive: true })
@@ -96,7 +104,18 @@ let config = {
   routes: [
     { src: '^/.*$', headers: { 'X-Content-Type-Options': 'nosniff' }, continue: true },
     { handle: 'filesystem' },
+    // after a miss: a missing module answers 404 with no file behind it, so the hit phase below can't run for it and a
+    // browser never keeps that answer; any other path gets the 404 page
+    { src: '^/assets/.*$', status: 404 },
     { src: '^/(.*)$', dest: '/404.html', status: 404 },
+    // after a hit only: a fingerprinted module that exists, cached for a year, as Vercel's own Next.js builder does
+    { handle: 'hit' },
+    {
+      src: fingerprinted,
+      headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+      continue: true,
+      important: true,
+    },
   ],
 }
 await writeFile(path.join(output, 'config.json'), `${JSON.stringify(config, null, 2)}\n`)
