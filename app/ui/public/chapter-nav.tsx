@@ -67,7 +67,8 @@ const fieldStyle = css({
   display: 'none',
   [narrow]: { display: 'flex' },
   '@supports not selector(:popover-open)': { display: 'none' },
-  flex: '1 1 8rem',
+  // it takes only the room the island has left, so it never pushes the island onto a second row
+  flex: '1 1 0',
   minWidth: 0,
   alignItems: 'center',
   gap: '0.5rem',
@@ -174,7 +175,6 @@ export const ChapterNav = clientEntry(import.meta.url, function ChapterNav(handl
         <button
           type="button"
           popovertarget={menuId}
-          aria-label={`${section?.title ?? jump}, ${onThisPage}`}
           mix={fieldStyle}
         >
           <span>
