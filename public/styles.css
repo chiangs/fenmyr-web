@@ -125,7 +125,11 @@
     }
   }
 
+  /* a page shorter than the window still puts its footer at the bottom: main takes the spare height */
   body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
     margin: 0;
     background-color: var(--board);
     background-image: radial-gradient(var(--dot) 1.4px, transparent 1.8px);
@@ -135,6 +139,12 @@
     font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* full width as a block was, since a flex item with auto margins would shrink to its content */
+  body > main {
+    flex-grow: 1;
+    inline-size: 100%;
   }
 
   h1,
