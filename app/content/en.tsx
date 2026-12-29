@@ -7,11 +7,11 @@ const summary =
 
 export const en: Content = {
   document: {
-    title: 'Fenmyr · A free idea canvas for Linux and macOS',
+    title: 'Fenmyr · A free idea canvas for Linux, Mac and Windows',
     description: summary,
     previewAlt:
       "A Fenmyr board with Myra's how-to note, Raw ideas and Ripe collections, a This week kanban and Unsorted ideas",
-    platforms: 'Linux, macOS',
+    platforms: 'Linux, macOS, Windows 11',
     author: 'Stephen Chiang',
   },
   header: {
@@ -40,7 +40,7 @@ export const en: Content = {
   hero: {
     tagline: 'Where ideas thrive.',
     lead: summary,
-    body: 'Fenmyr is a free, open-source canvas for Linux and macOS. Spread notes, pictures, links, checklists, docs and wireframes across an endless board, then ask Myra to research, sort, plan and prototype. Your boards are plain files on your computer, and the AI runs only when you ask.',
+    body: 'Fenmyr is a free, open-source canvas for Linux and macOS, with an early version for Windows. Spread notes, pictures, links, checklists, docs and wireframes across an endless board, then ask Myra to research, sort, plan and prototype. Your boards are plain files on your computer, and the AI runs only when you ask.',
     bubble: "Hello, I'm Myra. The messier the board, the more useful I am ✦",
     download: 'Download',
     github: 'View on GitHub',
@@ -57,7 +57,7 @@ export const en: Content = {
     copy: 'Copy link',
     copied: 'Copied',
     failed: "Couldn't copy",
-    line: 'Fenmyr is for Linux and Mac. Open this page on your computer to install it.',
+    line: 'Fenmyr is for Linux, Mac and Windows. Open this page on your computer to install it.',
   },
   pages: {
     home: 'Home',
@@ -78,7 +78,7 @@ export const en: Content = {
   whatsNew: {
     title: "What's new in Fenmyr · Updates to the idea canvas",
     description:
-      'What changed in Fenmyr, the free idea canvas for Linux and macOS: each update in short lines, newest first.',
+      'What changed in Fenmyr, the free idea canvas for Linux, Mac and Windows: each update in short lines, newest first.',
     heading: "What's new",
     lead: 'Each update in short lines, newest first. Fenmyr shows the same lines in Settings when an update is ready.',
     releases: 'Releases',

@@ -5,7 +5,7 @@
 <h1 align="center">fenmyr.com</h1>
 
 <p align="center">The code for fenmyr.com, the homepage for <a href="https://github.com/chiangs/fenmyr">Fenmyr</a>.<br>
-Fenmyr is a free, open-source canvas for Linux and macOS, with Myra the cloudberry to help.</p>
+Fenmyr is a free, open-source canvas for Linux and macOS, with an early version for Windows and Myra the cloudberry to help.</p>
 
 ## Purpose
 

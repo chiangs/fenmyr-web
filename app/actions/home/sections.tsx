@@ -13,6 +13,7 @@ import { ProcessDrawing } from '../../ui/tile-art/process.tsx'
 import { BuiltNotes } from './built-notes.tsx'
 import { Connections } from './connections.tsx'
 import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
+import { InstallCards } from './install-cards.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
 import { OnPhone } from './on-phone.tsx'
@@ -302,45 +303,7 @@ export const sections: readonly HomeSection[] = [
         <OnPhone lineFirst />
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.needs}</p>
         <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.linux}</p>
-        <div
-          mix={css({
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
-            gap: '1.75rem',
-          })}
-        >
-          <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
-            <h3 mix={css({ fontSize: '1.375rem' })}>{install.fromCode.title}</h3>
-            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.note}</p>
-            {/* a well sunk into the card; a solid theme keeps the tinted box */}
-            <pre
-              mix={css({
-                margin: 0,
-                padding: '1rem 1.125rem',
-                overflowX: 'auto',
-                borderRadius: 'var(--row-r, var(--pill-r))',
-                cornerShape: 'var(--corner, squircle)',
-                background: 'var(--raised-fill, color-mix(in oklab, var(--card-white-ink) 7%, var(--card-white)))',
-                boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
-                color: 'var(--on-raised)',
-                lineHeight: 1.7,
-              })}
-            >
-              <code>
-                {'git clone https://github.com/chiangs/fenmyr.git\ncd fenmyr\n./install.sh'}
-              </code>
-            </pre>
-            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.result}</p>
-            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.fromCode.updates}</p>
-          </div>
-          <div mix={[cardStyle, css({ display: 'grid', alignContent: 'start', gap: '1rem', padding: '1.5rem' })]}>
-            <h3 mix={css({ fontSize: '1.375rem' })}>{install.appImage.title}</h3>
-            <p mix={css({ color: 'var(--on-raised-soft)' })}>{install.appImage.note}</p>
-            <div mix={css({ '@media (max-width: 52rem)': { display: 'none' } })}>
-              <ButtonLink href="https://github.com/chiangs/fenmyr/releases">{install.appImage.button}</ButtonLink>
-            </div>
-          </div>
-        </div>
+        <InstallCards />
       </>
     ),
   },

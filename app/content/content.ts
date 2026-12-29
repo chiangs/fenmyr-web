@@ -81,6 +81,8 @@ export interface HomeSectionsCopy {
   install: FeatureCopy & {
     needs: RemixNode
     fromCode: { title: string; note: string; result: string; updates: string }
+    // git comes before the command that installs it, for a computer without it
+    windows: { title: string; note: string; git: string; result: RemixNode; updates: string }
     appImage: { title: string; note: string; button: string }
     linux: string
   }
