@@ -72,7 +72,7 @@ export function InstallCards() {
         <h3>{appImage.title}</h3>
         <p>{appImage.note}</p>
         <div mix={css({ '@media (max-width: 52rem)': { display: 'none' } })}>
-          <ButtonLink href="https://github.com/chiangs/fenmyr/releases">{appImage.button}</ButtonLink>
+          <ButtonLink href="https://github.com/chiangs/fenmyr/releases" quiet>{appImage.button}</ButtonLink>
         </div>
       </div>
     </div>
