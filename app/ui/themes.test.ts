@@ -71,6 +71,12 @@ describe('themes', () => {
     })
   }
 
+  it('no relative colour is worked out in oklch, where newer browsers drop a grey board’s hue', () => {
+    let texts = [themesCss, stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))]
+    let found = texts.flatMap((text) => text.match(/oklch\(from (?:var|\$)[^;`]*/g) ?? [])
+    assert.deepEqual(found, [], 'write it in oklab, scaling a and b, as tools/keep-hue.ts does')
+  })
+
   it('every token the site reads is defined', () => {
     let known = new Set([...defined(themesCss), ...defined(stylesCss)])
     let used = [stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))].flatMap((text) =>

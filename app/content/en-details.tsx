@@ -158,8 +158,8 @@ export const details: Pick<
     },
     appImage: {
       title: 'AppImage',
-      note: 'For any x86-64 Linux with FUSE 2. Download it, make it executable and run it.',
-      button: 'Download the AppImage',
+      note: 'For any x86-64 Linux with FUSE 2. It comes with the first stable release. Until then, install Fenmyr from the code.',
+      button: 'See the releases',
     },
     linux:
       "On Linux, Fenmyr is made for Arch and CachyOS on Wayland, and runs on Hyprland, KDE Plasma, GNOME, Sway and niri. The board fills a window with no title bar, so your compositor's tiling works as it does for any other window. On the Caelestia shell it takes on your desktop's colours.",

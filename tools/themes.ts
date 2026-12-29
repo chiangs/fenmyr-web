@@ -3,6 +3,7 @@ import * as path from 'node:path'
 
 import { themes } from '../app/ui/themes.ts'
 import type { Theme, ThemeId } from '../app/ui/themes.ts'
+import { keepHue } from './keep-hue.ts'
 
 const app = 'chiangs/fenmyr'
 const commit = '3a6bd86091666ef658d81fa7a6dde185eed4df72'
@@ -39,7 +40,7 @@ const tokens = [
   '--card-peach',
 ] as const
 
-// the app's raised look, copied as the app writes it: the light and the shade worked out from --board, the radii and the
+// the app's raised look, copied as the app writes it, but in oklab, as keep-hue.ts says: the light and the shade worked out from --board, the radii and the
 // shadows built from them. A theme that is not raised sets each to initial, so a rule's fallback, var(--raised-shadow, …), draws
 const raised = [
   '--lift-hi',
@@ -287,7 +288,7 @@ let resolved = themes.map((theme: Theme) => {
     lines.push(`${name}: ${value.toLowerCase()};`)
   }
   // a theme that is not raised writes only what it turns off, so every theme that is not raised shares one block
-  let lit = raised.map((name) => [name, formula(values, name)] as const)
+  let lit = raised.map((name) => [name, keepHue(formula(values, name))] as const)
   let off = lit.some(([, value]) => value === 'initial')
   let raisedLines = lit.filter(([, value]) => !off || value === 'initial').map(([name, value]) => `${name}: ${value};`)
   return { theme, lines, raisedLines, edge: extra.outline ? edgeOf(values) : null, ring: extra.ring }

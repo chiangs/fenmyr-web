@@ -107,46 +107,69 @@ export const segStyle = css({
 
 export const segGlide = glideStyle('& label', 'var(--float-fill, var(--card-white))')
 
-// The app's swatch: a raised disc with the theme as a dot in it, its board with a pip of its accent, and the chosen one
-// pressed in, its dot ringed in the accent, so it is told by shape and by colour and nothing moves. The dot carries the
-// theme's data-theme, so its --board and --pink-deep are that theme's.
+// The app's Splash card in little, one for each theme: a card in the theme's board colour with two lines of its ink, and in
+// its corner the splash, a hill of the theme's accent with two contour lines beside it, in the shapes the app cuts it to. The
+// card carries the theme's data-theme, so its tokens are that theme's, while its lift is the popup's. The chosen one has a ring
+// in the accent and its name in bold, so it is told by shape and by colour and nothing moves.
+function splash(paths: string) {
+  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 130' preserveAspectRatio='none'%3E${paths}%3C/svg%3E") 0 0 / 100% 100% no-repeat`
+}
+const hill = splash("%3Cpath d='M48 0 C74 8 84 30 98 56 C112 82 128 92 150 94 V0 Z'/%3E")
+const contours = splash(
+  "%3Cg fill='none' stroke='currentColor' stroke-width='3'%3E%3Cpath d='M26 0 C54 8 68 36 83 64 C98 94 120 108 150 110'/%3E%3Cpath stroke-opacity='.6' d='M4 0 C36 8 54 42 69 72 C86 106 112 123 150 125'/%3E%3C/g%3E",
+)
+const line = (ink: string, bottom: string, width: string) =>
+  `linear-gradient(var(${ink}) 0 0) 0.5rem calc(100% - ${bottom}) / ${width} 3px no-repeat`
+
 export const swatchesStyle = css({
   display: 'grid',
   // three across, so the longest names, Midsummer and Cranberry Cream, stay apart on the narrowest phone
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  gap: '0.75rem 0.25rem',
+  gap: '0.875rem 0.75rem',
   '& label': {
     display: 'grid',
-    justifyItems: 'center',
     alignContent: 'start',
-    gap: '0.375rem',
+    gap: '0.5rem',
     color: 'var(--on-raised-soft)',
     fontSize: '0.8125rem',
     lineHeight: 1.3,
     textAlign: 'center',
   },
-  '& label:has(:focus-visible)': { outlineOffset: '1px', borderRadius: '0.75rem' },
-  '& label > span:first-of-type': {
-    display: 'grid',
-    placeItems: 'center',
-    width: '3rem',
-    height: '3rem',
-    borderRadius: '50%',
-    background: 'var(--float-fill, var(--card-white))',
-    boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px color-mix(in oklab, var(--on-raised) 25%, transparent))',
+  '& label:has(:focus-visible)': { outlineOffset: '5px', borderRadius: '0.75rem' },
+  '& [data-theme]': {
+    position: 'relative',
+    display: 'block',
+    height: '3.25rem',
+    borderRadius: 'inherit',
+    cornerShape: 'inherit',
+    overflow: 'hidden',
+    background: `${line('--ink', '1rem', '34%')}, ${line('--ink-soft', '0.5rem', '22%')}, var(--board)`,
+    forcedColorAdjust: 'none',
   },
-  '& label > span:first-of-type > span': {
-    width: '1.5rem',
-    height: '1.5rem',
-    borderRadius: '50%',
-    background: 'radial-gradient(circle at 70% 70%, var(--pink-deep) 0 26%, var(--board) 30%)',
-    boxShadow: '0 0 0 1px color-mix(in oklab, var(--ink) 30%, transparent)',
+  '& [data-theme]::before, & [data-theme]::after': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: '66%',
+    height: '88%',
+  },
+  '& [data-theme]::before': {
+    background: 'linear-gradient(20deg, var(--accent-glow) 30%, var(--pink-deep))',
+    mask: hill,
+  },
+  '& [data-theme]::after': {
+    background: 'color-mix(in oklab, var(--pink-deep) 55%, transparent)',
+    mask: contours,
+  },
+  '& label > span:first-of-type': {
+    display: 'block',
+    borderRadius: '14px',
+    cornerShape: 'var(--corner, squircle)',
+    boxShadow: 'var(--raised-shadow-sm, 0 0 0 1px color-mix(in oklab, var(--on-raised) 25%, transparent))',
   },
   '& label:has(:checked)': { color: 'var(--on-raised)', fontWeight: 700 },
   '& label:has(:checked) > span:first-of-type': {
-    boxShadow: 'var(--inset-shadow, inset 0 0 0 2px var(--on-raised-link))',
-  },
-  '& label:has(:checked) > span:first-of-type > span': {
     outline: '2px solid var(--on-raised-link)',
     outlineOffset: '2px',
   },
