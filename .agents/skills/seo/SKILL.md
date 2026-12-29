@@ -26,7 +26,7 @@ A page that passes `path` to `Document` is indexed. It gets these from `SearchMe
 
 A page without `path`, such as the 404 page, gets `<meta name="robots" content="noindex">` and no preview tags.
 
-Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/home/structured-data.tsx`, is a `WebSite`, for the site name in results, and a `SoftwareApplication` that is free, open source, for Linux and macOS, and has a download link. Google shows no rich result for an app without ratings, but the data still tells search engines what Fenmyr is. Keep it true: change it when the platforms, the licence or the download change.
+Every indexed page carries schema.org JSON-LD. The home page's, in `app/actions/home/structured-data.tsx`, is a `WebSite`, for the site name in results, and a `SoftwareApplication` that is free, open source, for Linux, macOS and Windows 11, and has a download link. Google shows no rich result for an app without ratings, but the data still tells search engines what Fenmyr is. Keep it true: change it when the platforms, the licence or the download change.
 
 ## The preview image
 

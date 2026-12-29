@@ -82,6 +82,18 @@ describe('root controller', () => {
     }
   })
 
+  it('GET / gives the commands to install Fenmyr on Linux and Mac, and on Windows', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let start = html.indexOf('id="install"')
+    let install = html.slice(start, html.indexOf('</section>', start))
+    let { fromCode, windows } = en.sections.install
+    let linuxAt = install.indexOf(`>${fromCode.title}</h3>`)
+    let windowsAt = install.indexOf(`>${windows.title}</h3>`)
+    assert.ok(linuxAt >= 0 && windowsAt > linuxAt, 'Install lacks a card for Linux and Mac, then one for Windows')
+    assert.ok(install.slice(linuxAt, windowsAt).includes('./install.sh'), 'the Linux and Mac card has no ./install.sh')
+    assert.ok(install.slice(windowsAt).includes('.\\install.cmd'), 'the Windows card has no .\\install.cmd')
+  })
+
   it('GET / has a large card and a tile for each work feature, and picks one to show large', async () => {
     let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
     let start = html.indexOf('id="work"')

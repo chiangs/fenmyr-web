@@ -4,7 +4,7 @@ import { en } from '../../content/en.tsx'
 import { routes } from '../../routes.ts'
 import { absolute, preview } from '../../site.ts'
 
-// What search engines read about Fenmyr as an app, as schema.org JSON-LD: free, open source, for Linux and macOS.
+// What search engines read about Fenmyr as an app, as schema.org JSON-LD: free, open source, for Linux, macOS and Windows 11.
 // The WebSite entry gives results the site's name. Google's Rich Results Test shows how it is read.
 const data = {
   '@context': 'https://schema.org',

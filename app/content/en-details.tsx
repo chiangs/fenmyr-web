@@ -126,20 +126,35 @@ export const details: Pick<
     report: 'Report a problem',
   },
   install: {
-    title: 'Install on Linux or Mac',
-    lead: 'Fenmyr runs on Linux and on Macs with Apple Silicon or Intel.',
+    title: 'Install on Linux, Mac or Windows',
+    lead: 'Fenmyr runs on Linux and on Macs with Apple Silicon or Intel. An early version runs on Windows 11.',
     needs: (
       <>
         Installing from the code needs <strong>Node.js 22.18</strong> or newer. On a Mac, the installer offers to set
-        it up with Homebrew. Myra and prototyping need <strong>Claude Code</strong>.
+        it up with Homebrew, and on Windows it gets a copy of its own. Myra and prototyping need <strong>Claude Code</strong>.
       </>
     ),
     fromCode: {
-      title: 'From the code',
+      title: 'Linux and Mac, from the code',
       note: 'Recommended on Arch, CachyOS and macOS.',
       result:
         "On Linux this adds Fenmyr to your app launcher. On macOS it builds Fenmyr.app into Applications, where it opens with no warning.",
-      updates: 'Fenmyr then updates itself, on Linux and Mac.',
+      updates: 'Fenmyr then updates itself.',
+    },
+    windows: {
+      title: 'Windows 11, from the code',
+      note: 'An early version, for x64 computers. Run this in PowerShell.',
+      git: 'No git yet? Run this first, then open a new PowerShell.',
+      result: (
+        <>
+          The installer builds Fenmyr on your computer and adds it to the Start Menu. It needs no administrator account.
+          Fenmyr isn't signed, so Windows may stop it on some computers.{' '}
+          <a href="https://github.com/chiangs/fenmyr/blob/main/docs/install.md#if-windows-stops-it">
+            What to do if Windows stops it
+          </a>
+        </>
+      ),
+      updates: 'Fenmyr then updates itself from the fenmyr folder, so keep that folder.',
     },
     appImage: {
       title: 'AppImage',
