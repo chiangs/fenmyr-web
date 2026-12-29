@@ -15,9 +15,9 @@ function factor(formula: string) {
   throw new Error(`"${formula}" is a chroma formula tools/keep-hue.ts can't write in oklab yet`)
 }
 
-// The app works its light and shade out in oklch, keeping the board's hue. Newer browsers drop the hue of a colour that is
-// nearly grey, as most boards are, and paint its light and shade pink, which the app's own Electron doesn't yet. The same
-// colour in oklab has no hue to drop: scaling a and b by one factor scales the chroma and leaves the hue as it is.
+// The app works its light and shade out in oklch, keeping the board's hue. Chrome 157 to 159 drop the hue of a colour that is
+// nearly grey, as most boards are, and paint its light and shade pink. The app's Electron is on 156, and Chrome 160 and
+// Firefox keep the hue. The same colour in oklab has no hue to drop: scaling a and b by one factor scales the chroma and leaves the hue as it is.
 export function keepHue(value: string) {
   let kept = value.replace(relative, (_, from: string, light: string, formula: string) => {
     let by = factor(formula)
