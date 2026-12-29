@@ -112,8 +112,9 @@ export const segGlide = glideStyle('& label', 'var(--float-fill, var(--card-whit
 // theme's data-theme, so its --board and --pink-deep are that theme's.
 export const swatchesStyle = css({
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  gap: '0.5rem 0.25rem',
+  // three across, so the longest names, Midsummer and Cranberry Cream, stay apart on the narrowest phone
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  gap: '0.75rem 0.25rem',
   '& label': {
     display: 'grid',
     justifyItems: 'center',

@@ -5,10 +5,15 @@ export const themes = [
   { id: 'default-light', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'fog-light', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'midsummer', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'cranberry-cream', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'cranberry-jam-light', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'clear', mode: 'light', cards: 'light', surface: 'solid' },
   { id: 'default-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
   { id: 'fog-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
   { id: 'polar-night', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'cranberry-jam-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'moss', mode: 'dark', cards: 'dark', surface: 'raised' },
+  { id: 'pool', mode: 'dark', cards: 'dark', surface: 'raised' },
   { id: 'lantern', mode: 'dark', cards: 'light', surface: 'solid' },
 ] as const
 
