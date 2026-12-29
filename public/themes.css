@@ -121,6 +121,66 @@
   --card-peach: #ecdfc8;
 }
 
+[data-theme="cranberry-cream"] {
+  color-scheme: light;
+  --ink: #1c110e;
+  --ink-soft: #4c3832;
+  --board: #f7d5cc;
+  --dot: #e0bfb6;
+  --border: #c5aea8;
+  --surface: #f7d5cc;
+  --shade: #000000;
+  --pink-deep: #483731;
+  --accent-glow: #7b6d69;
+  --accent-dim: 10%;
+  --accent-text: #483731;
+  --on-accent: #fff6ea;
+  --select: #0061c2;
+  --sh: 150, 95, 35;
+  --sh-k: 1;
+  --card-white: #fffcf8;
+  --card-white-ink: #3b342d;
+  --card-white-soft: #625c56;
+  --card-white-link: #483731;
+  --card-butter: #ffe2b2;
+  --card-butter-ink: #3b342d;
+  --card-pink: #ffc9d8;
+  --card-mint: #e0efca;
+  --card-sky: #d2e9ff;
+  --card-lilac: #eedfee;
+  --card-peach: #f2ebe0;
+}
+
+[data-theme="cranberry-jam-light"] {
+  color-scheme: light;
+  --ink: #1c110e;
+  --ink-soft: #4c3832;
+  --board: #fab9a7;
+  --dot: #e2a292;
+  --border: #c2968a;
+  --surface: #fab9a7;
+  --shade: #000000;
+  --pink-deep: #483731;
+  --accent-glow: #7b6d69;
+  --accent-dim: 10%;
+  --accent-text: #483731;
+  --on-accent: #fff6ea;
+  --select: #0061c2;
+  --sh: 150, 95, 35;
+  --sh-k: 1;
+  --card-white: #fffcf8;
+  --card-white-ink: #3b342d;
+  --card-white-soft: #625c56;
+  --card-white-link: #483731;
+  --card-butter: #ffe2b2;
+  --card-butter-ink: #3b342d;
+  --card-pink: #ffc9d8;
+  --card-mint: #e0efca;
+  --card-sky: #d2e9ff;
+  --card-lilac: #eedfee;
+  --card-peach: #f2ebe0;
+}
+
 [data-theme="clear"] {
   color-scheme: light;
   --ink: #14110e;
@@ -241,6 +301,96 @@
   --card-peach: #4a4034;
 }
 
+[data-theme="cranberry-jam-dark"] {
+  color-scheme: dark;
+  --ink: #f6ece9;
+  --ink-soft: #cdb8b3;
+  --board: #401e15;
+  --dot: #533026;
+  --border: #583e37;
+  --surface: #401e15;
+  --shade: #000000;
+  --pink-deep: #eb8d28;
+  --accent-glow: #f4b076;
+  --accent-dim: 10%;
+  --accent-text: #eb8d28;
+  --on-accent: #1d1410;
+  --select: #7cc0ff;
+  --sh: 0, 0, 0;
+  --sh-k: 2.2;
+  --card-white: #483631;
+  --card-white-ink: #eee8e0;
+  --card-white-soft: #cdc4bd;
+  --card-white-link: #eb8d28;
+  --card-butter: #e0bd8c;
+  --card-butter-ink: #26211c;
+  --card-pink: #e2b0ac;
+  --card-mint: #bccba5;
+  --card-sky: #aec5dc;
+  --card-lilac: #cabbca;
+  --card-peach: #cdc6bb;
+}
+
+[data-theme="moss"] {
+  color-scheme: dark;
+  --ink: #ebf0e9;
+  --ink-soft: #b6c2b2;
+  --board: #1a2517;
+  --dot: #2b3728;
+  --border: #384035;
+  --surface: #1a2517;
+  --shade: #000000;
+  --pink-deep: #eb8d28;
+  --accent-glow: #f4b076;
+  --accent-dim: 10%;
+  --accent-text: #eb8d28;
+  --on-accent: #1d1410;
+  --select: #7cc0ff;
+  --sh: 0, 0, 0;
+  --sh-k: 2.2;
+  --card-white: #2f352d;
+  --card-white-ink: #eee8e0;
+  --card-white-soft: #c8c4bc;
+  --card-white-link: #eb8d28;
+  --card-butter: #e0bd8c;
+  --card-butter-ink: #26211c;
+  --card-pink: #e2b0ac;
+  --card-mint: #bccba5;
+  --card-sky: #aec5dc;
+  --card-lilac: #cabbca;
+  --card-peach: #cdc6bb;
+}
+
+[data-theme="pool"] {
+  color-scheme: dark;
+  --ink: #e6f1f3;
+  --ink-soft: #acc2c7;
+  --board: #003038;
+  --dot: #0c424b;
+  --border: #2b4b51;
+  --surface: #003038;
+  --shade: #000000;
+  --pink-deep: #eb8d28;
+  --accent-glow: #f4b076;
+  --accent-dim: 10%;
+  --accent-text: #eb8d28;
+  --on-accent: #1d1410;
+  --select: #7cc0ff;
+  --sh: 0, 0, 0;
+  --sh-k: 2.2;
+  --card-white: #293f43;
+  --card-white-ink: #eee8e0;
+  --card-white-soft: #c7c6c1;
+  --card-white-link: #ee902d;
+  --card-butter: #e0bd8c;
+  --card-butter-ink: #26211c;
+  --card-pink: #e2b0ac;
+  --card-mint: #bccba5;
+  --card-sky: #aec5dc;
+  --card-lilac: #cabbca;
+  --card-peach: #cdc6bb;
+}
+
 [data-theme="lantern"] {
   color-scheme: dark;
   --ink: #f4f2ee;
@@ -275,14 +425,16 @@
   :root,
   [data-theme="default-light"],
   [data-theme="fog-light"],
-  [data-theme="midsummer"] {
+  [data-theme="midsummer"],
+  [data-theme="cranberry-cream"],
+  [data-theme="cranberry-jam-light"] {
     --lift-hi: oklch(from var(--board) calc(l + .07) calc(sqrt(c) * .22) h);
     --lift-lo: oklch(from var(--board) calc(l - .22) calc(c * 2) h);
     --lift-lo-soft: color-mix(in oklab, var(--lift-lo) 75%, transparent);
     --lift-rim: color-mix(in oklab, var(--lift-hi) 60%, transparent);
     --chip-rim: var(--lift-rim);
     --sink-hi: oklch(from var(--board) calc(l + .062) calc(sqrt(c) * .2) h);
-    --sink-lo: oklch(from var(--board) calc(l - .152) calc(c * 2.3) h);
+    --sink-lo: oklch(from var(--board) calc(l - .152) min(c * 2.3, c + .03) h);
     --sink-wash: transparent;
     --accent-shadow: rgb(from var(--pink-deep) r g b / .35);
     --corner: round;
@@ -327,7 +479,10 @@
 
   [data-theme="default-dark"],
   [data-theme="fog-dark"],
-  [data-theme="polar-night"] {
+  [data-theme="polar-night"],
+  [data-theme="cranberry-jam-dark"],
+  [data-theme="moss"],
+  [data-theme="pool"] {
     --lift-hi: oklch(from var(--board) calc(l + .04) calc(c * 1.2) h);
     --lift-lo: oklch(from var(--board) calc(l - .14) calc(c * .5) h);
     --lift-lo-soft: color-mix(in oklab, var(--lift-lo) 75%, transparent);

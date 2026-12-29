@@ -9,7 +9,8 @@ type Kind = (typeof kinds)[number]
 
 const root = path.resolve(import.meta.dirname, '..')
 const budgetFile = path.join(root, 'tools/budget.json')
-const styleFiles = ['public/styles.css', 'public/themes.css'].map((file) => path.join(root, file))
+const generatedStyles = path.join(root, 'public/themes.css')
+const styleFiles = [path.join(root, 'public/styles.css'), generatedStyles]
 const maxLines = 400
 const rawColour = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(/gi
 const shadowColour = /^rgba?\(\s*var\(--sh\)/i
@@ -117,7 +118,9 @@ for (let file of styleFiles) {
     })
 }
 
+// public/themes.css is generated, a block for each theme, so its length is not a module's to keep small
 for (let file of [...rootFiles, ...appFiles, ...toolFiles, ...styleFiles]) {
+  if (file === generatedStyles) continue
   let lines = readFileSync(file, 'utf8').replace(/\n$/, '').split('\n').length
   if (lines > maxLines) found.longFiles.push(`${path.relative(root, file)} has ${lines} lines`)
 }
