@@ -5,7 +5,7 @@ import { themes } from '../app/ui/themes.ts'
 import type { Theme, ThemeId } from '../app/ui/themes.ts'
 
 const app = 'chiangs/fenmyr'
-const commit = '64ba673ee55caa1f9c372f5363f14dd4595fd397'
+const commit = '3a6bd86091666ef658d81fa7a6dde185eed4df72'
 const root = path.resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
 const output = path.resolve(process.argv.slice(2).find((arg) => arg !== '--check') ?? path.join(root, 'public/themes.css'))
@@ -76,10 +76,15 @@ const appThemes: Record<ThemeId, { id: string; classes: string[] }> = {
   'default-light': { id: 'default-light', classes: [] },
   'fog-light': { id: 'fog-light', classes: ['theme-fog'] },
   midsummer: { id: 'midsummer-light', classes: ['theme-midsummer'] },
+  'cranberry-cream': { id: 'cranberry-cream-light', classes: ['theme-cranberry-cream'] },
+  'cranberry-jam-light': { id: 'cranberry-jam-light', classes: ['theme-cranberry-jam'] },
   clear: { id: 'clear-light', classes: ['theme-clear'] },
   'default-dark': { id: 'default-dark', classes: ['dark'] },
   'fog-dark': { id: 'fog-dark', classes: ['dark', 'theme-fog'] },
   'polar-night': { id: 'polar-night-dark', classes: ['dark', 'theme-polar-night'] },
+  'cranberry-jam-dark': { id: 'cranberry-jam-dark', classes: ['dark', 'theme-cranberry-jam'] },
+  moss: { id: 'moss-dark', classes: ['dark', 'theme-moss'] },
+  pool: { id: 'pool-dark', classes: ['dark', 'theme-pool'] },
   lantern: { id: 'lantern-dark', classes: ['dark', 'theme-lantern'] },
 }
 
