@@ -22,8 +22,8 @@ const barHeight = '3.5rem'
 // the two looks of the row on a phone, each on a layer that fades: a well, and the raised bar it becomes
 const layer = { content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', cornerShape: 'inherit', pointerEvents: 'none' }
 
-// The list of releases. Above 52rem it is a column of rows in a well beside the releases, held in view as the page
-// scrolls, with the release in view a raised row with its version in the accent. At 52rem and below it is a row of chips
+// The list of releases. Above 52rem it is a column of rows in a well beside the releases, filled with the board's colour so
+// the dots don't show through its words, except in Clear and Lantern, which outline it. It is held in view as the page scrolls, with the release in view a raised row with its version in the accent. At 52rem and below it is a row of chips
 // in a well above them, scrolled sideways, which stays at the top of the screen as the page scrolls and rises there into a
 // floating bar, as the header's island is at the bottom. release-nav.tsx marks it data-stuck then. It is fixed, not sticky,
 // for the header's reason: Firefox on Android leaves a sticky one partly under its address bar. The words keep one weight, so a row doesn't change its width when it rises.
@@ -41,6 +41,7 @@ const navStyle = css({
     listStyle: 'none',
     borderRadius: 'var(--well-r, 16px)',
     cornerShape: 'var(--corner, squircle)',
+    background: 'var(--raised-fill, transparent)',
     boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
   },
   '& a': {
@@ -93,6 +94,7 @@ const navStyle = css({
       overscrollBehaviorX: 'contain',
       borderRadius: 'inherit',
       cornerShape: 'inherit',
+      background: 'none',
       boxShadow: 'none',
       scrollbarWidth: 'none',
     },

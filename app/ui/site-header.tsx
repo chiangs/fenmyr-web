@@ -19,8 +19,10 @@ import { modes, systemThemes, themeStorageKey, themes } from './themes.ts'
 
 // Keeps --header-h at the header's real height, so the place held for it, the scroll padding and its popovers follow it
 // when large text wraps the island onto a second row. Without JavaScript they use --header-min.
+// An in-place navigation can swap the header for the new page's without running this script again, and the observer then
+// reports the old one, gone and 0px tall, so it moves on to the new one.
 const heightScript = unsafeHTML(
-  `(()=>{let h=document.currentScript.previousElementSibling,r=document.documentElement;new ResizeObserver(()=>r.style.setProperty('--header-h',h.offsetHeight+'px')).observe(h)})()`,
+  `(()=>{let h=document.currentScript.previousElementSibling,r=document.documentElement,o=new ResizeObserver(()=>{if(!h.isConnected){let n=document.querySelector('[data-site-header]');if(!n)return;o.disconnect();h=n;o.observe(h)}r.style.setProperty('--header-h',h.offsetHeight+'px')});o.observe(h)})()`,
 )
 
 const github = 'https://github.com/chiangs/fenmyr'
@@ -124,6 +126,7 @@ export function SiteHeader(handle: Handle<{ page?: PageId; chapters?: ChapterNav
           })}
         />
         <header
+          data-site-header
           mix={css({
             position: 'fixed',
             insetInline: 0,
