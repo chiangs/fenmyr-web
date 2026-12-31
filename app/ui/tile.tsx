@@ -72,9 +72,96 @@ const rowStyle = css({
     '&:focus-visible': { outlineOffset: '-3px' },
     // a tile here floats over the board as it is swiped, so it has the panels' shade and no light, as the header's island does.
     // Clear and Lantern have no --rest-shadow, so the tile keeps its flat card
-    '& > li': { scrollSnapAlign: 'start', '--raised-shadow': 'var(--rest-shadow)' },
+    '& li': { scrollSnapAlign: 'start', '--raised-shadow': 'var(--rest-shadow)' },
   },
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+})
+
+// Under 34rem the row is a deck. Every tile waits at the row's start, the first on top, and a swipe carries the top one
+// off to show the next. It is the row's own scroll: a tile sticks by its end edge until the scroll reaches its place, then
+// leaves with it. Two waiting tiles show their edges behind the top one, --peek apart. Each tile's --i is its place among the
+// tiles shown, which public/tile-dots.tsx corrects when the page hides one. The list is a flex box as wide as all its tiles,
+// since a sticky tile stays inside its grid cell, and inside the box it scrolls in. With reduced motion it stays the plain row.
+const deckMedia = '@media (max-width: 34rem) and (prefers-reduced-motion: no-preference)'
+// The tiles lay out in the box around the list, which scrolls. As a deck the list is a track of its own, with room after
+// the last tile, so it can reach the row's start.
+const listStyle = css({
+  display: 'contents',
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  [deckMedia]: {
+    display: 'flex',
+    gap: 'var(--deck-gap)',
+    width: 'max-content',
+    paddingInlineStart: gutter,
+    paddingInlineEnd: 'var(--deck-end)',
+  },
+})
+
+const deckStyle = css({
+  [deckMedia]: {
+    '--peek': '0.5rem',
+    '--deck-end': `calc(${gutter} + 2 * var(--peek))`,
+    '--tile-w': `calc(100vw - ${gutter} - var(--deck-end))`,
+    // wide enough that a tile that left, tilted, is off the screen with its shade
+    '--deck-gap': `calc(${gutter} + 1.75rem)`,
+    '--step': 'calc(var(--tile-w) + var(--deck-gap))',
+    display: 'block',
+    position: 'relative',
+    isolation: 'isolate',
+    overflowY: 'hidden',
+    // the track has the room at both ends, since browsers count a sticky tile's place from inside this padding
+    paddingInline: 0,
+    scrollPaddingInline: 0,
+  },
+})
+
+// Mixed into each tile after cardRise, whose position: relative it replaces. A waiting tile comes forward over the three
+// swipes before its own: out of sight, then the back edge, the near edge and the top. The top one tilts as it leaves.
+// Without scroll-driven animation the edges are fixed.
+const deckTile = css({
+  '@keyframes tile-forward': {
+    '0%': { translate: 'calc(2 * var(--peek)) 0', scale: 0.88, opacity: 0 },
+    '33.3%': { translate: 'calc(2 * var(--peek)) 0', scale: 0.92, opacity: 1 },
+    '100%': { translate: '0 0', scale: 1, opacity: 1 },
+  },
+  '@keyframes tile-leave': { to: { rotate: '-4deg' } },
+  [deckMedia]: {
+    '&, :root[data-card-rise] &': { position: 'sticky', transformOrigin: '100% 50%' },
+    zIndex: 'calc(var(--n) - var(--i))',
+    flex: 'none',
+    boxSizing: 'border-box',
+    width: 'var(--tile-w)',
+    insetInlineEnd: 'calc(var(--deck-end) - min(var(--i), 2) * var(--peek))',
+    scrollSnapAlign: 'none',
+    '@supports (animation-timeline: scroll())': {
+      insetInlineEnd: 'var(--deck-end)',
+      animation: 'tile-forward linear both, tile-leave linear forwards',
+      animationTimeline: 'scroll(nearest inline)',
+      animationRange:
+        'calc((var(--i) - 3) * var(--step)) calc(var(--i) * var(--step)), calc(var(--i) * var(--step)) calc((var(--i) + 1) * var(--step))',
+      // the top tile starts in place, and its scale is left to the card's rise
+      '&:first-child': { animationName: 'none, tile-leave' },
+    },
+  },
+})
+
+// Where the deck snaps: a point for each tile that stays put, since a browser counts a stuck tile as a snap point where it
+// is stuck, and a swipe back would spring forward again
+const stopStyle = css({
+  display: 'none',
+  [deckMedia]: {
+    display: 'block',
+    position: 'absolute',
+    top: 0,
+    insetInlineStart: 'calc(min(var(--i), var(--n) - 1) * var(--step))',
+    width: '1px',
+    height: '1px',
+    pointerEvents: 'none',
+    scrollSnapAlign: 'start',
+    scrollSnapStop: 'always',
+  },
 })
 
 // `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does
@@ -83,17 +170,22 @@ export function Tiles(
 ) {
   return () => (
     <>
-      <ul
+      <div
+        role="group"
         aria-label={handle.props.label}
         tabIndex={0}
         mix={[
           gridStyle,
           handle.props.narrow ? narrowGrid : undefined,
           rowStyle,
+          deckStyle,
         ]}
+        style={{ '--n': handle.props.items.length }}
       >
-        {handle.props.items.map((item) => (
-          <li key={item.key} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle]}>
+        {/* the role keeps it a list in Safari, which drops one with no markers or box of its own */}
+        <ul role="list" mix={listStyle}>
+        {handle.props.items.map((item, index) => (
+          <li key={item.key} style={{ '--i': index }} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk data-covered style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, deckTile, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle, deckTile]}>
             <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
               {item.art}
             </div>
@@ -101,7 +193,11 @@ export function Tiles(
             <p>{item.body}</p>
           </li>
         ))}
-      </ul>
+        </ul>
+        {handle.props.items.map((item, index) => (
+          <span key={item.key} aria-hidden="true" style={{ '--i': index }} mix={stopStyle} />
+        ))}
+      </div>
       <TileDots count={handle.props.items.length} />
     </>
   )

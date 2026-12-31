@@ -43,18 +43,26 @@ export const TileDots = clientEntry(import.meta.url, function TileDots(handle: H
     // the current tile is the one nearest where the row snaps, its start; at the end of the row, the last one
     let sync = () => {
       frame = 0
-      let tiles = Array.from(row.children)
+      let tiles = Array.from(row.querySelectorAll<HTMLElement>('li'))
       let visible = tiles.filter((tile) => tile.getClientRects().length > 0)
       let start = row.getBoundingClientRect().left + (Number.parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0)
       let atEnd = row.scrollLeft > 0 && row.scrollLeft >= row.scrollWidth - row.clientWidth - 2
-      let nearest = visible.reduce<Element | undefined>((best, tile) => {
+      let nearest = visible.reduce<HTMLElement | undefined>((best, tile) => {
         if (!best) return tile
         let gap = (each: Element) => Math.abs(each.getBoundingClientRect().left - start)
         return gap(tile) < gap(best) ? tile : best
       }, undefined)
-      let at = tiles.indexOf((atEnd ? visible.at(-1) : nearest) ?? tiles[0])
+      // in the deck a waiting tile is at the start too, so the current one is the first not yet more than half gone; the
+      // ones under it are marked, so tile-motion.tsx holds their drawings back
+      let first = visible[0]
+      let deck = first !== undefined && getComputedStyle(first).position === 'sticky'
+      let top = visible.find((tile) => tile.getBoundingClientRect().left - start > -tile.offsetWidth / 2)
+      let at = tiles.indexOf((deck ? top : atEnd ? visible.at(-1) : nearest) ?? visible[0] ?? tiles[0])
+      tiles.forEach((tile, index) => tile.toggleAttribute('data-covered', deck && index > at))
       let nowShown = tiles.map((tile) => visible.includes(tile))
       if (ready && at === current && nowShown.every((each, index) => each === shown[index])) return
+      visible.forEach((tile, index) => tile.style.setProperty('--i', String(index)))
+      row.style.setProperty('--n', String(visible.length))
       current = at
       shown = nowShown
       ready = true

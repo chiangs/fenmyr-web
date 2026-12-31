@@ -168,7 +168,8 @@ const chipStyle = css({
   ...raisedEdge,
 })
 
-// On a phone the templates are a deck to swipe through, four to a page, as a set of tiles is a row
+// On a phone the templates are a row to swipe through, four to a page. They are a list to look over, so they don't pile up
+// as a set of tiles does
 const deckStyle = css({
   '@media (max-width: 52rem)': {
     gridTemplate: 'repeat(4, minmax(6rem, auto)) / none',
