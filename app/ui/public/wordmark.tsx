@@ -53,11 +53,11 @@ const wordStyle = css({
   marginInline: 'auto',
   // room above for Myra
   paddingTop: 'clamp(1rem, 4vw, 2.25rem)',
-  '--word-fill': 'color-mix(in oklab, var(--board) 88%, var(--sink-lo))',
+  '--word-fill': 'color-mix(in oklab, var(--board) 82%, var(--sink-lo))',
   '--word-edge': raisedOr('transparent'),
   '& > svg': { display: 'block', width: '100%', height: 'auto', overflow: 'visible' },
-  '& path': { cursor: 'pointer', transformBox: 'fill-box', transformOrigin: 'center' },
-  // Clear and Lantern have no sunk look, so the word is its outline there, as it is where a soft shade isn't enough
+  '& [data-letter]': { cursor: 'pointer', transformBox: 'fill-box', transformOrigin: 'center' },
+  // Clear and Lantern edge every surface, so the word has an outline there too, as it has where a soft shade isn't enough
   '& [data-outline]': { fill: 'none', stroke: 'var(--word-edge, var(--border))', strokeWidth: 3, pointerEvents: 'none' },
   '@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)': {
     '& [data-outline]': { stroke: 'var(--border)' },
@@ -71,6 +71,22 @@ const wordStyle = css({
     '& [data-letter]:active': { translate: '3px 5px' },
   },
   '@media print': { display: 'none' },
+})
+
+// The board's grain over the letters' floor, cut to their shape. It lies over the picture, since an SVG can't read the
+// theme's grain, and comes in once they are pressed. Without the matte finish there is none.
+const grainStyle = css({
+  position: 'absolute',
+  insetInline: 0,
+  bottom: 0,
+  aspectRatio: `${box.width} / ${box.height}`,
+  background: 'var(--grain, none) 0 0 / var(--grain-size)',
+  clipPath: 'url(#word-shape)',
+  pointerEvents: 'none',
+  '@media screen and (prefers-reduced-motion: no-preference)': {
+    transition: 'opacity 300ms ease-out 500ms',
+    '[data-waiting] > &': { opacity: 0, transition: 'none' },
+  },
 })
 
 const standStyle = css({
@@ -134,6 +150,9 @@ export const Wordmark = clientEntry(import.meta.url, function Wordmark(handle: H
       >
         <svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} aria-hidden="true">
           <Press />
+          <clipPath id="word-shape" clipPathUnits="objectBoundingBox">
+            <path d={letters.map((letter) => letter.path).join('')} transform={`scale(${1 / box.width} ${1 / box.height}) translate(${-box.x} ${-box.y})`} />
+          </clipPath>
           <g filter="url(#word-press)">
             {letters.map((letter, index) => (
               <path key={index} d={letter.path} data-letter={index} style={{ '--letter': String(index) }} />
@@ -141,6 +160,7 @@ export const Wordmark = clientEntry(import.meta.url, function Wordmark(handle: H
           </g>
           <path data-outline="" d={letters.map((letter) => letter.path).join('')} />
         </svg>
+        <div aria-hidden="true" mix={grainStyle} />
         <div
           style={{ '--x': share((stand?.x ?? 0) - box.x), '--y': share(box.y + box.height - (stand?.y ?? 0)) }}
           mix={standStyle}
@@ -154,7 +174,7 @@ export const Wordmark = clientEntry(import.meta.url, function Wordmark(handle: H
 
 // Turns the letters into a dent in the board: the board a step darker, shade along the top left rim, light along the
 // bottom right one, and a thin lit edge outside it. It is drawn once for the whole word, over the picture's own box, so it
-// has no edge near a letter. Where the raised variables are initial the floods are transparent and only the outline shows.
+// has no edge near a letter. Where a browser can't read relative colours the floods are transparent and only the outline shows.
 function Press() {
   let { x, y, width, height } = box
   let flood = (colour: string) => <feFlood style={{ floodColor: `var(${colour}, transparent)` }} />

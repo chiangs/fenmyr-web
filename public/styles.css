@@ -65,13 +65,26 @@
     /* The words on a raised surface. It is the board's colour, so it takes the board's inks; in Clear and Lantern, whose
        surfaces are solid, it is the white card and takes the card's. Mixing in --raised-fill at 0% leaves an ink as it
        is but makes the line invalid where --raised-fill is initial, so the fallback applies, as app/ui/public/raised.ts
-       says. The link is the accent's text colour, as the app's links are */
+       says. The link is the accent's text colour, as the app's links are, a step toward the ink: the matte grain darkens a
+       light board a little, and the accent alone would fall under 4.5:1 on it */
+    --link: color-mix(in oklab, var(--accent-text) 86%, var(--ink));
     --raised-ink: color-mix(in srgb, var(--ink) 100%, var(--raised-fill));
     --raised-ink-soft: color-mix(in srgb, var(--ink-soft) 100%, var(--raised-fill));
-    --raised-link: color-mix(in srgb, var(--accent-text) 100%, var(--raised-fill));
+    --raised-link: color-mix(in srgb, var(--link) 100%, var(--raised-fill));
     --on-raised: var(--raised-ink, var(--card-white-ink));
     --on-raised-soft: var(--raised-ink-soft, var(--card-white-soft));
     --on-raised-link: var(--raised-link, var(--card-white-link));
+    /* The matte finish, as the app draws it. A panel's face is the grain over its fill, a touch lighter at the top left;
+       a popup's is the same over its own fill. The board is its dots with the grain and the dots' pressed edges over them.
+       Clear and Lantern set --grain and --dot-press to initial, which makes all three invalid, so what reads one falls
+       back to the plain fill or the plain dots */
+    --grain-size: 256px;
+    --raised-face: var(--grain) 0 0 / var(--grain-size), linear-gradient(150deg, oklab(from var(--raised-fill) calc(l + .01) a b), var(--raised-fill) 60%);
+    --float-face: var(--grain) 0 0 / var(--grain-size), linear-gradient(150deg, oklab(from var(--float-fill) calc(l + .01) a b), var(--float-fill) 60%);
+    --board-dots: radial-gradient(var(--dot) 1.4px, transparent 1.8px);
+    --board-matte: var(--dot-press), var(--grain), var(--board-dots);
+    /* the dots' two pressed edges, the grain, then the dots; the plain dots take the first */
+    --board-size: 26px 26px, 26px 26px, var(--grain-size) var(--grain-size), 26px 26px;
 
     --myra-body: #f6a63c;
     --myra-shine: #ffe0a0;
@@ -132,8 +145,8 @@
     min-block-size: 100dvh;
     margin: 0;
     background-color: var(--board);
-    background-image: radial-gradient(var(--dot) 1.4px, transparent 1.8px);
-    background-size: 26px 26px;
+    background-image: var(--board-matte, var(--board-dots));
+    background-size: var(--board-size);
     color: var(--ink);
     font-family: var(--font);
     font-size: 1.0625rem;
@@ -163,7 +176,7 @@
   }
 
   a {
-    color: var(--accent-text);
+    color: var(--link);
   }
 
   img {
@@ -181,6 +194,15 @@
   :focus-visible {
     outline: 2px solid var(--select);
     outline-offset: 3px;
+  }
+}
+
+/* With more contrast or forced colours nothing textured sits behind words. It is outside the layer, and as specific as the
+   system's block in themes.css, so it wins over every theme's values */
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root:root {
+    --grain: initial;
+    --dot-press: initial;
   }
 }
 

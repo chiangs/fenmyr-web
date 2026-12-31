@@ -41,7 +41,7 @@ const islandStyle = css({
   padding: '0.375rem 0.5rem 0.375rem 1.125rem',
   borderRadius: 'var(--panel-r, 24px)',
   cornerShape: 'var(--corner, squircle)',
-  background: 'var(--raised-fill)',
+  background: 'var(--raised-face, var(--raised-fill))',
   color: 'var(--on-raised)',
   boxShadow:
     'var(--rest-shadow, var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k))))',

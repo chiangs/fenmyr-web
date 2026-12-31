@@ -9,8 +9,8 @@ export interface ButtonLinkProps {
   children?: RemixNode
 }
 
-// The primary button is the app's main action: the accent's gradient with its lift. quiet is a raised pill. A solid theme
-// keeps the flat accent button and the white one.
+// The primary button is the app's main action: the flat accent with its lift. quiet is a raised pill. A solid theme
+// keeps the accent button with a warm shadow, and the white one.
 const buttonStyle = css({
   display: 'inline-flex',
   alignItems: 'center',

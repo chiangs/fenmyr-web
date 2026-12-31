@@ -11,6 +11,10 @@ export function raisedOr(colour: string) {
   return `color-mix(in srgb, ${colour} 100%, var(--raised-fill))`
 }
 
+// The face of a raised panel: the matte finish's grain over the board's colour. A pill, a chip and a well are too small or lie
+// too deep to show one, so they take the plain --raised-fill, as the app's do.
+export const raisedFace = 'var(--raised-face, var(--raised-fill, var(--card-white)))'
+
 // With more contrast, less transparency or forced colours, a soft shadow no longer tells a raised surface from the board,
 // so it gets a 1px edge in --border, as the app's do. The edge is an inset outline, which takes no room and survives forced
 // colours; a focused control swaps it for its focus ring. Spread it into a raised surface's css().

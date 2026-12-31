@@ -4,9 +4,10 @@ import * as path from 'node:path'
 import { themes } from '../app/ui/themes.ts'
 import type { Theme, ThemeId } from '../app/ui/themes.ts'
 import { keepHue } from './keep-hue.ts'
+import { dotPress, grainOf, saveGrains } from './matte.ts'
 
 const app = 'chiangs/fenmyr'
-const commit = '3a6bd86091666ef658d81fa7a6dde185eed4df72'
+const commit = '63aa500042f045a645d2c6b1042e1b91433133e0'
 const root = path.resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
 const output = path.resolve(process.argv.slice(2).find((arg) => arg !== '--check') ?? path.join(root, 'public/themes.css'))
@@ -69,6 +70,9 @@ const raised = [
   '--action-fill',
   '--action-hover-fill',
   '--action-lift',
+  // the matte finish's, which tools/matte.ts works out
+  '--grain',
+  '--dot-press',
 ] as const
 // --panel is the person's own panel colour in the app; the site has none, so --raised-fill falls back to --surface
 const appOnly = new Set(['--panel'])
@@ -79,6 +83,7 @@ const appThemes: Record<ThemeId, { id: string; classes: string[] }> = {
   midsummer: { id: 'midsummer-light', classes: ['theme-midsummer'] },
   'cranberry-cream': { id: 'cranberry-cream-light', classes: ['theme-cranberry-cream'] },
   'cranberry-jam-light': { id: 'cranberry-jam-light', classes: ['theme-cranberry-jam'] },
+  'pool-light': { id: 'pool-light', classes: ['theme-pool'] },
   clear: { id: 'clear-light', classes: ['theme-clear'] },
   'default-dark': { id: 'default-dark', classes: ['dark'] },
   'fog-dark': { id: 'fog-dark', classes: ['dark', 'theme-fog'] },
@@ -102,12 +107,15 @@ interface Rule {
   body: string
 }
 
-async function fetchText(file: string) {
+async function fetchFile(file: string) {
   let url = `https://raw.githubusercontent.com/${app}/${commit}/${file}`
   let response = await fetch(url)
   if (!response.ok) throw new Error(`${url} answered ${response.status}`)
-  return response.text()
+  return response
 }
+
+const fetchText = async (file: string) => (await fetchFile(file)).text()
+const fetchBytes = async (file: string) => Buffer.from(await (await fetchFile(file)).arrayBuffer())
 
 function split(text: string, separator: string) {
   let parts: string[] = []
@@ -169,12 +177,24 @@ function declarations(body: string) {
   return found
 }
 
-const bodySelector = /^body((?:\.[\w-]+)*)$/
+// a rule for the page: body with the classes it must have and, in :not(), the ones it must not
+const bodySelector = /^body((?:\.[\w-]+|:not\(\.[\w-]+\))*)$/
+function bodyRule(part: string) {
+  let compound = bodySelector.exec(part.trim())
+  if (!compound) return null
+  let found = [...(compound[1] ?? '').matchAll(/(:not\()?\.([\w-]+)/g)]
+  return {
+    has: found.flatMap(([, not, name = '']) => (not ? [] : [name])),
+    lacks: found.flatMap(([, not, name = '']) => (not ? [name] : [])),
+  }
+}
 // the class the app's Settings, Appearance, Look, Panels, Glass puts on <body>; the site has no such setting
 const glassOn = 'glass-panels'
+// the class of the matte finish, which the app puts on <body> to begin with where the surfaces are raised
+const matteOn = 'matte'
 
 // the classes the app puts on <body>; a rule with a bare class of its own, such as .card resetting --corner, is one element's
-const bodyClasses = new Set([...Object.values(appThemes).flatMap((theme) => theme.classes), glassOn])
+const bodyClasses = new Set([...Object.values(appThemes).flatMap((theme) => theme.classes), glassOn, matteOn])
 
 function pageLevel(selector: string) {
   return split(selector, ',').some((part) => {
@@ -189,19 +209,21 @@ function checkSelectors(rules: Rule[]) {
   let tracked = new Set<string>([...tokens, ...raised, '--card-edge'])
   for (let rule of rules) {
     if (rule.selector.includes(`.${glassOn}`)) continue
-    if (rule.selector === ':root' || bodySelector.test(rule.selector) || !pageLevel(rule.selector)) continue
+    if (rule.selector === ':root' || split(rule.selector, ',').every(bodyRule) || !pageLevel(rule.selector)) continue
     let names = [...rule.body.matchAll(/(--[\w-]+)\s*:/g)].flatMap(([, name = '']) => (tracked.has(name) ? [name] : []))
-    if (names.length) throw new Error(`"${rule.selector}" sets ${[...new Set(names)].join(', ')}, but only :root and body.<class> rules are read`)
+    if (names.length) throw new Error(`"${rule.selector}" sets ${[...new Set(names)].join(', ')}, but only :root and rules on body's classes are read`)
   }
 }
 
 function cascade(rules: Rule[], classes: string[]) {
   let matching = rules.flatMap((rule, order) => {
     if (rule.selector === ':root') return [{ rule, rank: 0, order }]
-    let body = bodySelector.exec(rule.selector)
-    if (!body) return []
-    let own = (body[1] ?? '').split('.').filter(Boolean)
-    return own.every((name) => classes.includes(name)) ? [{ rule, rank: 1 + own.length, order }] : []
+    let ranks = split(rule.selector, ',').flatMap((part) => {
+      let body = bodyRule(part)
+      let matches = body?.has.every((name) => classes.includes(name)) && !body.lacks.some((name) => classes.includes(name))
+      return body && matches ? [1 + body.has.length + body.lacks.length] : []
+    })
+    return ranks.length ? [{ rule, rank: Math.max(...ranks), order }] : []
   })
   matching.sort((a, b) => a.rank - b.rank || a.order - b.order)
   let values = new Map<string, string>()
@@ -265,19 +287,23 @@ function block(selectors: string[], lines: string[], indent = '') {
   return [`${indent}${selectors.join(`,\n${indent}`)} {`, ...lines.map((line) => `${indent}  ${line}`), `${indent}}`].join('\n')
 }
 
-let [themesCss, styleCss, themesTs, raisedTs, boardsTs] = await Promise.all([
+let [themesCss, styleCss, themesTs, raisedTs, boardsTs, gridTs] = await Promise.all([
   fetchText('web/themes.css'),
   fetchText('web/style.css'),
   fetchText('src/web/settings/themes.ts'),
   fetchText('src/web/settings/themeRaised.ts'),
   fetchText('src/shared/defaultBoard.ts'),
+  fetchText('src/web/canvas/gridLook.ts'),
 ])
 let rules = topLevelRules(`${themesCss}\n${styleCss}`)
 checkSelectors(rules)
 
 let resolved = themes.map((theme: Theme) => {
   let source = appThemes[theme.id]
-  let values = cascade(rules, source.classes)
+  let isRaised = theme.surface === 'raised'
+  let values = cascade(rules, isRaised ? [...source.classes, matteOn] : source.classes)
+  values.set('--grain', grainOf(values.get('--grain')))
+  values.set('--dot-press', isRaised ? dotPress(gridTs, theme.mode) : 'initial')
   let extra = appTheme({ themes: themesTs, raised: raisedTs, boards: boardsTs }, source.id)
   values.set('--board', extra.board)
   let lines = [`color-scheme: ${theme.mode};`]
@@ -332,6 +358,10 @@ let css = [
     ? [block(ringed.map((item) => `${selector(item.theme.id)} :focus-visible`), ['outline: 3px solid var(--select);', 'outline-offset: 2px;'])]
     : []),
 ].join('\n\n')
+
+let grains = await saveGrains(fetchBytes, check)
+for (let file of grains) console.log(`${check ? 'differs:' : 'wrote'} ${file}`)
+if (check && grains.length) process.exitCode = 1
 
 let text = `${css}\n`
 let before = await readFile(output, 'utf8').catch(() => '')

@@ -12,8 +12,12 @@ const root = path.resolve(import.meta.dirname, '..')
 const publicDir = path.join(root, 'public')
 const imagesDir = path.join(publicDir, 'images')
 
-const encoders: Record<Format, (image: Sharp) => Sharp> = {
-  avif: (image) => image.avif({ quality: 60, chromaSubsampling: '4:4:4', effort: 4 }),
+// The matte finish's grain is noise, which costs AVIF three times the bytes at the widest size, where only a dense screen
+// sees it. A lower quality there smooths the grain away and keeps words and edges sharp
+const widest = 1760
+
+const encoders: Record<Format, (image: Sharp, width: number) => Sharp> = {
+  avif: (image, width) => image.avif({ quality: width >= widest ? 45 : 60, chromaSubsampling: '4:4:4', effort: 4 }),
   webp: (image) => image.webp({ quality: 85, effort: 6 }),
 }
 
@@ -55,7 +59,7 @@ for (let [name, shot] of Object.entries(screenshots)) {
       formats.map(async (format) => {
         let file = path.join(publicDir, encodedPath(name, id, w, format))
         expected.add(file)
-        await save(file, await encoders[format](isOpaque ? sharp(source).removeAlpha().resize(w) : sharp(source).resize(w)).toBuffer())
+        await save(file, await encoders[format](isOpaque ? sharp(source).removeAlpha().resize(w) : sharp(source).resize(w), w).toBuffer())
       }),
     )
     await Promise.all(jobs)

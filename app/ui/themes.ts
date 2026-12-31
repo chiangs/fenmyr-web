@@ -7,6 +7,7 @@ export const themes = [
   { id: 'midsummer', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'cranberry-cream', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'cranberry-jam-light', mode: 'light', cards: 'light', surface: 'raised' },
+  { id: 'pool-light', mode: 'light', cards: 'light', surface: 'raised' },
   { id: 'clear', mode: 'light', cards: 'light', surface: 'solid' },
   { id: 'default-dark', mode: 'dark', cards: 'dark', surface: 'raised' },
   { id: 'fog-dark', mode: 'dark', cards: 'dark', surface: 'raised' },

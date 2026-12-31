@@ -175,7 +175,9 @@ const deckStyle = css({
     gridAutoFlow: 'column',
     gridAutoColumns: 'min(86%, 22rem)',
     marginInline: `calc(-1 * ${gutter})`,
-    padding: `0.75rem ${gutter} 1.25rem`,
+    // room under it for the cards' shade
+    marginBottom: '-0.75rem',
+    padding: `0.75rem ${gutter} 2rem`,
     overflowX: 'auto',
     overscrollBehaviorX: 'contain',
     scrollSnapType: 'x mandatory',
@@ -278,7 +280,8 @@ export const TemplateGallery = clientEntry(
                     '&[data-faded]': { opacity: 0.3, filter: 'saturate(0.4)' },
                     // in the grid the cards stay put and fade, so nothing jumps to a new place; the deck shows only the
                     // matches, since its height is the same however many there are
-                    '@media (max-width: 52rem)': { scrollSnapAlign: 'start', '&[data-faded]': { display: 'none' } },
+                    // A card in the deck floats, so it has the shade and no light, as a tile in its row does
+                    '@media (max-width: 52rem)': { scrollSnapAlign: 'start', '--raised-shadow-sm': 'var(--rest-shadow)', '&[data-faded]': { display: 'none' } },
                   }), templateRise]}
                 >
                   <span

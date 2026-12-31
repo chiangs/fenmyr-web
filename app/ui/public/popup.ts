@@ -15,7 +15,7 @@ export const popupStyle = css({
   border: 0,
   borderRadius: 'var(--panel-r, 24px)',
   cornerShape: 'var(--corner, squircle)',
-  background: 'var(--float-fill, var(--card-white))',
+  background: 'var(--float-face, var(--float-fill, var(--card-white)))',
   color: 'var(--on-raised)',
   boxShadow:
     'var(--float-shadow, var(--card-edge, 0 0 0 0 transparent), 0 18px 40px rgba(var(--sh), calc(.16 * var(--sh-k))), 0 0 0 1px rgba(var(--sh), calc(.05 * var(--sh-k))))',

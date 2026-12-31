@@ -3,6 +3,7 @@ import { css } from 'remix/component'
 
 import type { ChapterId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
+import { raisedFace } from '../../ui/public/raised.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import type { Chapter } from './sections.tsx'
 import { chapters } from './sections.tsx'
@@ -22,7 +23,7 @@ const trips: readonly Chapter[] = chapters.slice(1)
 const timeline = (id: ChapterId) => `--trip-${id}`
 
 const boardStyle = css({
-  // the page's own dots give way to this layer's, which are the same and can move without repainting the page
+  // the page's own dots and grain give way to this layer's, which are the same and can move without repainting the page
   'body:has(> &)': { position: 'relative', overflowX: 'clip', backgroundImage: 'none', timelineScope: trips.map(({ id }) => timeline(id)).join(', ') },
   // the notes drift past the page's sides
   ':root:has(> body > &)': { overflowX: 'clip' },
@@ -37,7 +38,8 @@ const boardStyle = css({
 const dotsStyle = css({
   position: 'absolute',
   inset: `0 ${-pan * trips.length}px 0 0`,
-  background: 'radial-gradient(var(--dot) 1.4px, transparent 1.8px) 0 0 / 26px 26px',
+  backgroundImage: 'var(--board-matte, var(--board-dots))',
+  backgroundSize: 'var(--board-size)',
   '@keyframes trip-pan': { to: { transform: `translateX(${-pan}px)` } },
   [scrolled]: {
     [still]: {
@@ -116,7 +118,8 @@ const switcherStyle = css({
   width: 'min(100%, 38rem)',
   padding: '5px',
   borderRadius: 'var(--r-full, 24px)',
-  background: 'var(--raised-fill, var(--card-white))',
+  // sunk into the board, so its floor has the board's grain
+  background: raisedFace,
   boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
   '&::before': {
     content: '""',
@@ -169,7 +172,7 @@ const noteStyle = css({
   padding: '1rem',
   borderRadius: '20px',
   cornerShape: 'squircle',
-  boxShadow: 'var(--raised-shadow-sm, 0 6px 18px rgba(var(--sh), calc(.12 * var(--sh-k))))',
+  boxShadow: 'var(--rest-shadow, 0 6px 18px rgba(var(--sh), calc(.12 * var(--sh-k))))',
   '& i': {
     display: 'block',
     height: '0.4rem',
