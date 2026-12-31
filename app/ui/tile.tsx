@@ -15,6 +15,10 @@ export interface TileItem {
   art: RemixNode
 }
 
+// where a set of tiles is a deck, and where its tiles are wide enough to lay the drawing beside the words
+const deckMedia = '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)'
+const wideDeckMedia = '@media (34rem < width <= 52rem) and (prefers-reduced-motion: no-preference)'
+
 const tileStyle = css({
   display: 'grid',
   alignContent: 'start',
@@ -24,6 +28,15 @@ const tileStyle = css({
   '& h3': { paddingInline: '0.375rem', fontSize: '1.125rem', letterSpacing: '-0.015em', color: 'var(--on-raised)' },
   '& p': { paddingInline: '0.375rem', fontSize: '0.96875rem', lineHeight: 1.5 },
   '& strong': { color: 'var(--on-raised)', fontWeight: 800 },
+  // the empty rows above and below the words centre them beside the drawing
+  [wideDeckMedia]: {
+    gridTemplate: '1fr auto auto 1fr / minmax(0, 2fr) minmax(0, 3fr)',
+    alignContent: 'stretch',
+    gap: '0.375rem 1rem',
+    padding: '0.875rem',
+    '& h3': { gridArea: '2 / 2' },
+    '& p': { gridArea: '3 / 2' },
+  },
 })
 
 const artStyle = css({
@@ -35,6 +48,7 @@ const artStyle = css({
   overflow: 'hidden',
   color: 'var(--card-butter-ink)',
   '@media (max-width: 34rem)': { height: '6.25rem', '& > *': { scale: '0.8' } },
+  [wideDeckMedia]: { gridArea: '1 / 1 / -1', height: 'auto', minHeight: '9rem' },
 })
 
 const gutter = 'clamp(1rem, 4vw, 2rem)'
@@ -77,12 +91,11 @@ const rowStyle = css({
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
 })
 
-// Under 34rem the row is a deck. Every tile waits at the row's start, the first on top, and a swipe carries the top one
+// With motion allowed the row is a deck. Every tile waits at the row's start, the first on top, and a swipe carries the top one
 // off to show the next. It is the row's own scroll: a tile sticks by its end edge until the scroll reaches its place, then
-// leaves with it. Two waiting tiles show their edges behind the top one, --peek apart. Each tile's --i is its place among the
-// tiles shown, which public/tile-dots.tsx corrects when the page hides one. The list is a flex box as wide as all its tiles,
+// leaves with it. Two waiting tiles show their edges behind the top one, --peek apart. Each tile's place is
+// its --i, less --gone, the tiles before it that the page hides, as the work section's pick does. The list is a flex box as wide as all its tiles,
 // since a sticky tile stays inside its grid cell, and inside the box it scrolls in. With reduced motion it stays the plain row.
-const deckMedia = '@media (max-width: 34rem) and (prefers-reduced-motion: no-preference)'
 // The tiles lay out in the box around the list, which scrolls. As a deck the list is a track of its own, with room after
 // the last tile, so it can reach the row's start.
 const listStyle = css({
@@ -101,9 +114,11 @@ const listStyle = css({
 
 const deckStyle = css({
   [deckMedia]: {
+    // cqi is the row's own width, which a visible scrollbar makes narrower than the screen
+    containerType: 'inline-size',
     '--peek': '0.5rem',
     '--deck-end': `calc(${gutter} + 2 * var(--peek))`,
-    '--tile-w': `calc(100vw - ${gutter} - var(--deck-end))`,
+    '--tile-w': `calc(100cqi - ${gutter} - var(--deck-end))`,
     // wide enough that a tile that left, tilted, is off the screen with its shade
     '--deck-gap': `calc(${gutter} + 1.75rem)`,
     '--step': 'calc(var(--tile-w) + var(--deck-gap))',
@@ -126,26 +141,31 @@ const deckTile = css({
     '33.3%': { translate: 'calc(2 * var(--peek)) 0', scale: 0.92, opacity: 1 },
     '100%': { translate: '0 0', scale: 1, opacity: 1 },
   },
-  '@keyframes tile-leave': { to: { rotate: '-4deg' } },
+  '@keyframes tile-leave': { to: { rotate: 'var(--tilt)' } },
   [deckMedia]: {
     '&, :root[data-card-rise] &': { position: 'sticky', transformOrigin: '100% 50%' },
-    zIndex: 'calc(var(--n) - var(--i))',
+    '--tilt': '-4deg',
+    '--at': 'calc(var(--i) - var(--gone, 0))',
+    zIndex: 'calc(var(--n) - var(--at))',
     flex: 'none',
     boxSizing: 'border-box',
     width: 'var(--tile-w)',
-    insetInlineEnd: 'calc(var(--deck-end) - min(var(--i), 2) * var(--peek))',
+    insetInlineEnd: 'calc(var(--deck-end) - min(var(--at), 2) * var(--peek))',
     scrollSnapAlign: 'none',
     '@supports (animation-timeline: scroll())': {
       insetInlineEnd: 'var(--deck-end)',
       animation: 'tile-forward linear both, tile-leave linear forwards',
       animationTimeline: 'scroll(nearest inline)',
       animationRange:
-        'calc((var(--i) - 3) * var(--step)) calc(var(--i) * var(--step)), calc(var(--i) * var(--step)) calc((var(--i) + 1) * var(--step))',
+        'calc((var(--at) - 3) * var(--step)) calc(var(--at) * var(--step)), calc(var(--at) * var(--step)) calc((var(--at) + 1) * var(--step))',
       // the top tile starts in place, and its scale is left to the card's rise
       '&:first-child': { animationName: 'none, tile-leave' },
     },
   },
 })
+
+// a wide tile tilts less, so its far corner stays inside the room under the row
+const deckTileWide = css({ [wideDeckMedia]: { '--tilt': '-2deg' } })
 
 // Where the deck snaps: a point for each tile that stays put, since a browser counts a stuck tile as a snap point where it
 // is stuck, and a swipe back would spring forward again
@@ -155,7 +175,7 @@ const stopStyle = css({
     display: 'block',
     position: 'absolute',
     top: 0,
-    insetInlineStart: 'calc(min(var(--i), var(--n) - 1) * var(--step))',
+    insetInlineStart: 'calc(var(--i) * var(--step))',
     width: '1px',
     height: '1px',
     pointerEvents: 'none',
@@ -164,9 +184,10 @@ const stopStyle = css({
   },
 })
 
-// `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does
+// `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does. A set that
+// hides some of its tiles passes how many it shows, and sets --gone on the ones after a hidden one.
 export function Tiles(
-  handle: Handle<{ items: readonly TileItem[]; label: string; narrow?: boolean; itemStyle?: ReturnType<typeof css> }>,
+  handle: Handle<{ items: readonly TileItem[]; label: string; narrow?: boolean; shown?: number; itemStyle?: ReturnType<typeof css> }>,
 ) {
   return () => (
     <>
@@ -180,12 +201,12 @@ export function Tiles(
           rowStyle,
           deckStyle,
         ]}
-        style={{ '--n': handle.props.items.length }}
+        style={{ '--n': handle.props.shown ?? handle.props.items.length }}
       >
         {/* the role keeps it a list in Safari, which drops one with no markers or box of its own */}
         <ul role="list" mix={listStyle}>
         {handle.props.items.map((item, index) => (
-          <li key={item.key} style={{ '--i': index }} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk data-covered style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, deckTile, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle, deckTile]}>
+          <li key={item.key} style={{ '--i': index }} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk data-covered style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, deckTile, deckTileWide, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle, deckTile, deckTileWide]}>
             <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
               {item.art}
             </div>
@@ -194,8 +215,8 @@ export function Tiles(
           </li>
         ))}
         </ul>
-        {handle.props.items.map((item, index) => (
-          <span key={item.key} aria-hidden="true" style={{ '--i': index }} mix={stopStyle} />
+        {Array.from({ length: handle.props.shown ?? handle.props.items.length }, (_, index) => (
+          <span key={index} data-stop aria-hidden="true" style={{ '--i': index }} mix={stopStyle} />
         ))}
       </div>
       <TileDots count={handle.props.items.length} />
