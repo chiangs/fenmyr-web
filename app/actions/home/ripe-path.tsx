@@ -8,6 +8,7 @@ import { Myra } from '../../ui/public/myra.tsx'
 import { faint, playOnSeen } from '../../ui/tile-art/base.ts'
 import { KeyCap } from '../../ui/tile-art/key-cap.tsx'
 import { Phone } from '../../ui/tile-art/phone.tsx'
+import { RipeScene, motionAllowed, withScene } from './public/ripe-scene.tsx'
 import { Ask } from './ripe-ask.tsx'
 
 // a cloudberry ripens from hard and red to soft gold, in Myra's own colours. Catch is the raw idea, so its berry
@@ -185,12 +186,14 @@ const stepStyle = css({
 })
 
 const wide = '@media (prefers-reduced-motion: no-preference) and (min-width: 52.0625rem)'
+const alongRow = (range: string) =>
+  css({ '@supports (animation-timeline: view())': { [wide]: { animationTimeline: '--ripe', animationRange: range } } })
 
 const rangeStyles: Record<RipeStep, ReturnType<typeof css>> = {
-  catch: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.catch } }),
-  sort: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.sort } }),
-  shape: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.shape } }),
-  try: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.try } }),
+  catch: alongRow(ranges.catch),
+  sort: alongRow(ranges.sort),
+  shape: alongRow(ranges.shape),
+  try: alongRow(ranges.try),
 }
 
 const berryStyle = css({
@@ -241,6 +244,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             {copy.bubble}
           </p>
         </div>
+        <RipeScene copy={copy} />
         <ol
           mix={css({
             display: 'grid',
@@ -251,6 +255,8 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             listStyle: 'none',
             viewTimelineName: '--ripe',
             '@media (max-width: 52rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+            // the scene shows the same four steps where script runs and motion is allowed
+            [motionAllowed]: { [withScene]: { display: 'none' } },
           })}
         >
           {order.map((step) => (

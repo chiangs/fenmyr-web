@@ -27,12 +27,15 @@ export function glideStyle(option: string, fill: string) {
       boxShadow: 'var(--raised-shadow-sm, inset 0 0 0 1.5px var(--border))',
       opacity: 0,
       pointerEvents: 'none',
-      transition:
-        'translate var(--seg-dur) var(--glide-ease, var(--seg-ease)), width var(--seg-dur) var(--seg-ease-size), opacity 150ms',
+    },
+    '@media (prefers-reduced-motion: no-preference)': {
+      '&::before': {
+        transition:
+          'translate var(--seg-dur) var(--glide-ease, var(--seg-ease)), width var(--seg-dur) var(--seg-ease-size), opacity 150ms',
+      },
     },
     '&[data-glide]::before': { opacity: 1 },
     '&[data-still]::before': { transition: 'none' },
-    '@media (prefers-reduced-motion: reduce)': { '&::before': { transition: 'none' } },
   }
   rules[option] = { position: 'relative', zIndex: 1 }
   return css(rules)

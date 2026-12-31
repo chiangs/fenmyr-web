@@ -4,8 +4,11 @@ import { css } from 'remix/component'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle } from '../../ui/public/card.ts'
+import { raisedPill } from '../../ui/public/raised.ts'
+import { cardRise } from '../../ui/public/rise.ts'
+import { InstallFold } from './public/install-fold.tsx'
 
-const { fromCode, windows, appImage } = en.sections.install
+const { appImage, commands, fromCode, linux, needs, windows } = en.sections.install
 
 const repository = 'https://github.com/chiangs/fenmyr.git'
 
@@ -43,7 +46,7 @@ function Commands(handle: Handle<{ lines: string[] }>) {
 
 // The ways to install Fenmyr: from the code on Linux or Mac, and on Windows, side by side where both commands fit, then
 // the AppImage under them
-export function InstallCards() {
+function InstallCards() {
   return () => (
     <div
       mix={css({
@@ -52,14 +55,14 @@ export function InstallCards() {
         gap: '1.75rem',
       })}
     >
-      <div mix={[cardStyle, installCard]}>
+      <div data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise, installCard]}>
         <h3>{fromCode.title}</h3>
         <p>{fromCode.note}</p>
         <Commands lines={[`git clone ${repository}`, 'cd fenmyr', './install.sh']} />
         <p>{fromCode.result}</p>
         <p>{fromCode.updates}</p>
       </div>
-      <div mix={[cardStyle, installCard]}>
+      <div data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise, installCard]}>
         <h3>{windows.title}</h3>
         <p>{windows.note}</p>
         <Commands lines={['cd ~', `git clone ${repository}`, 'cd fenmyr', '.\\install.cmd']} />
@@ -68,7 +71,7 @@ export function InstallCards() {
         <p>{windows.result}</p>
         <p>{windows.updates}</p>
       </div>
-      <div mix={[cardStyle, installCard, css({ gridColumn: '1 / -1' })]}>
+      <div data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise, installCard, css({ gridColumn: '1 / -1' })]}>
         <h3>{appImage.title}</h3>
         <p>{appImage.note}</p>
         <div mix={css({ '@media (max-width: 52rem)': { display: 'none' } })}>
@@ -76,5 +79,62 @@ export function InstallCards() {
         </div>
       </div>
     </div>
+  )
+}
+
+const foldStyle = css({
+  '& > summary': { display: 'none' },
+  '& > div': { display: 'grid', gap: '1.75rem' },
+  '@media (max-width: 52rem)': {
+    '& > summary': {
+      ...raisedPill,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '1rem',
+      minHeight: '3.25rem',
+      paddingInline: '1.25rem',
+      fontWeight: 600,
+      listStyle: 'none',
+      cursor: 'pointer',
+    },
+    '& > summary::-webkit-details-marker': { display: 'none' },
+    '&[open] > summary': { marginBottom: '1.75rem' },
+    '&[open] > summary svg': { rotate: '180deg' },
+  },
+  '@media (prefers-reduced-motion: no-preference)': { '& > summary svg': { transition: 'rotate 200ms ease-out' } },
+})
+
+const quietText = css({ maxWidth: '44rem', color: 'var(--ink-soft)' })
+
+// What Fenmyr needs and the ways to install it, folded away on a phone behind a row that opens them
+export function InstallCommands() {
+  return () => (
+    <>
+      <details open mix={foldStyle}>
+        <summary>
+          {commands}
+          <svg
+            viewBox="0 0 24 24"
+            width={16}
+            height={16}
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <div>
+          <p mix={quietText}>{needs}</p>
+          <p mix={quietText}>{linux}</p>
+          <InstallCards />
+        </div>
+      </details>
+      <InstallFold />
+    </>
   )
 }

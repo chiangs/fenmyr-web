@@ -1,3 +1,4 @@
+import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
 import { en } from '../content/en.tsx'
@@ -7,32 +8,37 @@ import { routes } from '../routes.ts'
 import { shortVersion } from './app-version.ts'
 import { Mark } from './mark.tsx'
 import { raisedHover, raisedPill } from './public/raised.ts'
+import { Wordmark } from './public/wordmark.tsx'
 
-export function SiteFooter() {
+// The end of every page: Fenmyr's name pressed into the board, then the links. A page can put something of its own above
+// the name, as the home page does with its map, and the footer then fills the screen.
+export function SiteFooter(handle: Handle<{ children?: RemixNode }>) {
   // the newest release, which What's new shows first and npm run app-release keeps current
   let [newest] = releases
   let version = shortVersion(newest.version)
   return () => (
     <footer
+      data-full={handle.props.children ? '' : undefined}
       mix={css({
-        marginTop: 'clamp(2rem, 6vw, 4rem)',
-        borderTop: '1px solid var(--dot)',
-        background: 'color-mix(in oklab, var(--board) 82%, transparent)',
-        // room for the header's island, which floats at the bottom here, so the footer's band runs under it
-        '@media (max-width: 52rem)': { paddingBottom: 'var(--header-h)' },
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'clamp(0.75rem, 2.5svh, 1.75rem)',
+        inlineSize: '100%',
+        maxWidth: '72rem',
+        marginInline: 'auto',
+        padding: 'clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 1.75rem',
+        '&[data-full]': { minHeight: '100svh', paddingTop: 'calc(var(--header-h) + 1.5rem)' },
+        // room for the header's island, which floats at the bottom here
+        '@media (max-width: 52rem)': {
+          paddingBottom: 'calc(var(--header-h) + 1rem)',
+          '&[data-full]': { paddingTop: '1.5rem' },
+        },
       })}
     >
-      <div
-        mix={css({
-          display: 'grid',
-          gap: '1rem',
-          maxWidth: '72rem',
-          marginInline: 'auto',
-          padding: 'clamp(2rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem)',
-          color: 'var(--ink-soft)',
-          fontSize: '0.9375rem',
-        })}
-      >
+      {handle.props.children}
+      <Wordmark myraAlt={en.footer.myraAlt} hop={en.footer.hop} />
+      <div mix={css({ display: 'grid', gap: '0.5rem', color: 'var(--ink-soft)', fontSize: '0.9375rem' })}>
         <div
           mix={css({
             display: 'flex',

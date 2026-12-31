@@ -1,9 +1,10 @@
-import { clientEntry, css, on } from 'remix/component'
+import { clientEntry, css, on, ref } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { TemplateGroup, TemplateId, TemplateRole, TemplatesCopy } from '../../../content/content.ts'
 import { toneWell } from '../../../ui/public/card.ts'
 import { raisedEdge, raisedHover, raisedOr } from '../../../ui/public/raised.ts'
+import { rising } from '../../../ui/public/rise.ts'
 
 type Thumb = 'quad' | 'columns' | 'flow' | 'tree' | 'scatter' | 'list' | 'screens' | 'board' | 'window'
 
@@ -30,6 +31,8 @@ const templates: readonly { id: TemplateId; group: TemplateGroup; thumb: Thumb; 
   { id: 'retro', group: 'lookBack', thumb: 'columns', roles: ['facilitators'] },
   { id: 'prototype', group: 'build', thumb: 'window', roles: ['designers', 'makers'] },
 ]
+
+const gutter = 'clamp(1rem, 4vw, 2rem)'
 
 const roles: readonly TemplateRole[] = ['designers', 'productLeads', 'facilitators', 'makers']
 
@@ -133,6 +136,8 @@ const chipsStyle = css({
   cornerShape: 'var(--corner, squircle)',
   boxShadow: 'var(--inset-shadow, 0 0 0 0 transparent)',
   ':root:not([data-js]) &': { display: 'none' },
+  // one row on a phone, scrolled sideways
+  '@media (max-width: 52rem)': { flexWrap: 'nowrap', maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none', '& > button': { flex: 'none' } },
 })
 
 const chipStyle = css({
@@ -163,16 +168,43 @@ const chipStyle = css({
   ...raisedEdge,
 })
 
+// On a phone the templates are a deck to swipe through, four to a page, as a set of tiles is a row
+const deckStyle = css({
+  '@media (max-width: 52rem)': {
+    gridTemplate: 'repeat(4, minmax(6rem, auto)) / none',
+    gridAutoFlow: 'column',
+    gridAutoColumns: 'min(86%, 22rem)',
+    marginInline: `calc(-1 * ${gutter})`,
+    padding: `0.75rem ${gutter} 1.25rem`,
+    overflowX: 'auto',
+    overscrollBehaviorX: 'contain',
+    scrollSnapType: 'x mandatory',
+    scrollPaddingInline: gutter,
+    scrollbarWidth: 'none',
+    '&:focus-visible': { outlineOffset: '-3px' },
+  },
+  '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+})
+
+const smallShadow =
+  'var(--raised-shadow-sm, var(--card-edge, 0 0 0 0 transparent), 0 6px 18px rgba(var(--sh), calc(.08 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))'
+const templateRise = rising(smallShadow)
+
 export const TemplateGallery = clientEntry(
   import.meta.url,
   function TemplateGallery(handle: Handle<{ copy: TemplatesCopy }>) {
     let role: TemplateRole | null = null
     let chosen = false
 
-    let choose = (next: TemplateRole | null) => {
+    let deck: HTMLElement | undefined
+
+    let choose = (next: TemplateRole | null, chip: HTMLElement) => {
       role = next
       chosen = true
-      handle.update()
+      void handle.update().then(() => {
+        deck?.scrollTo({ left: 0 })
+        chip.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      })
     }
 
     return () => {
@@ -181,12 +213,11 @@ export const TemplateGallery = clientEntry(
       let shown = templates.filter(matches)
 
       return (
-        // a container, so the grid's own width, not the window's, decides when it is one column
-        <div mix={css({ display: 'grid', gap: '1.25rem', containerType: 'inline-size' })}>
+        <div mix={css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1.25rem' })}>
           {/* the chips render on the server too, so they take their space before the island starts; without
               JavaScript, which the head script marks with data-js, they stay hidden and all of them show */}
           <div role="group" aria-label={copy.filter} mix={chipsStyle}>
-              <button type="button" aria-pressed={role === null} mix={[chipStyle, on('click', () => choose(null))]}>
+              <button type="button" aria-pressed={role === null} mix={[chipStyle, on('click', (event) => choose(null, event.currentTarget))]}>
                 {copy.all}
                 <span>{templates.length}</span>
               </button>
@@ -195,7 +226,7 @@ export const TemplateGallery = clientEntry(
                   key={each}
                   type="button"
                   aria-pressed={role === each}
-                  mix={[chipStyle, on('click', () => choose(each))]}
+                  mix={[chipStyle, on('click', (event) => choose(each, event.currentTarget))]}
                 >
                   {copy.roles[each]}
                   <span>{templates.filter((template) => template.roles.includes(each)).length}</span>
@@ -206,16 +237,17 @@ export const TemplateGallery = clientEntry(
             {chosen ? copy.shown.replace('{count}', String(shown.length)) : ''}
           </p>
           <ul
-            mix={css({
+            aria-label={copy.list}
+            tabIndex={0}
+            mix={[css({
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr))',
               gap: '1rem',
               margin: 0,
               padding: 0,
               listStyle: 'none',
-              // on a phone its rows move, so the page mustn't anchor its scroll to one of them
               overflowAnchor: 'none',
-            })}
+            }), deckStyle, ref((node) => (deck = node))]}
           >
             {/* every template stays on the page, so choosing a role never moves what comes after; the ones that
                 don't suit it fade into the background, and screen readers skip them, as they would a removed card */}
@@ -226,9 +258,11 @@ export const TemplateGallery = clientEntry(
                 <li
                   key={template.id}
                   data-template={template.id}
+                  data-card
+                  data-rmx-preserve-attrs="data-sunk style"
                   data-faded={faded ? '' : undefined}
                   aria-hidden={faded ? true : undefined}
-                  mix={css({
+                  mix={[css({
                     display: 'grid',
                     gridTemplateColumns: '4.25rem minmax(0, 1fr)',
                     alignItems: 'center',
@@ -239,20 +273,16 @@ export const TemplateGallery = clientEntry(
                     background: 'var(--raised-fill, var(--card-white))',
                     color: 'var(--on-raised-soft)',
                     // a small card in a dense grid, so a chip's lift, which keeps clear of its neighbours
-                    boxShadow:
-                      'var(--raised-shadow-sm, var(--card-edge, 0 0 0 0 transparent), 0 6px 18px rgba(var(--sh), calc(.08 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))',
+                    boxShadow: smallShadow,
                     ...raisedEdge,
                     '&[data-faded]': { opacity: 0.3, filter: 'saturate(0.4)' },
-                    // two columns need 2 × 15.5rem and the gap. Below that, in one column, the matches move to the
-                    // top, so the visitor doesn't scroll past faded cards; a column's height is the same in any
-                    // order. Wider, the cards stay put and fade, so nothing jumps to a new place mid-fade
-                    '@container (width < 31.75rem)': { '&[data-faded]': { order: 1 } },
-                    '@container (width >= 31.75rem)': {
-                      '@media (prefers-reduced-motion: no-preference)': {
-                        transition: 'opacity 160ms ease, filter 160ms ease',
-                      },
+                    // in the grid the cards stay put and fade, so nothing jumps to a new place; the deck shows only the
+                    // matches, since its height is the same however many there are
+                    '@media (max-width: 52rem)': { scrollSnapAlign: 'start', '&[data-faded]': { display: 'none' } },
+                    '@media (width > 52rem) and (prefers-reduced-motion: no-preference)': {
+                      transition: 'opacity 160ms ease, filter 160ms ease',
                     },
-                  })}
+                  }), templateRise]}
                 >
                   <span
                     aria-hidden="true"
