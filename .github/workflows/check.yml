@@ -41,18 +41,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # every commit agrees to the Developer Certificate of Origin with a sign-off line for its author's email, as
-      # `git commit -s` writes it
-      - name: Every commit is signed off by its author
+      # `git commit -s` writes it. Claude can't agree to it, so a commit Claude wrote carries the maintainer's instead, as
+      # AGENTS.md says, with the email of their newest commit on main
+      - name: Every commit is signed off by its author, or by the maintainer for Claude
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           missing=0
+          maintainer="$(git log -1 --author=Chiang --format=%ae "$BASE")"
           # from where the branch left main, so a stale base after a rebase doesn't pull in main's commits
           for commit in $(git rev-list --no-merges "$(git merge-base "$BASE" "$HEAD")..$HEAD"); do
             email="$(git show -s --format=%ae "$commit")"
+            if [ "$email" = noreply@anthropic.com ]; then email="$maintainer"; fi
             if ! git show -s --format=%B "$commit" | grep '^Signed-off-by: ' | grep -qiF "<$email>"; then
-              echo "::error::$(git show -s --format='%h %s' "$commit") has no sign-off for <$email>. Sign it off with git commit -s."
+              echo "::error::$(git show -s --format='%h %s' "$commit") has no sign-off for <$email>. Sign it off as AGENTS.md's Commits says."
               missing=1
             fi
           done
