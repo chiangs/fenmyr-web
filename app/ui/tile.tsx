@@ -72,9 +72,80 @@ const rowStyle = css({
     '&:focus-visible': { outlineOffset: '-3px' },
     // a tile here floats over the board as it is swiped, so it has the panels' shade and no light, as the header's island does.
     // Clear and Lantern have no --rest-shadow, so the tile keeps its flat card
-    '& > li': { scrollSnapAlign: 'start', '--raised-shadow': 'var(--rest-shadow)' },
+    '& li': { scrollSnapAlign: 'start', '--raised-shadow': 'var(--rest-shadow)' },
   },
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+})
+
+// Mockup: on a phone the row is a stack. Each tile sticks near the row's start, --peek further along than the one before, and the
+// next slides over it, while the covered one shrinks a little. Each tile's --i is its place among the tiles shown, which
+// public/tile-dots.tsx corrects when the page hides one. The list is a flex box as wide as all its tiles, since a sticky tile
+// stays inside its grid cell, and inside the box it scrolls in. With reduced motion it stays the plain row.
+const stackMedia = '@media (max-width: 34rem) and (prefers-reduced-motion: no-preference)'
+// The tiles lay out in the box around the list, which scrolls. As a stack the list is a track of its own, with room after
+// the last tile, so it can reach its place on the stack.
+const listStyle = css({
+  display: 'contents',
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  [stackMedia]: {
+    display: 'flex',
+    gap: '1rem',
+    width: 'max-content',
+    paddingInlineStart: gutter,
+    paddingInlineEnd: `max(${gutter}, 100vw - ${gutter} - var(--tile-w) - (var(--n) - 1) * var(--peek))`,
+  },
+})
+
+const stackStyle = css({
+  [stackMedia]: {
+    '--peek': '0.5rem',
+    '--tile-w': '80vw',
+    '--step': 'calc(var(--tile-w) + 1rem - var(--peek))',
+    display: 'block',
+    // the track has the room at both ends, since browsers count a sticky tile's place from inside this padding
+    paddingInline: 0,
+    position: 'relative',
+    scrollPaddingInline: 0,
+  },
+})
+
+// mixed into each tile after cardRise, whose position: relative it replaces
+const stackTile = css({
+  '@keyframes tile-covered': { to: { scale: 0.93, filter: 'brightness(.94)' } },
+  [stackMedia]: {
+    '&, :root[data-card-rise] &': { position: 'sticky', transformOrigin: '0 50%' },
+    flex: 'none',
+    boxSizing: 'border-box',
+    width: 'var(--tile-w)',
+    insetInlineStart: `calc(${gutter} + var(--i) * var(--peek))`,
+    scrollSnapAlign: 'none',
+    '@supports (animation-timeline: scroll())': {
+      '&:not(:last-child)': {
+        animation: 'tile-covered linear both',
+        animationTimeline: 'scroll(nearest inline)',
+        animationRange: 'calc(var(--i) * var(--step)) calc((var(--i) + 1) * var(--step))',
+      },
+    },
+  },
+})
+
+// Where the stack snaps: a point for each tile that stays put, since a browser counts a stuck tile as a snap point where it
+// is stuck, and a swipe back would spring forward again
+const stopStyle = css({
+  display: 'none',
+  [stackMedia]: {
+    display: 'block',
+    position: 'absolute',
+    top: 0,
+    insetInlineStart: 'calc(min(var(--i), var(--n) - 1) * var(--step))',
+    width: '1px',
+    height: '1px',
+    pointerEvents: 'none',
+    scrollSnapAlign: 'start',
+    scrollSnapStop: 'always',
+  },
 })
 
 // `itemStyle` is mixed into each tile last, so its rules win over the tile's own, as the work section's pick does
@@ -83,17 +154,21 @@ export function Tiles(
 ) {
   return () => (
     <>
-      <ul
+      <div
+        role="group"
         aria-label={handle.props.label}
         tabIndex={0}
         mix={[
           gridStyle,
           handle.props.narrow ? narrowGrid : undefined,
           rowStyle,
+          stackStyle,
         ]}
+        style={{ '--n': handle.props.items.length }}
       >
-        {handle.props.items.map((item) => (
-          <li key={item.key} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle]}>
+        <ul mix={listStyle}>
+        {handle.props.items.map((item, index) => (
+          <li key={item.key} style={{ '--i': index }} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, stackTile, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle, stackTile]}>
             <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
               {item.art}
             </div>
@@ -101,7 +176,11 @@ export function Tiles(
             <p>{item.body}</p>
           </li>
         ))}
-      </ul>
+        </ul>
+        {handle.props.items.map((item, index) => (
+          <span key={item.key} aria-hidden="true" style={{ '--i': index }} mix={stopStyle} />
+        ))}
+      </div>
       <TileDots count={handle.props.items.length} />
     </>
   )
