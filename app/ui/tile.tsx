@@ -70,7 +70,9 @@ const rowStyle = css({
     scrollPaddingInline: gutter,
     scrollbarWidth: 'none',
     '&:focus-visible': { outlineOffset: '-3px' },
-    '& > li': { scrollSnapAlign: 'start' },
+    // a tile here floats over the board as it is swiped, so it has the panels' shade and no light, as the header's island does.
+    // Clear and Lantern have no --rest-shadow, so the tile keeps its flat card
+    '& > li': { scrollSnapAlign: 'start', '--raised-shadow': 'var(--rest-shadow)' },
   },
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
 })
