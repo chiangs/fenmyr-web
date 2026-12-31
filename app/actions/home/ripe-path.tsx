@@ -1,5 +1,5 @@
 import type { Handle, RemixNode } from 'remix/component'
-import { css } from 'remix/component'
+import { css, unsafeHTML } from 'remix/component'
 
 import type { RipeCopy, RipeStep } from '../../content/content.ts'
 import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
@@ -8,6 +8,7 @@ import { Myra } from '../../ui/public/myra.tsx'
 import { faint, playOnSeen } from '../../ui/tile-art/base.ts'
 import { KeyCap } from '../../ui/tile-art/key-cap.tsx'
 import { Phone } from '../../ui/tile-art/phone.tsx'
+import { RipeScene, motionAllowed, withScene } from './public/ripe-scene.tsx'
 import { Ask } from './ripe-ask.tsx'
 
 // a cloudberry ripens from hard and red to soft gold, in Myra's own colours. Catch is the raw idea, so its berry
@@ -26,6 +27,13 @@ const ranges: Record<RipeStep, string> = {
   shape: 'cover 30% cover 45%',
   try: 'cover 35% cover 50%',
 }
+
+// Makes room for the scene before the page is drawn, so nothing below it shifts once its island starts. If that hasn't
+// happened in 5 s, as when a module fails to load, the four steps' cards take its place. It is the section's own constant,
+// with no outside data in it.
+const sceneScript = unsafeHTML(
+  "(r=>{r.dataset.ripeScene='';setTimeout(()=>{if(r.dataset.ripeScene==='')delete r.dataset.ripeScene},5000)})(document.documentElement)",
+)
 
 const tones: Record<RipeStep, Tone> = {
   catch: 'pink',
@@ -185,12 +193,14 @@ const stepStyle = css({
 })
 
 const wide = '@media (prefers-reduced-motion: no-preference) and (min-width: 52.0625rem)'
+const alongRow = (range: string) =>
+  css({ '@supports (animation-timeline: view())': { [wide]: { animationTimeline: '--ripe', animationRange: range } } })
 
 const rangeStyles: Record<RipeStep, ReturnType<typeof css>> = {
-  catch: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.catch } }),
-  sort: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.sort } }),
-  shape: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.shape } }),
-  try: css({ [wide]: { animationTimeline: '--ripe', animationRange: ranges.try } }),
+  catch: alongRow(ranges.catch),
+  sort: alongRow(ranges.sort),
+  shape: alongRow(ranges.shape),
+  try: alongRow(ranges.try),
 }
 
 const berryStyle = css({
@@ -241,6 +251,8 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             {copy.bubble}
           </p>
         </div>
+        <script innerHTML={sceneScript} />
+        <RipeScene copy={copy} />
         <ol
           mix={css({
             display: 'grid',
@@ -251,6 +263,8 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             listStyle: 'none',
             viewTimelineName: '--ripe',
             '@media (max-width: 52rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+            // the scene shows the same four steps where script runs and motion is allowed
+            [motionAllowed]: { [withScene]: { display: 'none' } },
           })}
         >
           {order.map((step) => (

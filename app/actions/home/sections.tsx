@@ -5,6 +5,7 @@ import type { ChapterId, SectionId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle, toneWell } from '../../ui/public/card.ts'
+import { cardRise } from '../../ui/public/rise.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
@@ -13,7 +14,7 @@ import { ProcessDrawing } from '../../ui/tile-art/process.tsx'
 import { BuiltNotes } from './built-notes.tsx'
 import { Connections } from './connections.tsx'
 import { betaTiles, localTiles, myraTiles, processTiles, prototypeTiles } from './home-tiles.tsx'
-import { InstallCards } from './install-cards.tsx'
+import { InstallCommands } from './install-cards.tsx'
 import { SlashDemo } from './public/slash-demo.tsx'
 import { TemplateGallery } from './public/template-gallery.tsx'
 import { OnPhone } from './on-phone.tsx'
@@ -87,8 +88,11 @@ function Lead(handle: Handle<{ icon: keyof typeof leadIcons; tone: Tone; childre
 function Points(handle: Handle<{ items: RemixNode[] }>) {
   return () => (
     <ul
+      data-card
+      data-rmx-preserve-attrs="data-sunk style"
       mix={[
         cardStyle,
+        cardRise,
         css({
           display: 'grid',
           gridAutoFlow: 'column',
@@ -301,9 +305,7 @@ export const sections: readonly HomeSection[] = [
           {install.lead}
         </Lead>
         <OnPhone lineFirst />
-        <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.needs}</p>
-        <p mix={css({ maxWidth: '44rem', color: 'var(--ink-soft)' })}>{install.linux}</p>
-        <InstallCards />
+        <InstallCommands />
       </>
     ),
   },
@@ -313,8 +315,11 @@ export const sections: readonly HomeSection[] = [
     title: support.title,
     content: (
       <div
+        data-card
+        data-rmx-preserve-attrs="data-sunk style"
         mix={[
           cardStyle,
+          cardRise,
           css({
             display: 'flex',
             flexWrap: 'wrap',

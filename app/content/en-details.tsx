@@ -127,6 +127,7 @@ export const details: Pick<
   },
   install: {
     title: 'Install on Linux, Mac or Windows',
+    commands: 'See the install commands',
     lead: 'Fenmyr runs on Linux and on Macs with Apple Silicon or Intel. An early version runs on Windows 11.',
     needs: (
       <>

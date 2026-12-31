@@ -3,6 +3,7 @@ import { css, unsafeHTML } from 'remix/component'
 import { en } from '../../content/en.tsx'
 import { routes } from '../../routes.ts'
 import { absolute } from '../../site.ts'
+import { CardRise } from '../../ui/public/card-rise.tsx'
 import { SiteFooter } from '../../ui/site-footer.tsx'
 import { SiteHeader } from '../../ui/site-header.tsx'
 import { Document } from '../document.tsx'
@@ -56,6 +57,7 @@ export function WhatsNewPage() {
         <Releases />
       </main>
       <SiteFooter />
+      <CardRise />
     </Document>
   )
 }

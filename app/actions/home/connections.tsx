@@ -4,6 +4,7 @@ import { css } from 'remix/component'
 import type { ConnectionId, ConnectionsCopy } from '../../content/content.ts'
 import { cardStyle } from '../../ui/public/card.ts'
 import { raisedFace } from '../../ui/public/raised.ts'
+import { cardRise } from '../../ui/public/rise.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 
 // Each tool's own logo, self-hosted from its official source, as NOTICE lists. Claude Code shows a plain icon,
@@ -62,7 +63,9 @@ export function Connections(handle: Handle<{ copy: ConnectionsCopy }>) {
             <li
               key={id}
               data-connection={id}
-              mix={[cardStyle, cardLayout]}
+              data-card
+              data-rmx-preserve-attrs="data-sunk style"
+              mix={[cardStyle, cardRise, cardLayout]}
             >
               <span mix={tileStyle}>
                 {mask ? (

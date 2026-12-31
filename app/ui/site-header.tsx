@@ -78,8 +78,18 @@ const menuButtonStyle = css({
   font: 'inherit',
   fontWeight: 700,
   cursor: 'pointer',
-  '& > span': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  '& > span': { minWidth: 0, maxWidth: '7rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   '& svg': { flex: 'none' },
+  // while the visitor scrolls down the home page, the button is the logo alone, and the section's name takes its room
+  [narrow]: {
+    ':root[data-scrolled] &': { gap: 0, paddingInlineEnd: '0.375rem' },
+    ':root[data-scrolled] & > span': { maxWidth: 0, opacity: 0 },
+    ':root[data-scrolled] & > svg': { display: 'none' },
+  },
+  '@media (prefers-reduced-motion: no-preference)': {
+    transition: 'gap 320ms var(--seg-ease-size), padding 320ms var(--seg-ease-size)',
+    '& > span': { transition: 'max-width 320ms var(--seg-ease-size), opacity 180ms' },
+  },
   ':root:has(#site-menu:popover-open) & svg': { rotate: '180deg' },
   '@media (hover: hover)': { '&:hover': { background: raisedHover } },
   [wide]: { display: 'none' },
@@ -192,6 +202,7 @@ export function SiteHeader(handle: Handle<{ page?: PageId; chapters?: ChapterNav
                 label={en.chapters.label}
                 onThisPage={en.chapters.onThisPage}
                 jump={en.chapters.jump}
+                close={en.chapters.close}
                 chapters={handle.props.chapters}
               />
             )}

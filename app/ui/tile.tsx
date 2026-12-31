@@ -2,6 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 import { css } from 'remix/component'
 
 import { cardStyle, toneWell, wellStyle } from './public/card.ts'
+import { cardRise } from './public/rise.ts'
 import { TileDots } from './public/tile-dots.tsx'
 
 export type Tone = 'butter' | 'pink' | 'mint' | 'sky' | 'lilac' | 'peach'
@@ -90,7 +91,7 @@ export function Tiles(
         ]}
       >
         {handle.props.items.map((item) => (
-          <li key={item.key} data-tile={item.key} data-rmx-preserve-attrs="data-seen" mix={handle.props.itemStyle ? [cardStyle, tileStyle, handle.props.itemStyle] : [cardStyle, tileStyle]}>
+          <li key={item.key} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle]}>
             <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
               {item.art}
             </div>
@@ -151,6 +152,9 @@ const textTileStyle = css({
     background: 'none',
     boxShadow: 'none',
     outline: 'none',
+    // rows don't rise as cards do
+    scale: 'none',
+    ':root &::before, :root &::after': { opacity: 1, boxShadow: 'none' },
     // a hairline between rows, in line with their words, so three rows of words read as rows and not as one text
     '& + &::before': {
       content: '""',
@@ -167,7 +171,7 @@ export function TextTiles(handle: Handle<{ items: readonly TextTileItem[]; label
   return () => (
     <ul aria-label={handle.props.label} mix={textTilesStyle}>
       {handle.props.items.map((item) => (
-        <li key={item.key} mix={[cardStyle, textTileStyle]}>
+        <li key={item.key} data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise, textTileStyle]}>
           <h3>{item.title}</h3>
           <p>{item.body}</p>
         </li>

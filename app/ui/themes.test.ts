@@ -97,7 +97,11 @@ describe('themes', () => {
   })
 
   it('every token the site reads is defined', () => {
-    let known = new Set([...defined(themesCss), ...defined(stylesCss)])
+    // a component can set one of its own, in its style or its script
+    let own = sources('app').flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/'(--[\w-]+)':|setProperty\('(--[\w-]+)'/g)].map(([, key, set]) => key ?? set ?? ''),
+    )
+    let known = new Set([...defined(themesCss), ...defined(stylesCss), ...own])
     let used = [stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))].flatMap((text) =>
       [...text.matchAll(/var\((--[\w-]+)(\s*,)?/g)].flatMap(([, name = '', fallback]) =>
         name.endsWith('-') || fallback ? [] : [name],

@@ -109,6 +109,14 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'process' | 'ripe' |
       },
     },
     labels: { capture: 'Ctrl+K', ask: 'Build from wireframes' },
+    scene: {
+      notes: ['Berry picking', 'A picture of the bog', 'Pick a day', 'How many baskets?', 'One big button', 'Say what to bring'],
+      day: 'Saturday, 10:00',
+      baskets: '2 baskets',
+      button: 'Count me in',
+      pressed: 'See you Saturday',
+      bring: 'Bring boots',
+    },
   },
   myra: {
     title: 'Myra shows her work',
@@ -281,6 +289,7 @@ export const showcase: Pick<HomeSectionsCopy, 'prototype' | 'process' | 'ripe' |
     title: 'Start from a template',
     lead: 'Templates for designers, product leads, workshop facilitators and makers. Each one comes with an instruction card, so you never face a blank board. Make your own, too.',
     filter: 'Show templates for',
+    list: 'Templates',
     all: 'All',
     shown: '{count} templates match',
     roles: {

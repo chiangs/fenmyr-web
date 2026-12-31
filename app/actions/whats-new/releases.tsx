@@ -7,6 +7,7 @@ import { releases, source } from '../../content/releases.ts'
 import { routes } from '../../routes.ts'
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle } from '../../ui/public/card.ts'
+import { cardRise } from '../../ui/public/rise.ts'
 import { raisedEdge, raisedHover, raisedPill } from '../../ui/public/raised.ts'
 import { ReleaseNav } from './public/release-nav.tsx'
 
@@ -124,8 +125,11 @@ function Latest(handle: Handle<{ release: Release }>) {
     return (
       <article
         id={release.id}
+        data-card
+        data-rmx-preserve-attrs="data-sunk style"
         mix={[
           cardStyle,
+          cardRise,
           css({ display: 'grid', gap: '1.25rem', padding: 'clamp(1.5rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.5rem)' }),
         ]}
       >
@@ -158,7 +162,7 @@ function Earlier(handle: Handle<{ release: Release }>) {
   return () => {
     let { release } = handle.props
     return (
-      <article id={release.id} mix={cardStyle}>
+      <article id={release.id} data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise]}>
         <details
           mix={css({
             '&[open] summary svg': { rotate: '180deg' },

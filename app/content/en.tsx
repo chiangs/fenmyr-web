@@ -73,6 +73,9 @@ export const en: Content = {
     label: 'Chapters',
     onThisPage: 'On this page',
     jump: 'Jump to a section',
+    close: 'Close the list',
+    next: 'Next, {chapter}',
+    whole: 'The whole page',
     names: {
       prototype: 'Prototype',
       myra: 'Myra',
@@ -103,6 +106,9 @@ export const en: Content = {
     madeBy: 'Made with care by Stephen Chiang.',
     site: 'chiang.ink',
     linkedIn: 'LinkedIn',
+    myraAlt: 'Myra, a pixel cloudberry, stands on the big Fenmyr',
+    hop: 'Hop to the next letter',
+    zoom: 'Zoom to fit',
   },
   notFound: {
     title: 'Page not found · Fenmyr',

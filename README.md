@@ -50,8 +50,9 @@ npm run hmr
 | `npm run dev` | Runs the site and restarts the server when a file changes |
 | `npm start` | Runs the site in production mode |
 | `npm run build` | Writes the static site for Vercel to `.vercel/output/` |
-| `npm run check` | Runs the typecheck, the budget, knip, the tests, the build and the SEO audit |
+| `npm run check` | Runs the typecheck, the budget, knip, the tests, the build, and the SEO and motion audits |
 | `npm run seo` | Audits the built site's titles, descriptions, link previews, structured data, robots.txt and sitemap |
+| `npm run motion` | Audits how the built pages move: nothing with reduced motion, nothing that shifts the layout, and the parts every page shares |
 | `npm run budget` | Counts `any`, casts, raw colours and long files against `tools/budget.json` |
 | `npm run knip` | Finds unused files, exports, types and dependencies |
 | `npm run app-shots -- <checkout>` | Takes the app's screenshots in every theme from a built checkout of [the app](https://github.com/chiangs/fenmyr), and writes the PNGs to `public/images/`. Add theme ids to take only those. Run `npm run images` after it |

@@ -155,7 +155,7 @@ describe('root controller', () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
 
-    for (let label of [en.hero.myraAlt, en.sections.ripe.myraAlt, en.sections.slash.myraAlt, en.sections.connections.more.myraAlt, en.sections.support.myraAlt]) {
+    for (let label of [en.hero.myraAlt, en.sections.ripe.myraAlt, en.sections.slash.myraAlt, en.sections.connections.more.myraAlt, en.sections.support.myraAlt, en.footer.myraAlt]) {
       assert.ok(html.includes(`alt="${label}"`), `missing Myra labelled "${label}"`)
     }
     assert.doesNotMatch(html, /myra-(hello|love)\.png/)
@@ -315,6 +315,19 @@ describe('root controller', () => {
 
     let whatsNew = await (await router.fetch(new URL(routes.whatsNew.href(), 'http://localhost'))).text()
     assert.ok(!whatsNew.includes(`aria-label="${en.chapters.label}"`), "What's new shows chapters")
+  })
+
+  it('GET / travels between its chapters, and its footer links to each', async () => {
+    let html = await (await router.fetch(new URL(routes.home.href(), 'http://localhost'))).text()
+    let trips = [...html.matchAll(/data-trip="([^"]+)"/g)].map(([, id]) => id)
+    assert.deepEqual(trips, chapters.slice(1).map((chapter) => chapter.id))
+    for (let chapter of chapters.slice(1)) {
+      let first = html.indexOf(`<section id="${chapter.sections[0]?.id ?? ''}"`)
+      assert.ok(first > html.indexOf(`data-trip="${chapter.id}"`), `the trip to ${chapter.id} comes after it`)
+      assert.ok(chapter.sections.length > 1, `${chapter.id} has one section, which can't both arrive and leave`)
+    }
+    let footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'))
+    for (let { sections: run } of chapters) assert.ok(footer.includes(`href="#${run[0]?.id ?? ''}"`), `the footer's map misses ${run[0]?.id ?? ''}`)
   })
 
   it('GET an unknown path shows the not found page', async () => {
