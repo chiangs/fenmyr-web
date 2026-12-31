@@ -3,6 +3,10 @@ import { css } from 'remix/component'
 import type { Tone } from '../tile.tsx'
 import { raisedEdge } from './raised.ts'
 
+// a card's shadow, which rise.ts fades in as the card presses out of the board
+export const cardShadow =
+  'var(--raised-shadow, var(--card-edge, 0 0 0 0 transparent), 0 10px 30px rgba(var(--sh), calc(.10 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))'
+
 // A card is a panel raised off the board, in the board's colour, with the app's panel corner. A solid theme keeps the white
 // squircle card with its warm shadows and its --card-edge.
 export const cardStyle = css({
@@ -10,8 +14,7 @@ export const cardStyle = css({
   cornerShape: 'var(--corner, squircle)',
   background: 'var(--raised-fill, var(--card-white))',
   color: 'var(--on-raised)',
-  boxShadow:
-    'var(--raised-shadow, var(--card-edge, 0 0 0 0 transparent), 0 10px 30px rgba(var(--sh), calc(.10 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))',
+  boxShadow: cardShadow,
   ...raisedEdge,
 })
 

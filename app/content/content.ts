@@ -79,6 +79,8 @@ export interface HomeSectionsCopy {
   }
   // install also says which computers Fenmyr runs on, with the Linux desktops in linux
   install: FeatureCopy & {
+    // opens the commands on a phone, where they start closed
+    commands: string
     needs: RemixNode
     fromCode: { title: string; note: string; result: string; updates: string }
     // git comes before the command that installs it, for a computer without it
@@ -147,12 +149,15 @@ export interface Content {
   pages: Record<PageId, string>
   // the home page's chapters, as the header names them. label names the header's list of chapters. On a phone a box in
   // the header shows the chapter and section in view and opens a list of every section: onThisPage names that list and
-  // labels the box above the first chapter, where jump stands in for a section's name
-  chapters: { label: string; onThisPage: string; jump: string; names: Record<ChapterId, string> }
+  // labels the box above the first chapter, where jump stands in for a section's name, and close names the list's handle.
+  // next names the links in the stretch of board before a chapter, with its name in place of {chapter}, and whole the map
+  // of the page in the footer
+  chapters: { label: string; onThisPage: string; jump: string; close: string; next: string; whole: string; names: Record<ChapterId, string> }
   // releases names the list of releases; latest is the pill beside the newest; download leads to Install on a computer
   whatsNew: { title: string; description: string; heading: string; lead: string; releases: string; latest: string; download: string }
   // beta follows the app's version on the badge beside the brand, as in 1.1 beta; version names its link, before the
-  // version, as in What's new in Fenmyr 1.1 beta
+  // version, as in What's new in Fenmyr 1.1 beta. myraAlt says what Myra does on the big name, hop names her button, and
+  // zoom is the reading beside the home page's map
   footer: {
     brand: string
     beta: string
@@ -165,6 +170,9 @@ export interface Content {
     madeBy: string
     site: string
     linkedIn: string
+    myraAlt: string
+    hop: string
+    zoom: string
   }
   // bubble is Myra's, beside her on the note; myraAlt says what she is doing, and hop names her button
   notFound: { title: string; heading: string; body: string; home: string; bubble: string; myraAlt: string; hop: string }
@@ -178,6 +186,16 @@ export interface RipeCopy {
   myraAlt: string
   steps: Record<RipeStep, { name: string; body: RemixNode }>
   labels: { capture: string; ask: string }
+  // the scene that plays the four steps: six notes, in the order they are caught, and what they become on the phone. The
+  // first note is its title and the second a picture; pressed is what the button says when tried
+  scene: {
+    notes: readonly [string, string, string, string, string, string]
+    day: string
+    baskets: string
+    button: string
+    pressed: string
+    bring: string
+  }
 }
 
 export type SlashCommand =
@@ -234,6 +252,8 @@ export type TemplateRole = 'designers' | 'productLeads' | 'facilitators' | 'make
 export interface TemplatesCopy {
   lead: string
   filter: string
+  // names the templates' list, a deck to swipe on a phone
+  list: string
   all: string
   shown: string
   roles: Record<TemplateRole, string>

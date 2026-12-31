@@ -1,4 +1,4 @@
-import { css } from 'remix/component'
+import { Fragment, css } from 'remix/component'
 
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { Screenshot } from '../../ui/screenshot.tsx'
@@ -8,17 +8,31 @@ import { Section } from '../../ui/section.tsx'
 import { SiteFooter } from '../../ui/site-footer.tsx'
 import { SiteHeader } from '../../ui/site-header.tsx'
 import { Myra } from '../../ui/public/myra.tsx'
+import { CardRise } from '../../ui/public/card-rise.tsx'
 import { TileMotion } from '../../ui/public/tile-motion.tsx'
 import { Document } from '../document.tsx'
+import { FooterMap } from './footer-map.tsx'
 import { OnPhone } from './on-phone.tsx'
-import { chapters, sections } from './sections.tsx'
+import { Wire } from './public/wire.tsx'
+import { chapters } from './sections.tsx'
+import type { HomeSection } from './sections.tsx'
 import { StructuredData } from './structured-data.tsx'
+import { Board, Trip, arriveStyle, leaveStyle, shrinkStyle } from './travel.tsx'
 
 const hero = 'board'
+
+// A chapter's first section arrives and its last leaves. The page's first has nothing to arrive from, and its last shrinks
+// into the footer's map.
+function travelOf(index: number, section: HomeSection) {
+  let run = chapters[index]?.sections ?? []
+  if (section === run.at(-1)) return index === chapters.length - 1 ? shrinkStyle : leaveStyle
+  return section === run[0] && index > 0 ? arriveStyle : undefined
+}
 
 export function HomePage() {
   return () => (
     <Document hero={hero} path={routes.home.href()} head={<StructuredData />}>
+      <Board />
       <SiteHeader
         page="home"
         chapters={chapters.map((chapter) => ({
@@ -29,12 +43,17 @@ export function HomePage() {
       />
       <main
         mix={css({
+          // over the board, with the wire between them
+          position: 'relative',
+          zIndex: 1,
           maxWidth: '72rem',
           marginInline: 'auto',
           paddingInline: 'clamp(1rem, 4vw, 2rem)',
         })}
       >
+        <Wire from="hero" to="install-title" />
         <section
+          id="hero"
           aria-labelledby="hero-title"
           mix={css({ display: 'grid', gap: 'clamp(2rem, 5vw, 3rem)', paddingBlock: 'clamp(2rem, 7vw, 5rem) 1rem' })}
         >
@@ -115,13 +134,21 @@ export function HomePage() {
             />
           </div>
         </section>
-        {sections.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title}>
-            {section.content}
-          </Section>
+        {chapters.map((chapter, index) => (
+          <Fragment key={chapter.id}>
+            {index > 0 && <Trip to={chapter.id} />}
+            {chapter.sections.map((section) => (
+              <Section key={section.id} id={section.id} title={section.title} travel={travelOf(index, section)}>
+                {section.content}
+              </Section>
+            ))}
+          </Fragment>
         ))}
       </main>
-      <SiteFooter />
+      <SiteFooter>
+        <FooterMap />
+      </SiteFooter>
+      <CardRise />
       <TileMotion />
     </Document>
   )

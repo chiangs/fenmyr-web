@@ -3,6 +3,7 @@ import { css, unsafeHTML } from 'remix/component'
 
 import type { HomeSectionsCopy, WorkFeature } from '../../content/content.ts'
 import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
+import { cardRise } from '../../ui/public/rise.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import { Tiles } from '../../ui/tile.tsx'
 import { WiresArt } from '../../ui/tile-art/wires.tsx'
@@ -91,7 +92,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
         {workFeatures.map((feature) => {
           let words = copy.features[feature]
           return (
-            <div key={feature} data-work-large={feature} mix={[cardStyle, largeStyle, largePick]}>
+            <div key={feature} data-work-large={feature} data-card data-rmx-preserve-attrs="data-sunk style" mix={[cardStyle, cardRise, largeStyle, largePick]}>
               <div
                 aria-hidden="true"
                 mix={[wellStyle, toneWell(tones.get(feature) ?? 'butter'), largeArtStyle]}

@@ -3,6 +3,7 @@ import { css } from 'remix/component'
 
 import type { ProcessLabels } from '../../content/content.ts'
 import { cardStyle } from '../public/card.ts'
+import { cardRise } from '../public/rise.ts'
 import type { Style } from './base.ts'
 import { playOnSeen } from './base.ts'
 
@@ -188,8 +189,9 @@ export function ProcessDrawing(handle: Handle<{ labels: ProcessLabels }>) {
       <div
         aria-hidden="true"
         data-tile="process"
-        data-rmx-preserve-attrs="data-seen"
-        mix={[motion, cardStyle, css({ display: 'grid', gap: '0.875rem', padding: '0.875rem' })]}
+        data-card
+        data-rmx-preserve-attrs="data-seen data-sunk style"
+        mix={[motion, cardStyle, cardRise, css({ display: 'grid', gap: '0.875rem', padding: '0.875rem' })]}
       >
         <div
           mix={css({
