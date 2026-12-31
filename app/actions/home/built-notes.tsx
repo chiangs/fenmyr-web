@@ -13,7 +13,8 @@ const pointTones: readonly Tone[] = ['butter', 'mint', 'sky', 'lilac']
 const makerTone: Tone = 'pink'
 
 // The well the notes lie in. Its padding is twice a well's, so a first row's labels, which stand above their cards, and the
-// cards' shade stay clear of its rim. Clear and Lantern have no wells, so it is an outlined box there.
+// cards' shade stay clear of its rim. It sits on the board, so it is filled with the board's colour, which hides the dots.
+// Clear and Lantern have no wells, so it is an outlined box there, with no fill.
 const wellStyle = css({
   display: 'grid',
   gap: '2.25rem',
@@ -21,6 +22,7 @@ const wellStyle = css({
   paddingTop: 'calc(2 * var(--well-pad, 12px) + 0.5rem)',
   borderRadius: 'var(--well-r, 16px)',
   cornerShape: 'var(--corner, squircle)',
+  background: 'var(--raised-fill, transparent)',
   boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))',
   '@media (max-width: 52rem)': {
     padding: 'var(--well-pad, 12px)',
