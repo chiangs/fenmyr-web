@@ -5,7 +5,7 @@ import type { RipeCopy, RipeStep } from '../../../content/content.ts'
 import { cardStyle } from '../../../ui/public/card.ts'
 import { MyraMoveEvent } from '../../../ui/public/myra-event.ts'
 import { clamp, followScroll, pageTop } from '../../../ui/public/scroll.ts'
-import { sceneFrame } from './scene-frame.ts'
+import { sceneFrame, sceneRun } from './scene-frame.ts'
 import { finishedStyle, noteLook, phoneStyle, stageStyle, trackStyle, wordsStyle } from './scene-style.ts'
 
 const steps: readonly RipeStep[] = ['catch', 'sort', 'shape', 'try']
@@ -25,7 +25,6 @@ const sceneStyle = css({ display: 'none', [motionAllowed]: { [withScene]: { disp
 const slowStyle = css({
   '--room': '58svh',
   '@media (min-height: 64rem)': { '--room': '42svh' },
-  viewTimelineName: '--scene',
   '&::after': { content: '""', display: 'block', height: 'var(--room)' },
 })
 
@@ -36,8 +35,9 @@ const boardStyle = css({
     [motionAllowed]: {
       '&[data-ready]': {
         animation: 'scene-drift linear both',
-        animationTimeline: '--scene',
-        animationRange: 'cover var(--from) cover var(--till)',
+        // the page's own scroll, so the range is the very positions the script draws from
+        animationTimeline: 'scroll(root)',
+        animationRange: 'var(--from) var(--till)',
       },
     },
   },
@@ -72,13 +72,11 @@ export const RipeScene = clientEntry(import.meta.url, function RipeScene(handle:
     let measure = () => {
       size = { width: stageBox.clientWidth, height: stageBox.clientHeight }
       shown = -1
-      // where the board rests at the end and what the header's island covers, at the top or, on a phone, at the bottom
-      let rest = phone.matches ? 14 : 90
-      let foot = phone.matches ? 84 : 14
-      let start = Math.max(rest + Math.min(90, innerHeight * 0.08), innerHeight - foot - boardBox.offsetHeight)
-      run = { from: pageTop(slowBox) - start, length: start - rest + slowBox.offsetHeight - boardBox.offsetHeight }
-      boardBox.style.setProperty('--from', px(innerHeight - start))
-      boardBox.style.setProperty('--till', px(innerHeight - start + run.length))
+      // clientHeight, since innerHeight changes as a phone's address bar hides, and the board would jump with it
+      let screen = document.documentElement.clientHeight
+      run = sceneRun({ top: pageTop(slowBox), screen, box: slowBox.offsetHeight, board: boardBox.offsetHeight, phone: phone.matches })
+      boardBox.style.setProperty('--from', px(run.from))
+      boardBox.style.setProperty('--till', px(run.from + run.length))
       boardBox.setAttribute('data-ready', '')
     }
 

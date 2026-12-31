@@ -28,7 +28,7 @@ export function Section(handle: Handle<SectionProps>) {
       <section
         id={id}
         aria-labelledby={`${id}-title`}
-        mix={[css({ paddingBlock: 'clamp(3rem, 8vw, 5.5rem)', viewTimelineName: '--section' }), travel ? undefined : stackStyle]}
+        mix={[css({ paddingBlock: 'clamp(3rem, 8vw, 5.5rem)', viewTimelineName: '--section', viewTimelineInset: '0px' }), travel ? undefined : stackStyle]}
       >
         {travel ? <div mix={[stackStyle, travel]}>{inside}</div> : inside}
       </section>

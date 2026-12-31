@@ -78,6 +78,24 @@ function auditCss(where: string, css: string) {
   return names
 }
 
+// Left alone, a view timeline leaves out the page's scroll padding, which is the room the header's island takes, so its
+// motion starts late by that much wherever the island is
+function auditInsets(where: string, css: string) {
+  let rules = new Map<string, Set<string>>()
+  for (let { property, value, around } of declarationsOf(css)) {
+    let rule = around.join(' ')
+    rules.set(rule, (rules.get(rule) ?? new Set()).add(property))
+    if (property === 'animation-timeline' && /\bview\(\s*(?:block|inline|x|y)?\s*\)/.test(value)) {
+      fail(where, `${rule} uses ${value}, which shifts with the island's room: write view(0px)`)
+    }
+  }
+  for (let [rule, properties] of rules) {
+    if (properties.has('view-timeline-name') && !properties.has('view-timeline-inset')) {
+      fail(where, `${rule} names a view timeline that shifts with the island's room: add view-timeline-inset: 0px`)
+    }
+  }
+}
+
 function auditTimelines(where: string, css: string, html: string) {
   // the scripts and styles set some names through a custom property, so a name counts wherever it is written
   let named = new Set([...`${css} ${html}`.matchAll(/(?:view-timeline-name|timeline-scope|--trip)\s*:\s*([^;"}]+)/g)].flatMap(([, names = '']) => names.split(',').map((name) => name.trim())))
@@ -101,6 +119,7 @@ for (let page of pages) {
   if (!css) fail(page, 'has no styles in the page, so this audit has nothing to read')
   let names = new Set([...shared, ...auditCss(page, css)])
   auditTimelines(page, css, html)
+  auditInsets(page, css)
   for (let { property, value } of declarationsOf(css)) {
     if (property !== 'animation' || value === 'none') continue
     for (let each of value.split(/,(?![^(]*\))/)) {
