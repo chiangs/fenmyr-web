@@ -52,11 +52,13 @@ export const TileDots = clientEntry(import.meta.url, function TileDots(handle: H
         let gap = (each: Element) => Math.abs(each.getBoundingClientRect().left - start)
         return gap(tile) < gap(best) ? tile : best
       }, undefined)
-      // in the stack every covered tile is near the start, so the current one is the last to come more than half way
+      // in the deck a waiting tile is at the start too, so the current one is the first not yet more than half gone; the
+      // ones under it are marked, so tile-motion.tsx holds their drawings back
       let first = visible[0]
-      let stacked = first !== undefined && getComputedStyle(first).position === 'sticky'
-      let top = visible.findLast((tile) => tile.getBoundingClientRect().left - start < tile.offsetWidth / 2)
-      let at = tiles.indexOf((stacked ? top : atEnd ? visible.at(-1) : nearest) ?? visible[0] ?? tiles[0])
+      let deck = first !== undefined && getComputedStyle(first).position === 'sticky'
+      let top = visible.find((tile) => tile.getBoundingClientRect().left - start > -tile.offsetWidth / 2)
+      let at = tiles.indexOf((deck ? top : atEnd ? visible.at(-1) : nearest) ?? visible[0] ?? tiles[0])
+      tiles.forEach((tile, index) => tile.toggleAttribute('data-covered', deck && index > at))
       let nowShown = tiles.map((tile) => visible.includes(tile))
       if (ready && at === current && nowShown.every((each, index) => each === shown[index])) return
       visible.forEach((tile, index) => tile.style.setProperty('--i', String(index)))

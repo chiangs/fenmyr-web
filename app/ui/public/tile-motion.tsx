@@ -23,8 +23,11 @@ export const TileMotion = clientEntry(import.meta.url, function TileMotion(handl
     let due = new WeakMap<HTMLElement, number>()
     let lastStart = -Infinity
 
+    // an animation that follows the scroll, as a tile's in a deck does, always counts as running, so only timed ones count
     let playing = (tile: HTMLElement) =>
-      tile.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running')
+      tile
+        .getAnimations({ subtree: true })
+        .some((animation) => animation.playState === 'running' && animation.timeline === document.timeline)
     let play = (tile: HTMLElement) => {
       due.set(tile, performance.now() + every)
       if (!tile.hasAttribute('data-seen')) return tile.setAttribute('data-seen', '')
@@ -44,8 +47,9 @@ export const TileMotion = clientEntry(import.meta.url, function TileMotion(handl
           seen.unobserve(tile)
           continue
         }
-        // a card rises out of the board first, and its rise counts as playing, so the two never compete
-        if (now < (due.get(tile) ?? 0) || tile.closest('[data-sunk]') || playing(tile)) continue
+        // a card rises out of the board first, and its rise counts as playing, so the two never compete;
+        // a card under others in a deck waits to be on top
+        if (now < (due.get(tile) ?? 0) || tile.closest('[data-sunk], [data-covered]') || playing(tile)) continue
         play(tile)
         lastStart = now
         return
