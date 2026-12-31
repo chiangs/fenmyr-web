@@ -56,7 +56,7 @@ npm run hmr
 | `npm run knip` | Finds unused files, exports, types and dependencies |
 | `npm run app-shots -- <checkout>` | Takes the app's screenshots in every theme from a built checkout of [the app](https://github.com/chiangs/fenmyr), and writes the PNGs to `public/images/`. Add theme ids to take only those. Run `npm run images` after it |
 | `npm run images` | Makes the AVIF and WebP screenshots, and the link preview image, from the PNGs in `public/images/`. Run it after adding or changing one |
-| `npm run themes` | Writes `public/themes.css` from the app's thirteen themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
+| `npm run themes` | Writes `public/themes.css` and the matte finish's grain pictures from the app's fourteen themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
 | `npm run whatsnew` | Writes `app/content/releases.ts`, the What's new page's release notes, from the app's `WHATSNEW.md` at the release pinned in `tools/app-release-pin.ts`. Add `-- --check` to compare without writing |
 | `npm run app-release` | Pins the app's newest release and runs `npm run whatsnew`. A workflow runs it every day and opens a pull request when What's new changed. Add `-- --check` to see whether the app has a newer release without writing |
 | `npm test` | Runs the tests |

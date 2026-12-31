@@ -3,6 +3,7 @@ import { css } from 'remix/component'
 
 import type { ConnectionId, ConnectionsCopy } from '../../content/content.ts'
 import { cardStyle } from '../../ui/public/card.ts'
+import { raisedFace } from '../../ui/public/raised.ts'
 import { Myra } from '../../ui/public/myra.tsx'
 
 // Each tool's own logo, self-hosted from its official source, as NOTICE lists. Claude Code shows a plain icon,
@@ -16,7 +17,7 @@ const logos: readonly { id: ConnectionId; src: string; mask?: boolean }[] = [
   { id: 'higgsfield', src: '/images/logos/higgsfield.png' },
 ]
 
-const linkStyle = css({ color: 'var(--accent-text)', fontWeight: 700, textDecoration: 'none' })
+const linkStyle = css({ color: 'var(--link)', fontWeight: 700, textDecoration: 'none' })
 
 const cardLayout = css({
   display: 'grid',
@@ -105,7 +106,7 @@ export function Connections(handle: Handle<{ copy: ConnectionsCopy }>) {
                 border: '1.5px dashed color-mix(in oklab, var(--on-raised) 28%, transparent)',
                 borderRadius: 'var(--panel-r, 24px)',
                 cornerShape: 'var(--corner, squircle)',
-                background: 'var(--raised-fill, var(--card-white))',
+                background: raisedFace,
               }),
             ]}
           >

@@ -71,6 +71,25 @@ describe('themes', () => {
     })
   }
 
+  for (let theme of themes) {
+    it(`${theme.id} ${theme.surface === 'raised' ? 'has' : 'leaves out'} the matte finish`, () => {
+      let block = [...themesCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+        ([, selector = '', body = '']) => selector.includes(`[data-theme="${theme.id}"]`) && body.includes('--grain:'),
+      )
+      let value = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(block?.[2] ?? '')?.[1]
+      if (theme.surface === 'solid') {
+        assert.deepEqual([value('--grain'), value('--dot-press')], ['initial', 'initial'])
+        return
+      }
+      let picture = /^url\((\/images\/[\w-]+\.avif)\)$/.exec(value('--grain') ?? '')?.[1]
+      assert.ok(picture, `${theme.id} has no grain picture`)
+      assert.equal(picture.includes('dark'), theme.mode === 'dark')
+      assert.ok(statSync(path.join(root, 'public', picture)).isFile())
+      assert.match(value('--dot-press') ?? '', /^radial-gradient\(/)
+      assert.equal(value('--action-fill'), 'var(--pink-deep)')
+    })
+  }
+
   it('no relative colour is worked out in oklch, where Chrome 157 to 159 drop a nearly grey board’s hue', () => {
     let texts = [themesCss, stylesCss, ...sources('app').map((file) => readFileSync(file, 'utf8'))]
     let found = texts.flatMap((text) => text.match(/oklch\(from (?:var|\$)[^;`]*/g) ?? [])

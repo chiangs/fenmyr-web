@@ -31,6 +31,7 @@ export const en: Content = {
         midsummer: 'Midsummer',
         'cranberry-cream': 'Cranberry Cream',
         'cranberry-jam-light': 'Cranberry Jam',
+        'pool-light': 'Pool',
         clear: 'Clear',
         'default-dark': 'Default',
         'fog-dark': 'Fog',
