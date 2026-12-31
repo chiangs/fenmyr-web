@@ -145,7 +145,7 @@ function wire(which: 'wide' | 'narrow') {
 // animation, the map is simply there.
 export function FooterMap() {
   return () => (
-    <div mix={css({ viewTimelineName: '--footer-fit', display: 'grid', gridTemplateRows: 'auto 1fr', gap: 'clamp(0.75rem, 2.5svh, 1.75rem)', flex: '1 1 auto' })}>
+    <div mix={css({ viewTimelineName: '--footer-fit', viewTimelineInset: '0px', display: 'grid', gridTemplateRows: 'auto 1fr', gap: 'clamp(0.75rem, 2.5svh, 1.75rem)', flex: '1 1 auto' })}>
       <div aria-hidden="true" mix={zoomStyle}>
         {en.footer.zoom} <b />
       </div>

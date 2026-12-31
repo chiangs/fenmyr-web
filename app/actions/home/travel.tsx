@@ -106,6 +106,7 @@ const tripStyle = css({
   placeItems: 'center',
   height: 'min(62svh, 34rem)',
   viewTimelineName: 'var(--trip)',
+  viewTimelineInset: '0px',
   '@media (max-width: 52rem)': { height: '48svh' },
   '@media print': { display: 'none' },
 })

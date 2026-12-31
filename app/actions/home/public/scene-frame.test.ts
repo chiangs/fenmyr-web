@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { sceneFrame } from './scene-frame.ts'
+import { sceneFrame, sceneRun } from './scene-frame.ts'
 
 const sizes = [[330, 300], [700, 460], [1080, 420]] as const
 
@@ -14,6 +14,27 @@ describe('the scene', () => {
       let end = sceneFrame(1, width, height)
       assert.equal(end.step, 3)
       assert.ok(end.notes.every((note) => note.part === 1 && note.note === 0), 'a note is left at the end')
+    }
+  })
+
+  it('has the whole board on screen from its first step to its last', () => {
+    let screens = [
+      { screen: 664, board: 520, phone: true },
+      { screen: 831, board: 591, phone: true },
+      { screen: 1180, board: 640, phone: true },
+      { screen: 900, board: 640, phone: false },
+      { screen: 1400, board: 650, phone: false },
+    ]
+    for (let { screen, board, phone } of screens) {
+      let room = screen * 0.58
+      let top = 1000
+      let { from, length } = sceneRun({ top, screen, box: board + room, board, phone })
+      // the board's top on screen: its place on the page, plus how far it has drifted, less the scroll
+      let at = (progress: number) => top + room * progress - (from + length * progress)
+      for (let progress of [0, 0.5, 1]) {
+        assert.ok(at(progress) >= (phone ? 14 : 90) - 0.01, `the board's top leaves a ${screen}px screen at ${progress}`)
+        assert.ok(at(progress) + board <= screen, `the board's foot leaves a ${screen}px screen at ${progress}`)
+      }
     }
   })
 

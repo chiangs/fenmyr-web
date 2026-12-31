@@ -33,7 +33,12 @@ export function followScroll(signal: AbortSignal, measure: () => void, draw: (y:
     stale = true
     queue()
   }
-  let sizes = new ResizeObserver(remeasure)
+  // before the browser paints the new layout, so nothing placed from a page position is a frame behind it
+  let sizes = new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    stale = true
+    run()
+  })
   sizes.observe(document.body)
   addEventListener('scroll', queue, { passive: true, signal })
   addEventListener('resize', remeasure, { passive: true, signal })

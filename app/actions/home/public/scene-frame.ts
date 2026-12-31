@@ -34,6 +34,26 @@ interface NoteFrame {
   part: number
 }
 
+interface SceneSizes {
+  // the page position of the box the board drifts down, the screen, that box and the board
+  top: number
+  screen: number
+  box: number
+  board: number
+  // whether the header's island floats at the bottom
+  phone: boolean
+}
+
+// The scroll position the scene starts at and how far it runs. It starts once the whole board is on screen, clear of the
+// island, and ends as the board comes to rest at the top. The board's drift, in CSS, and the notes both follow these, so
+// neither can start without the other.
+export function sceneRun({ top, screen, box, board, phone }: SceneSizes) {
+  let rest = phone ? 14 : 90
+  let foot = phone ? 84 : 14
+  let start = Math.max(rest + Math.min(90, screen * 0.08), screen - foot - board)
+  return { from: top - start, length: start - rest + box - board }
+}
+
 export interface SceneFrame {
   phone: { x: number; y: number; width: number; height: number; shown: number; sketched: number }
   notes: NoteFrame[]

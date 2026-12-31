@@ -212,7 +212,7 @@ const berryStyle = css({
   '@supports (animation-timeline: view())': {
     '@media (prefers-reduced-motion: no-preference)': {
       animation: 'berry-ripen linear both',
-      animationTimeline: 'view()',
+      animationTimeline: 'view(0px)',
       animationRange: 'entry 40% cover 45%',
     },
   },
@@ -262,6 +262,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             padding: 0,
             listStyle: 'none',
             viewTimelineName: '--ripe',
+            viewTimelineInset: '0px',
             '@media (max-width: 52rem)': { gridTemplateColumns: 'minmax(0, 1fr)' },
             // the scene shows the same four steps where script runs and motion is allowed
             [motionAllowed]: { [withScene]: { display: 'none' } },
