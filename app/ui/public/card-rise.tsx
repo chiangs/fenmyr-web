@@ -39,11 +39,17 @@ export const CardRise = clientEntry(import.meta.url, function CardRise(handle: H
     }
     watch()
     root.setAttribute('data-card-rise', '')
-    let added = new MutationObserver(watch)
+    // a new page's cards are measured a frame later, once it has been scrolled to where the visitor will see it
+    let frame = 0
+    let added = new MutationObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(watch)
+    })
     added.observe(document.body, { childList: true, subtree: true })
     signal.addEventListener('abort', () => {
       seen.disconnect()
       added.disconnect()
+      cancelAnimationFrame(frame)
       root.removeAttribute('data-card-rise')
     })
   })

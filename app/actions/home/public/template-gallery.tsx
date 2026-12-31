@@ -188,7 +188,7 @@ const deckStyle = css({
 
 const smallShadow =
   'var(--raised-shadow-sm, var(--card-edge, 0 0 0 0 transparent), 0 6px 18px rgba(var(--sh), calc(.08 * var(--sh-k))), 0 1px 3px rgba(var(--sh), calc(.06 * var(--sh-k))))'
-const templateRise = rising(smallShadow)
+const templateRise = rising(smallShadow, 'opacity 160ms ease, filter 160ms ease')
 
 export const TemplateGallery = clientEntry(
   import.meta.url,
@@ -279,9 +279,6 @@ export const TemplateGallery = clientEntry(
                     // in the grid the cards stay put and fade, so nothing jumps to a new place; the deck shows only the
                     // matches, since its height is the same however many there are
                     '@media (max-width: 52rem)': { scrollSnapAlign: 'start', '&[data-faded]': { display: 'none' } },
-                    '@media (width > 52rem) and (prefers-reduced-motion: no-preference)': {
-                      transition: 'opacity 160ms ease, filter 160ms ease',
-                    },
                   }), templateRise]}
                 >
                   <span

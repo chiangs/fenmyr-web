@@ -19,14 +19,15 @@ const layer: Rules = {
 // applies only while <html> has data-card-rise, which app/ui/public/card-rise.tsx sets once it is watching, and with motion
 // allowed; otherwise the card keeps its plain shadow. Mix it in right after the card's look, before its layout, and put
 // data-card on the element. The element can't clip its overflow, which would clip its shadow too.
-export function rising(shadow: string) {
+// A card with a transition of its own passes it as also, since one transition replaces another.
+export function rising(shadow: string, also?: string) {
   return css({
     '@media screen and (prefers-reduced-motion: no-preference)': {
       ':root[data-card-rise] &': {
         position: 'relative',
         isolation: 'isolate',
         boxShadow: 'none',
-        transition: 'scale 900ms var(--seg-ease) calc(var(--rise-delay, 0ms) + 140ms)',
+        transition: `scale 900ms var(--seg-ease) calc(var(--rise-delay, 0ms) + 140ms)${also ? `, ${also}` : ''}`,
       },
       ':root[data-card-rise] &::before': {
         ...layer,

@@ -1,5 +1,5 @@
 import type { Handle, RemixNode } from 'remix/component'
-import { css } from 'remix/component'
+import { css, unsafeHTML } from 'remix/component'
 
 import type { RipeCopy, RipeStep } from '../../content/content.ts'
 import { cardStyle, toneWell, wellStyle } from '../../ui/public/card.ts'
@@ -27,6 +27,13 @@ const ranges: Record<RipeStep, string> = {
   shape: 'cover 30% cover 45%',
   try: 'cover 35% cover 50%',
 }
+
+// Makes room for the scene before the page is drawn, so nothing below it shifts once its island starts. If that hasn't
+// happened in 5 s, as when a module fails to load, the four steps' cards take its place. It is the section's own constant,
+// with no outside data in it.
+const sceneScript = unsafeHTML(
+  "(r=>{r.dataset.ripeScene='';setTimeout(()=>{if(r.dataset.ripeScene==='')delete r.dataset.ripeScene},5000)})(document.documentElement)",
+)
 
 const tones: Record<RipeStep, Tone> = {
   catch: 'pink',
@@ -244,6 +251,7 @@ export function RipePath(handle: Handle<{ copy: RipeCopy }>) {
             {copy.bubble}
           </p>
         </div>
+        <script innerHTML={sceneScript} />
         <RipeScene copy={copy} />
         <ol
           mix={css({

@@ -100,8 +100,13 @@ export const ChapterNav = clientEntry(import.meta.url, function ChapterNav(handl
     handle.signal.addEventListener('abort', () => root.removeAttribute('data-scrolled'))
   })
 
+  let asked = { at: -1, until: 0 }
   let go = (way: 1 | -1) => {
-    let next = ids[Math.min(ids.length - 1, (current ? ids.indexOf(current) : -1) + way)]
+    // a second swipe while the first still scrolls goes on from where that one leads
+    let from = performance.now() < asked.until ? asked.at : current ? ids.indexOf(current) : -1
+    let at = Math.max(-1, Math.min(ids.length - 1, from + way))
+    asked = { at, until: performance.now() + 1000 }
+    let next = ids[at]
     if (next) document.getElementById(next)?.scrollIntoView()
     else scrollTo({ top: 0 })
   }

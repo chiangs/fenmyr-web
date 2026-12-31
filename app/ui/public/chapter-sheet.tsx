@@ -101,6 +101,10 @@ export function ChapterSheet(handle: Handle<{ label: string; close: string; chap
           on('beforetoggle', (event) => {
             if (event instanceof ToggleEvent && event.newState === 'open') showCurrent()
           }),
+          on('toggle', (event) => {
+            // on a short screen the current row can be below the sheet's fold
+            if (event instanceof ToggleEvent && event.newState === 'open') event.currentTarget.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+          }),
           ref((menu, signal) => {
             sheet = menu
             let wide = matchMedia('(width > 52rem)')

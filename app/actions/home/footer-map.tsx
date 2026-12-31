@@ -28,6 +28,9 @@ const zoomStyle = css({
   '@property --zoom': { syntax: "'<integer>'", inherits: 'false', initialValue: '20' },
   '@keyframes footer-zoom-count': { from: { '--zoom': '100' } },
   ...raisedPill,
+  // over the map while it is still large
+  position: 'relative',
+  zIndex: 1,
   justifySelf: 'end',
   display: 'inline-flex',
   alignItems: 'center',
@@ -70,7 +73,7 @@ const mapStyle = css({
     '& [data-narrow]': { display: 'inline' },
     '& [data-wide]': { display: 'none' },
   },
-  '@keyframes footer-zoom': { from: { transform: 'scale(3)' } },
+  '@keyframes footer-zoom': { from: { transform: 'scale(3)', opacity: 0 }, '25%': { opacity: 0 }, '70%': { opacity: 1 } },
   [scrolled]: {
     [still]: {
       animation: 'footer-zoom cubic-bezier(0.2, 0.4, 0.3, 1) both',

@@ -28,7 +28,8 @@ export function SiteFooter(handle: Handle<{ children?: RemixNode }>) {
         maxWidth: '72rem',
         marginInline: 'auto',
         padding: 'clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 1.75rem',
-        '&[data-full]': { minHeight: '100svh', paddingTop: 'calc(var(--header-h) + 1.5rem)' },
+        // what it shows stays out from behind the section above, however large it starts
+        '&[data-full]': { overflowY: 'clip', minHeight: '100svh', paddingTop: 'calc(var(--header-h) + 1.5rem)' },
         // room for the header's island, which floats at the bottom here
         '@media (max-width: 52rem)': {
           paddingBottom: 'calc(var(--header-h) + 1rem)',

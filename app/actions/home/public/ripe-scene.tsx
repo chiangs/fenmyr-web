@@ -11,9 +11,11 @@ import { finishedStyle, noteLook, phoneStyle, stageStyle, trackStyle, wordsStyle
 const steps: readonly RipeStep[] = ['catch', 'sort', 'shape', 'try']
 const tones = ['butter', 'mint', 'sky', 'pink', 'lilac', 'butter'] as const
 
-// Shown in place of the four steps' cards where script runs and motion is allowed: ripe-path.tsx hides those then
-export const withScene = ':root[data-js] &'
-export const motionAllowed = '@media screen and (prefers-reduced-motion: no-preference)'
+// Shown in place of the four steps' cards, where motion is allowed and the screen is tall enough for the whole board.
+// ripe-path.tsx hides those then, from the first paint, so nothing moves when this starts, and shows them again if it never
+// does.
+export const withScene = ':root[data-ripe-scene] &'
+export const motionAllowed = '@media screen and (min-height: 38rem) and (prefers-reduced-motion: no-preference)'
 
 const sceneStyle = css({ display: 'none', [motionAllowed]: { [withScene]: { display: 'block' } } })
 
@@ -57,6 +59,7 @@ export const RipeScene = clientEntry(import.meta.url, function RipeScene(handle:
   handle.queueTask(() => {
     if (!slow || !board || !stage || handle.signal.aborted) return
     let [slowBox, boardBox, stageBox] = [slow, board, stage]
+    document.documentElement.setAttribute('data-ripe-scene', 'on')
     let phone = matchMedia('(max-width: 52rem)')
     let part = (name: string) => Array.from(boardBox.querySelectorAll<HTMLElement>(`[data-scene="${name}"]`))
     let [notes, names, words] = [part('note'), part('name'), part('words')]

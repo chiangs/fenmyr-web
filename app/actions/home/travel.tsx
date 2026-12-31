@@ -58,15 +58,16 @@ export function Board() {
 }
 
 // Mixed into a chapter's last section and the next one's first. A chapter needs two sections or more, since one section
-// can't take both.
+// can't take both. Section puts these on what is inside it and names its own timeline --section, so the section itself, which
+// links lead to, never moves.
 export const leaveStyle = css({
   '@keyframes chapter-leave': { to: { transform: 'translateX(-14vw) scale(0.9)', opacity: 0.15 } },
   [scrolled]: {
     [still]: {
       transformOrigin: '50% 100%',
       animation: 'chapter-leave linear both',
-      animationTimeline: 'view()',
-      animationRange: 'cover calc(100% - 48vh) cover calc(100% - 4vh)',
+      animationTimeline: '--section',
+      animationRange: 'cover calc(100% - min(48vh, 26rem)) cover calc(100% - 4vh)',
     },
   },
 })
@@ -77,21 +78,22 @@ export const arriveStyle = css({
     [still]: {
       transformOrigin: '50% 0',
       animation: 'chapter-arrive linear both',
-      animationTimeline: 'view()',
+      animationTimeline: '--section',
       animationRange: 'cover 0% cover 50vh',
     },
   },
 })
 
-// The page's last section shrinks into the footer's map as the map zooms out
+// The page's last section shrinks into the footer's map as the map zooms out. It is short, so it starts late: a visitor a
+// link brings to it finds it whole
 export const shrinkStyle = css({
   '@keyframes chapter-shrink': { to: { transform: 'scale(0.55)', opacity: 0 } },
   [scrolled]: {
     [still]: {
       transformOrigin: '60% 100%',
       animation: 'chapter-shrink linear both',
-      animationTimeline: 'view()',
-      animationRange: 'cover calc(100% - 55vh) cover 100%',
+      animationTimeline: '--section',
+      animationRange: 'cover calc(100% - min(30vh, 16rem)) cover 100%',
     },
   },
 })
