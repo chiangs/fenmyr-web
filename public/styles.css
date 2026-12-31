@@ -83,6 +83,8 @@
     --float-face: var(--grain) 0 0 / var(--grain-size), linear-gradient(150deg, oklab(from var(--float-fill) calc(l + .01) a b), var(--float-fill) 60%);
     --board-dots: radial-gradient(var(--dot) 1.4px, transparent 1.8px);
     --board-matte: var(--dot-press), var(--grain), var(--board-dots);
+    /* the dots' two pressed edges, the grain, then the dots; the plain dots take the first */
+    --board-size: 26px 26px, 26px 26px, var(--grain-size) var(--grain-size), 26px 26px;
 
     --myra-body: #f6a63c;
     --myra-shine: #ffe0a0;
@@ -144,8 +146,7 @@
     margin: 0;
     background-color: var(--board);
     background-image: var(--board-matte, var(--board-dots));
-    /* the dots' two pressed edges, the grain, then the dots; the plain dots take the first */
-    background-size: 26px 26px, 26px 26px, var(--grain-size) var(--grain-size), 26px 26px;
+    background-size: var(--board-size);
     color: var(--ink);
     font-family: var(--font);
     font-size: 1.0625rem;

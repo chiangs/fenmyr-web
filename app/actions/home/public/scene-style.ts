@@ -1,9 +1,13 @@
 import { css } from 'remix/component'
 
+import { raisedFace } from '../../../ui/public/raised.ts'
+
 // The look of the scene in ripe-scene.tsx. The script moves the pieces by setting their place and these shares, from 0 to
 // 1: --note, --wire and --part on a note, --sketched on the phone and --berry on the track.
 
-const dots = 'radial-gradient(var(--dot) 1.4px, transparent 1.8px) 0 0 / 26px 26px'
+// the board's dots, pressed in as the page's are; the grain is the card's own, under them. Without the matte finish the
+// first layer is empty
+const dots = 'var(--dot-press, linear-gradient(transparent, transparent)), var(--board-dots)'
 const well = 'var(--inset-shadow, inset 0 0 0 1px var(--border))'
 
 export const stageStyle = css({
@@ -13,14 +17,15 @@ export const stageStyle = css({
   contain: 'strict',
   borderRadius: 'var(--well-r, 16px)',
   cornerShape: 'var(--corner, squircle)',
-  background: dots,
+  backgroundImage: dots,
+  backgroundSize: '26px 26px',
   boxShadow: well,
 })
 
 export const phoneStyle = css({
   position: 'absolute',
   borderRadius: '30px',
-  background: 'var(--raised-fill, var(--card-white))',
+  background: raisedFace,
   boxShadow: 'var(--raised-shadow-sm, 0 8px 24px rgba(var(--sh), calc(.14 * var(--sh-k))))',
   opacity: 0,
   '&::before': {
@@ -48,7 +53,7 @@ export const noteLook = css({
     fontSize: 'clamp(0.75rem, 2.7vw, 0.9375rem)',
     fontWeight: 600,
     lineHeight: 1.25,
-    boxShadow: 'var(--raised-shadow-sm, 0 6px 16px rgba(var(--sh), calc(.12 * var(--sh-k))))',
+    boxShadow: 'var(--rest-shadow, 0 6px 16px rgba(var(--sh), calc(.12 * var(--sh-k))))',
     opacity: 'var(--note, 1)',
   },
   '& > [data-look="wire"]': {

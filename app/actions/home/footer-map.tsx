@@ -3,7 +3,7 @@ import { css } from 'remix/component'
 import type { ChapterId } from '../../content/content.ts'
 import { en } from '../../content/en.tsx'
 import { cardShadow } from '../../ui/public/card.ts'
-import { raisedEdge, raisedPill } from '../../ui/public/raised.ts'
+import { raisedEdge, raisedFace, raisedPill } from '../../ui/public/raised.ts'
 import type { Tone } from '../../ui/tile.tsx'
 import { chapters } from './sections.tsx'
 
@@ -93,7 +93,7 @@ const miniStyle = css({
   padding: '0.7rem',
   borderRadius: '24px',
   cornerShape: 'var(--corner, squircle)',
-  background: 'var(--raised-fill, var(--card-white))',
+  background: raisedFace,
   boxShadow: cardShadow,
   color: 'var(--on-raised)',
   textDecoration: 'none',
