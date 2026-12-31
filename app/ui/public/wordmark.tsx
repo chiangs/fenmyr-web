@@ -57,7 +57,7 @@ const wordStyle = css({
   '--word-edge': raisedOr('transparent'),
   '& > svg': { display: 'block', width: '100%', height: 'auto', overflow: 'visible' },
   '& [data-letter]': { cursor: 'pointer', transformBox: 'fill-box', transformOrigin: 'center' },
-  // Clear and Lantern have no sunk look, so the word is its outline there, as it is where a soft shade isn't enough
+  // Clear and Lantern edge every surface, so the word has an outline there too, as it has where a soft shade isn't enough
   '& [data-outline]': { fill: 'none', stroke: 'var(--word-edge, var(--border))', strokeWidth: 3, pointerEvents: 'none' },
   '@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)': {
     '& [data-outline]': { stroke: 'var(--border)' },
@@ -174,7 +174,7 @@ export const Wordmark = clientEntry(import.meta.url, function Wordmark(handle: H
 
 // Turns the letters into a dent in the board: the board a step darker, shade along the top left rim, light along the
 // bottom right one, and a thin lit edge outside it. It is drawn once for the whole word, over the picture's own box, so it
-// has no edge near a letter. Where the raised variables are initial the floods are transparent and only the outline shows.
+// has no edge near a letter. Where a browser can't read relative colours the floods are transparent and only the outline shows.
 function Press() {
   let { x, y, width, height } = box
   let flood = (colour: string) => <feFlood style={{ floodColor: `var(${colour}, transparent)` }} />
