@@ -66,10 +66,15 @@ const largeArtStyle = css({
 let largeRules: Parameters<typeof css>[0] = {
   ':root:not([data-work-pick]) &:not([data-work-large="timer"])': { display: 'none' },
 }
-let tileRules: Parameters<typeof css>[0] = { ':root:not([data-work-pick]) &[data-tile="timer"]': { display: 'none' } }
+let tileRules: Parameters<typeof css>[0] = {
+  ':root:not([data-work-pick]) &[data-tile="timer"]': { display: 'none' },
+  ':root:not([data-work-pick]) [data-tile="timer"] ~ &': { '--gone': 1 },
+}
 for (let feature of workFeatures) {
   largeRules[`:root[data-work-pick="${feature}"] &:not([data-work-large="${feature}"])`] = { display: 'none' }
   tileRules[`:root[data-work-pick="${feature}"] &[data-tile="${feature}"]`] = { display: 'none' }
+  // the tiles after it move up a place in the deck
+  tileRules[`:root[data-work-pick="${feature}"] [data-tile="${feature}"] ~ &`] = { '--gone': 1 }
 }
 const largePick = css(largeRules)
 const tilePick = css(tileRules)
@@ -115,7 +120,7 @@ export function WorkFeatures(handle: Handle<{ copy: WorkCopy }>) {
             </div>
           )
         })}
-        <Tiles items={workTiles} label={copy.title} narrow itemStyle={tilePick} />
+        <Tiles items={workTiles} label={copy.title} narrow shown={workTiles.length - 1} itemStyle={tilePick} />
       </div>
     )
   }

@@ -61,8 +61,6 @@ export const TileDots = clientEntry(import.meta.url, function TileDots(handle: H
       tiles.forEach((tile, index) => tile.toggleAttribute('data-covered', deck && index > at))
       let nowShown = tiles.map((tile) => visible.includes(tile))
       if (ready && at === current && nowShown.every((each, index) => each === shown[index])) return
-      visible.forEach((tile, index) => tile.style.setProperty('--i', String(index)))
-      row.style.setProperty('--n', String(visible.length))
       current = at
       shown = nowShown
       ready = true
@@ -71,6 +69,19 @@ export const TileDots = clientEntry(import.meta.url, function TileDots(handle: H
     let queue = () => {
       if (!frame) frame = requestAnimationFrame(sync)
     }
+    // A covered tile counts as on screen, so the browser doesn't scroll to one that find in page or a screen reader selects,
+    // or that takes focus. This brings it to the top, and one already swiped off back.
+    let bringUp = (node: Node | null) => {
+      let tile = (node instanceof Element ? node : node?.parentElement)?.closest('li')
+      if (!tile || !row.contains(tile) || getComputedStyle(tile).position !== 'sticky') return
+      let tiles = Array.from(row.querySelectorAll('li'))
+      if (tiles.indexOf(tile) === current) return
+      let place = tiles.filter((each) => each.getClientRects().length > 0).indexOf(tile)
+      let stop = row.querySelectorAll<HTMLElement>('[data-stop]')[place]
+      if (stop) row.scrollTo({ left: stop.offsetLeft })
+    }
+    document.addEventListener('selectionchange', () => bringUp(getSelection()?.anchorNode ?? null), { signal: handle.signal })
+    row.addEventListener('focusin', (event) => bringUp(event.target instanceof Node ? event.target : null), { signal: handle.signal })
     row.addEventListener('scroll', queue, { passive: true, signal: handle.signal })
     addEventListener('resize', queue, { signal: handle.signal })
     handle.signal.addEventListener('abort', () => cancelAnimationFrame(frame))
