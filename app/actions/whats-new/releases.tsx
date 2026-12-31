@@ -8,17 +8,27 @@ import { routes } from '../../routes.ts'
 import { ButtonLink } from '../../ui/button-link.tsx'
 import { cardStyle } from '../../ui/public/card.ts'
 import { cardRise } from '../../ui/public/rise.ts'
-import { raisedEdge, raisedHover, raisedPill } from '../../ui/public/raised.ts'
+import { islandInset } from '../../ui/public/popup.ts'
+import { raisedEdge, raisedFace, raisedHover, raisedPill } from '../../ui/public/raised.ts'
 import { ReleaseNav } from './public/release-nav.tsx'
 
 const copy = en.whatsNew
 const wide = '@media (width > 52rem)'
 const narrow = '@media (max-width: 52rem)'
 const gutter = 'clamp(1rem, 4vw, 2rem)'
+// the row of chips on a phone, whose place is held while it floats
+const barHeight = '3.5rem'
+
+// the two looks of the row on a phone, each on a layer that fades: a well, and the raised bar it becomes
+const layer = { content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', cornerShape: 'inherit', pointerEvents: 'none' }
 
 // The list of releases. Above 52rem it is a column of rows in a well beside the releases, held in view as the page
 // scrolls, with the release in view a raised row with its version in the accent. At 52rem and below it is a row of chips
-// above them, scrolled sideways. The words keep one weight, so a row doesn't change its width when it rises.
+// in a well above them, scrolled sideways, which stays at the top of the screen as the page scrolls and rises there into a
+// floating bar, as the header's island is at the bottom. release-nav.tsx marks it data-stuck then. It is fixed, not sticky,
+// for the header's reason: Firefox on Android leaves a sticky one partly under its address bar. The words keep one weight, so a row doesn't change its width when it rises.
+const placeStyle = css({ display: 'contents', [narrow]: { display: 'block', minHeight: barHeight } })
+
 const navStyle = css({
   [wide]: { position: 'sticky', top: 'calc(var(--header-h) + 1.25rem)' },
   '& ul': {
@@ -57,18 +67,45 @@ const navStyle = css({
   },
   '& a[aria-current] span': { color: 'var(--on-raised-soft)' },
   [narrow]: {
+    position: 'relative',
+    zIndex: 1,
+    isolation: 'isolate',
+    // as wide as the island at the bottom
+    marginInline: `calc(${islandInset} - ${gutter})`,
+    borderRadius: 'var(--r-full, var(--pill-r))',
+    cornerShape: 'var(--corner, squircle)',
+    ...raisedEdge,
+    // a release, or a control the keyboard reaches, stops under the bar and not behind it
+    ':root:has(&)': { scrollPaddingTop: '5.25rem' },
+    '&::before': { ...layer, background: 'var(--raised-fill, var(--card-white))', boxShadow: 'var(--inset-shadow, inset 0 0 0 1px var(--border))' },
+    '&::after': {
+      ...layer,
+      background: raisedFace,
+      boxShadow: 'var(--rest-shadow, var(--card-edge, 0 0 0 0 transparent), 0 8px 28px rgba(var(--sh), calc(.12 * var(--sh-k))))',
+      opacity: 0,
+    },
+    '&[data-stuck]::after': { opacity: 1 },
+    '&[data-stuck]': { position: 'fixed', top: '0.5rem', insetInline: islandInset, marginInline: 0 },
     '& ul': {
       flexDirection: 'row',
-      marginInline: `calc(-1 * ${gutter})`,
-      padding: `0.375rem ${gutter}`,
+      padding: '0.375rem',
       overflowX: 'auto',
-      borderRadius: 0,
+      overscrollBehaviorX: 'contain',
+      borderRadius: 'inherit',
+      cornerShape: 'inherit',
       boxShadow: 'none',
       scrollbarWidth: 'none',
     },
-    '& a': { borderRadius: 'var(--r-full, var(--pill-r))' },
+    '& a': { borderRadius: 'var(--r-full, var(--pill-r))', color: 'var(--on-raised-soft)' },
+    '& a[aria-current]': { color: 'var(--on-raised-link)' },
     '& a span': { display: 'none' },
   },
+  // on paper it prints once, in its place
+  '@media print': {
+    '&, &[data-stuck]': { position: 'relative', top: 'auto', insetInline: 'auto' },
+    '&::before, &::after': { display: 'none' },
+  },
+  '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { '&::after': { transition: 'opacity 240ms ease-out' } },
 })
 
 const partStyle = css({
@@ -223,18 +260,20 @@ export function Releases() {
           [narrow]: { gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem' },
         })}
       >
-        <nav aria-label={copy.releases} data-releases mix={navStyle}>
-          <ul>
-            {releases.map((release) => (
-              <li key={release.id}>
-                <a href={`#${release.id}`}>
-                  {release.version}
-                  <span>{release.month.split(' ')[0]}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div mix={placeStyle}>
+          <nav aria-label={copy.releases} data-releases data-rmx-preserve-attrs="data-stuck" mix={navStyle}>
+            <ul>
+              {releases.map((release) => (
+                <li key={release.id}>
+                  <a href={`#${release.id}`}>
+                    {release.version}
+                    <span>{release.month.split(' ')[0]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
         <div mix={css({ display: 'grid', gap: '1.75rem' })}>
           <Latest release={latest} />
           {earlier.map((release) => (

@@ -20,8 +20,13 @@ export const ReleaseNav = clientEntry(import.meta.url, function ReleaseNav(handl
     })
     if (links.length === 0) return
 
+    let nav = row.closest('nav')
+    let phone = matchMedia('(max-width: 52rem)')
     let current: HTMLAnchorElement | undefined
     let mark = () => {
+      // on a phone the row floats at the top, 8px down, once its place in the page has scrolled past there
+      let place = nav?.parentElement?.getBoundingClientRect().top ?? 0
+      nav?.toggleAttribute('data-stuck', phone.matches && place < 8)
       let line = innerHeight / 3
       let atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4
       let pick = links[0]
