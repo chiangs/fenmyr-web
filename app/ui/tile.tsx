@@ -77,7 +77,7 @@ const rowStyle = css({
   '@media (max-width: 52rem) and (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
 })
 
-// Mockup: on a phone the row is a deck. Every tile waits at the row's start, the first on top, and a swipe carries the top one
+// Under 34rem the row is a deck. Every tile waits at the row's start, the first on top, and a swipe carries the top one
 // off to show the next. It is the row's own scroll: a tile sticks by its end edge until the scroll reaches its place, then
 // leaves with it. Two waiting tiles show their edges behind the top one, --peek apart. Each tile's --i is its place among the
 // tiles shown, which public/tile-dots.tsx corrects when the page hides one. The list is a flex box as wide as all its tiles,
@@ -182,7 +182,8 @@ export function Tiles(
         ]}
         style={{ '--n': handle.props.items.length }}
       >
-        <ul mix={listStyle}>
+        {/* the role keeps it a list in Safari, which drops one with no markers or box of its own */}
+        <ul role="list" mix={listStyle}>
         {handle.props.items.map((item, index) => (
           <li key={item.key} style={{ '--i': index }} data-tile={item.key} data-card data-rmx-preserve-attrs="data-seen data-sunk data-covered style" mix={handle.props.itemStyle ? [cardStyle, cardRise, tileStyle, deckTile, handle.props.itemStyle] : [cardStyle, cardRise, tileStyle, deckTile]}>
             <div aria-hidden="true" mix={[wellStyle, toneWell(item.tone), artStyle]}>
