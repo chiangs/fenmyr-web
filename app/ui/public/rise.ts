@@ -27,6 +27,8 @@ export function rising(shadow: string, also?: string) {
         position: 'relative',
         isolation: 'isolate',
         boxShadow: 'none',
+        // its top never moves, since a link can lead to a card and a tall one's would be far off
+        transformOrigin: '50% 0',
         transition: `scale 900ms var(--seg-ease) calc(var(--rise-delay, 0ms) + 140ms)${also ? `, ${also}` : ''}`,
       },
       ':root[data-card-rise] &::before': {
