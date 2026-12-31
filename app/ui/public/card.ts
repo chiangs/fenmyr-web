@@ -27,11 +27,16 @@ export function toneWell(tone: Tone) {
   let well = toneWells.get(tone)
   if (!well) {
     let fill = `var(--card-${tone})`
-    let shade = `light-dark(oklab(from ${fill} calc(l - .19) calc(a * 1.05) calc(b * 1.05)), oklab(from ${fill} calc(l - .16) calc(a * 1.3) calc(b * 1.3)))`
+    let shade = `oklab(from ${fill} calc(l - .16) calc(a * 1.3) calc(b * 1.3))`
+    let matteShade = `light-dark(oklab(from ${fill} calc(l - .19) calc(a * 1.05) calc(b * 1.05)), ${shade})`
     let light = `oklab(from ${fill} calc(l + .08) calc(a * .7) calc(b * .7))`
+    let sunk = (by: string) =>
+      `inset 3px 3px 3px ${by}, inset 5px 5px 7px ${by}, inset -3px -3px 6px ${light}, inset 0 0 0 0 var(--raised-fill)`
     well = css({
       background: fill,
-      boxShadow: `inset 3px 3px 3px ${shade}, inset 5px 5px 7px ${shade}, inset -3px -3px 6px ${light}, inset 0 0 0 0 var(--raised-fill)`,
+      boxShadow: sunk(shade),
+      // some browsers read relative colours but not light-dark(), and one they can't read would leave the well flat
+      '@supports (color: light-dark(red, red))': { boxShadow: sunk(matteShade) },
     })
     toneWells.set(tone, well)
   }
