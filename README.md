@@ -54,6 +54,7 @@ npm run hmr
 | `npm run seo` | Audits the built site's titles, descriptions, link previews, structured data, robots.txt and sitemap |
 | `npm run budget` | Counts `any`, casts, raw colours and long files against `tools/budget.json` |
 | `npm run knip` | Finds unused files, exports, types and dependencies |
+| `npm run app-shots -- <checkout>` | Takes the app's screenshots in every theme from a built checkout of [the app](https://github.com/chiangs/fenmyr), and writes the PNGs to `public/images/`. Add theme ids to take only those. Run `npm run images` after it |
 | `npm run images` | Makes the AVIF and WebP screenshots, and the link preview image, from the PNGs in `public/images/`. Run it after adding or changing one |
 | `npm run themes` | Writes `public/themes.css` from the app's thirteen themes at the commit pinned in `tools/themes.ts`. Add `-- --check` to compare without writing |
 | `npm run whatsnew` | Writes `app/content/releases.ts`, the What's new page's release notes, from the app's `WHATSNEW.md` at the release pinned in `tools/app-release-pin.ts`. Add `-- --check` to compare without writing |
