@@ -2,9 +2,10 @@ import { clientEntry, css, on, ref } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { TemplateGroup, TemplateId, TemplateRole, TemplatesCopy } from '../../../content/content.ts'
-import { toneWell } from '../../../ui/public/card.ts'
+import { filledWell } from '../../../ui/public/card.ts'
 import { raisedEdge, raisedHover, raisedOr } from '../../../ui/public/raised.ts'
 import { rising } from '../../../ui/public/rise.ts'
+import { shape, thumbColours, thumbWell } from './thumb-colours.ts'
 
 type Thumb = 'quad' | 'columns' | 'flow' | 'tree' | 'scatter' | 'list' | 'screens' | 'board' | 'window'
 
@@ -52,60 +53,60 @@ const scattered = (x: number, y: number) => ({
 const thumbStyles: Record<Thumb, ReturnType<typeof css>> = {
   quad: css({
     gridTemplate: '1fr 1fr / 1fr 1fr',
-    '& i:nth-child(1)': block('var(--card-pink)'),
-    '& i:nth-child(2)': block('var(--card-mint)'),
-    '& i:nth-child(3)': block('var(--card-sky)'),
-    '& i:nth-child(4)': block('var(--card-butter)'),
+    '& i:nth-child(1)': block(shape.pink),
+    '& i:nth-child(2)': block(shape.mint),
+    '& i:nth-child(3)': block(shape.sky),
+    '& i:nth-child(4)': block(shape.butter),
   }),
   columns: css({
     gridTemplateColumns: 'repeat(3, 1fr)',
     alignContent: 'start',
-    '& i': block('var(--card-white)', { height: '0.5rem' }),
-    '& i:nth-child(n+4)': block('var(--card-butter)', { height: '0.5rem' }),
+    '& i': block(shape.white, { height: '0.5rem' }),
+    '& i:nth-child(n+4)': block(shape.butter, { height: '0.5rem' }),
   }),
   flow: css({
     gridTemplateColumns: 'repeat(4, 1fr)',
     alignItems: 'center',
     justifyItems: 'center',
-    '& i': block('var(--card-sky)', { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
-    '& i:nth-child(even)': block('var(--pink-deep)', { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
+    '& i': block(shape.sky, { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
+    '& i:nth-child(even)': block(shape.accent, { width: '0.625rem', height: '0.625rem', borderRadius: '50%' }),
   }),
   tree: css({
     gridTemplate: '1fr 1fr / 1fr 1fr 1fr',
-    '& i': block('var(--card-mint)', { gridRow: '2' }),
-    '& i:first-child': block('var(--card-butter)', { gridRow: '1', gridColumn: '2' }),
+    '& i': block(shape.mint, { gridRow: '2' }),
+    '& i:first-child': block(shape.butter, { gridRow: '1', gridColumn: '2' }),
   }),
   scatter: css({
     position: 'relative',
     display: 'block',
-    '& i': block('var(--card-butter)', { position: 'absolute', width: '1rem', height: '0.8125rem' }),
+    '& i': block(shape.butter, { position: 'absolute', width: '1rem', height: '0.8125rem' }),
     '& i:nth-child(1)': { ...scattered(0.1, 0.05), rotate: '-8deg' },
-    '& i:nth-child(2)': { ...scattered(0.5, 0.5), rotate: '6deg', background: 'var(--card-pink)' },
-    '& i:nth-child(3)': { ...scattered(0.92, 0), background: 'var(--card-mint)' },
-    '& i:nth-child(4)': { ...scattered(0.15, 0.95), rotate: '4deg', background: 'var(--card-sky)' },
+    '& i:nth-child(2)': { ...scattered(0.5, 0.5), rotate: '6deg', background: shape.pink },
+    '& i:nth-child(3)': { ...scattered(0.92, 0), background: shape.mint },
+    '& i:nth-child(4)': { ...scattered(0.15, 0.95), rotate: '4deg', background: shape.sky },
   }),
   list: css({
     alignContent: 'center',
-    '& i': block('color-mix(in oklab, var(--card-white-ink) 22%, transparent)', { height: '0.375rem' }),
-    '& i:first-child': block('var(--pink-deep)', { height: '0.375rem', width: '60%' }),
+    '& i': block(shape.line, { height: '0.375rem' }),
+    '& i:first-child': block(shape.accent, { height: '0.375rem', width: '60%' }),
   }),
   screens: css({
     gridTemplateColumns: 'repeat(3, 1fr)',
-    '& i': block('var(--card-white)', {
+    '& i': block(shape.white, {
       border: '1.5px solid color-mix(in oklab, var(--card-white-ink) 40%, transparent)',
       borderRadius: '4px',
     }),
   }),
   board: css({
     gridTemplate: '1fr 1fr / 1.4fr 1fr',
-    '& i:nth-child(1)': block('var(--card-lilac)', { gridRow: 'span 2' }),
-    '& i:nth-child(2)': block('var(--myra-body)'),
-    '& i:nth-child(3)': block('var(--card-mint)'),
+    '& i:nth-child(1)': block(shape.lilac, { gridRow: 'span 2' }),
+    '& i:nth-child(2)': block(shape.cloudberry),
+    '& i:nth-child(3)': block(shape.mint),
   }),
   window: css({
     gridTemplateRows: '0.5rem 1fr',
-    '& i:first-child': block('color-mix(in oklab, var(--card-white-ink) 28%, transparent)'),
-    '& i:last-child': block('var(--card-white)'),
+    '& i:first-child': block(shape.bar),
+    '& i:last-child': block(shape.white),
   }),
 }
 
@@ -296,7 +297,8 @@ export const TemplateGallery = clientEntry(
                         borderRadius: 'var(--row-r, 10px)',
                         cornerShape: 'var(--corner, squircle)',
                       }),
-                      toneWell('peach'),
+                      filledWell(thumbWell),
+                      thumbColours,
                       thumbStyles[template.thumb],
                     ]}
                   >

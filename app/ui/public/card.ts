@@ -25,11 +25,13 @@ export const cardStyle = css({
 // tone's own strength of colour. The zero shadow in --raised-fill makes the value invalid where
 // the raised variables are initial, so the box falls back to no shadow there, as it does where a browser can't read
 // relative colours.
-const toneWells = new Map<Tone, ReturnType<typeof css>>()
-export function toneWell(tone: Tone) {
-  let well = toneWells.get(tone)
+export const toneWell = (tone: Tone) => filledWell(`var(--card-${tone})`)
+
+// The same well in any other fill, such as a template's thumbnail
+const filledWells = new Map<string, ReturnType<typeof css>>()
+export function filledWell(fill: string) {
+  let well = filledWells.get(fill)
   if (!well) {
-    let fill = `var(--card-${tone})`
     let shade = `oklab(from ${fill} calc(l - .16) calc(a * 1.3) calc(b * 1.3))`
     let matteShade = `light-dark(oklab(from ${fill} calc(l - .19) calc(a * 1.05) calc(b * 1.05)), ${shade})`
     let light = `oklab(from ${fill} calc(l + .08) calc(a * .7) calc(b * .7))`
@@ -41,7 +43,7 @@ export function toneWell(tone: Tone) {
       // some browsers read relative colours but not light-dark(), and one they can't read would leave the well flat
       '@supports (color: light-dark(red, red))': { boxShadow: sunk(matteShade) },
     })
-    toneWells.set(tone, well)
+    filledWells.set(fill, well)
   }
   return well
 }
