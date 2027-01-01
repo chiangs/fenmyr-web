@@ -49,6 +49,8 @@ const artStyle = css({
   color: 'var(--card-butter-ink)',
   '@media (max-width: 34rem)': { height: '6.25rem', '& > *': { scale: '0.8' } },
   [wideDeckMedia]: { gridArea: '1 / 1 / -1', height: 'auto', minHeight: '9rem' },
+  // the narrower of those wells, down to 177px, are smaller than a drawing
+  '@media (34rem < width <= 44rem) and (prefers-reduced-motion: no-preference)': { '& > *': { scale: '0.7' } },
 })
 
 const gutter = 'clamp(1rem, 4vw, 2rem)'
